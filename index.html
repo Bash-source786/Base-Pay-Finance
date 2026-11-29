@@ -799,6 +799,7 @@ input,select,textarea{font-size:16px}
   <main id="app-main" tabindex="-1">
     <div class="tabpanel active" id="tab-home"></div>
     <div class="tabpanel" id="tab-learn"></div>
+    <div class="tabpanel" id="tab-missions"></div>
     <div class="tabpanel" id="tab-bank"></div>
     <div class="tabpanel" id="tab-invest"></div>
     <div class="tabpanel" id="tab-property"></div>
@@ -1306,6 +1307,9 @@ const ACHIEVEMENTS = [
  {id:'financially_healthy', name:'Financially Healthy', ico:'💚', desc:'Financial Health Score of 80+.'},
  {id:'prime_borrower', name:'Prime Borrower', ico:'🥈', desc:'Credit score of 850+.'},
  {id:'perfect_score', name:'Perfect Score', ico:'🏆', desc:'Credit score of 950+.'},
+ {id:'mission_starter', name:'First Mission', ico:'🧭', desc:'Complete your first BasePay Mission.'},
+ {id:'mission_trio', name:'Mission Regular', ico:'🎯', desc:'Complete three BasePay Missions.'},
+ {id:'mission_complete', name:'Mission Master', ico:'🏅', desc:'Complete all five BasePay Missions.'},
 ];
 
 /* ---------------- DATA: SCENARIOS ---------------- */
@@ -1350,7 +1354,7 @@ function defaultState(mode){
   applications:[],
   properties:[],
   netWorthHistory:[{day:1,value: mode==='youth'?150:900}],
-  news:[], lastCrashDay:null, achievements:[],
+  news:[], lastCrashDay:null, achievements:[], missions:{completed:[]},
  };
 }
 
@@ -1362,6 +1366,8 @@ function basepayIsGuestSave(save){
    save.news,save.achievements,save.credit?.bnpl,save.premiumBonds?.wins,save.isa?.innovative?.loans].every(Array.isArray)
   && [save.assetPrices,save.priceHistory,save.credit].every(record)
   && (save.lessonCheckpoints == null || Array.isArray(save.lessonCheckpoints))
+  && (save.missions == null || (record(save.missions) && Array.isArray(save.missions.completed)
+   && save.missions.completed.every(id=>['budget-basics','emergency-plan','credit-cost','investment-risk','scam-spotter'].includes(id))))
   && [save.investments,save.properties,save.netWorthHistory,save.news,save.credit.bnpl,
    save.isa.innovative.loans].every(items=>items.every(record))
   && [save.savings,save.pension,save.gia,save.premiumBonds,save.isa?.cash,save.isa?.stocks,
@@ -2051,6 +2057,10 @@ function checkAchievements(){
  if(distinctHoldingClasses()>=4) unlock('diversified');
  if(state.properties.some(p=>p.mortgageBalance===0)) unlock('homeowner');
  if(computeFinancialHealthScore()>=80) unlock('financially_healthy');
+ const missionsDone = state.missions?.completed?.length || 0;
+ if(missionsDone>=1) unlock('mission_starter');
+ if(missionsDone>=3) unlock('mission_trio');
+ if(missionsDone>=5) unlock('mission_complete');
 }
 
 /* ---------------- UI HELPERS: toast / modal ---------------- */
@@ -2138,7 +2148,7 @@ function svgGauge(value,max,color,size,sub){
 
 /* ---------------- TABS ---------------- */
 const TABS = [
- {id:'home', label:'Home', ic:'🏠'}, {id:'learn', label:'Learn', ic:'🎓'}, {id:'bank', label:'Bank', ic:'🏦'},
+ {id:'home', label:'Home', ic:'🏠'}, {id:'learn', label:'Learn', ic:'🎓'}, {id:'missions', label:'Missions', ic:'🧭'}, {id:'bank', label:'Bank', ic:'🏦'},
  {id:'invest', label:'Invest', ic:'📈'}, {id:'property', label:'Property', ic:'🏘️'}, {id:'credit', label:'Credit', ic:'💳'},
  {id:'tools', label:'Budget & Money Tools', ic:'🧮'}, {id:'news', label:'News', ic:'📰'}, {id:'awards', label:'Awards', ic:'🏆'},
 ];
@@ -2191,6 +2201,7 @@ function renderAll(){
 function renderTab(id){
  if(id==='home') renderHome();
  else if(id==='learn') renderLearn();
+ else if(id==='missions') window.BasePayMissions?.render(document.getElementById('tab-missions'), state);
  else if(id==='bank') renderBank();
  else if(id==='invest') renderInvest();
  else if(id==='property') renderProperty();
@@ -3792,6 +3803,9 @@ async function startGame(mode){
 function resumeGame(saved){
  trackAnalytics('simulator_resumed');
  state = saved;
+ // Additive migration keeps older guest and account saves compatible.
+ if(!state.missions || !Array.isArray(state.missions.completed)) state.missions = {completed:[]};
+ if(!Array.isArray(state.achievements)) state.achievements = [];
  document.getElementById('landing').classList.add('hide');
  document.getElementById('app').classList.remove('hide');
  buildTabBar();
