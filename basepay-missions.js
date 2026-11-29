@@ -43,6 +43,35 @@
   const feedback = new Map();
   let activeSave = null;
 
+  const style = document.createElement('style');
+  style.textContent = `
+    .mission-intro{margin-bottom:14px}
+    .mission-intro-top,.mission-progress-label,.mission-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .mission-intro h2{font-size:19px;margin:14px 0 6px}
+    .mission-intro p{font-size:12px;line-height:1.6;margin:0 0 14px}
+    .mission-progress-label{font-size:11px;margin-top:8px;color:var(--text-dim)}
+    .mission-progress-label strong{color:var(--text);font-weight:600}
+    .mission-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .mission-card{margin:0;min-width:0}
+    .mission-card.is-complete{border-color:var(--green-dim)}
+    .mission-card-head{justify-content:flex-start;align-items:flex-start;margin-bottom:12px}
+    .mission-number{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border);font:600 11px var(--font-mono)}
+    .mission-heading{flex:1;min-width:0}
+    .mission-heading h3{font-size:13px;margin:2px 0 0;font-weight:600}
+    .mission-category{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.5px}
+    .mission-question{font-size:12px;line-height:1.55;margin:0 0 12px}
+    .mission-choices{display:grid;gap:7px}
+    .mission-choice{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:42px;text-align:left;white-space:normal;font-size:11px;padding:9px 10px}
+    .choice-letter{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--bg-elevated);font-size:10px;font-weight:700}
+    .mission-feedback{border-radius:10px;padding:10px 11px;font-size:11px;line-height:1.55}
+    .mission-feedback p{margin:4px 0 0}
+    .mission-feedback.correct{background:var(--green-dim);color:var(--text)}
+    .mission-feedback.incorrect{margin-top:9px;background:var(--surface);border:1px solid var(--border);color:var(--text-dim)}
+    .mission-disclaimer{font-size:10px;line-height:1.5;color:var(--text-faint);margin:14px 2px}
+    @media(max-width:640px){.mission-list{grid-template-columns:1fr}.mission-intro h2{font-size:17px}}
+  `;
+  document.head.appendChild(style);
+
   function ensureProgress(save) {
     if (!save.missions || !Array.isArray(save.missions.completed)) save.missions = { completed: [] };
     save.missions.completed = [...new Set(save.missions.completed.filter(id => missions.some(m => m.id === id)))];
