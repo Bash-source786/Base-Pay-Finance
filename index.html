@@ -718,7 +718,112 @@ input,select,textarea{font-size:16px}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="text/markdown" href="basepay.md">
-<noscript><style>.requires-js{display:none}</style></noscript>
+<noscript><style>.requires-js{display:none}
+/* ------------------------------------------------------------------
+   BASEPAY WORKSPACE REDESIGN — Notion × Linear
+   Layout and semantic tokens only; simulator logic and save formats
+   remain unchanged. Existing theme palettes continue to drive tokens.
+------------------------------------------------------------------- */
+:root{
+ --font-ui:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --workspace-width:248px;
+}
+:root[data-theme="light"]{
+ --bg:#f8f8f5;--bg-elevated:#fff;--surface:#fff;--surface-2:#f1f2ed;--surface-3:#e8eae3;
+ --border:#e2e4dc;--border-soft:#eceee8;--text:#252a26;--text-dim:#687067;--text-faint:#899087;
+ --accent:#526d56;--accent-ink:#fff;--action:#526d56;--action-text:#fff;--action-soft:#e8eee6;
+ --focus-ring:#526d56;--interactive-hover:#eef1eb;--shadow-card:0 1px 2px rgba(25,35,25,.035);
+ color-scheme:light;
+}
+:root[data-theme="dark"]{
+ --bg:#111712;--bg-elevated:#151d17;--surface:#19221b;--surface-2:#202b22;--surface-3:#2a372c;
+ --border:#303d32;--border-soft:#253128;--text:#e7ece6;--text-dim:#a3afa2;--text-faint:#788778;
+ --accent:#86aa88;--accent-ink:#102014;--action:#86aa88;--action-text:#102014;--action-soft:#26382a;
+ color-scheme:dark;
+}
+#landing{max-width:1080px;margin:0 auto;padding-bottom:64px}
+.landing-actions{max-width:1080px;margin:0 auto;padding:18px 28px 0}
+.landing-hero{padding:62px 28px 36px;text-align:left;overflow:visible}
+.landing-hero::before{display:none}
+.landing-hero h1{max-width:13ch;font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-2.5px;font-weight:650;margin:24px 0 16px}
+.landing-hero p.lead{max-width:55ch;font-size:17px;line-height:1.7;color:var(--text-dim)}
+.landing-start{margin-top:26px}
+.feature-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 28px;margin:18px 0 30px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.feature-card{border:0;border-radius:0;padding:18px 16px 18px 0}
+.feature-card+.feature-card{border-left:1px solid var(--border);padding-left:18px}
+.feature-card .ico{display:none}
+.feature-card h4{font-size:14px;margin:0 0 6px}
+.feature-card p{font-size:12.5px;line-height:1.6}
+.mode-select{padding:0 28px}
+.footer-note{max-width:1080px;margin:0 auto}
+#app{min-height:100vh}
+.page-heading{padding-bottom:18px;border-bottom:1px solid var(--border-soft);margin-bottom:24px}
+.page-heading h1{font-size:30px;letter-spacing:-1.1px;font-weight:650}
+.page-heading p{font-size:12px;color:var(--text-faint)}
+.section-title{margin:28px 0 12px}
+.section-title h2{text-transform:none;letter-spacing:-.2px;font-size:16px;font-weight:600}
+.card{border-radius:10px;box-shadow:none}
+.details-card{border-radius:8px}
+.btn{border-radius:7px}
+.btn.primary{background:var(--action);border-color:var(--action);color:var(--action-text)}
+.money-overview{gap:22px;margin:18px 0 26px}
+.money-overview>div{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 0}
+.money-overview dt{font-size:11px;letter-spacing:.2px}
+.money-overview dd{font-size:24px;font-weight:600;letter-spacing:-.8px}
+.home-start{background:transparent;border:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:0;padding:22px 0}
+.home-start h2{font-size:19px;letter-spacing:-.5px}
+.home-actions .btn{border-radius:8px;background:var(--surface);border-color:var(--border-soft);box-shadow:none}
+.home-actions .btn:hover{background:var(--interactive-hover);border-color:var(--border)}
+.home-actions .btn.primary{background:var(--action-soft);border-color:var(--action-soft);color:var(--text)}
+.home-actions .btn.primary span{color:var(--text-dim)}
+@media(min-width:1000px){
+ .wrap{width:100%;max-width:none}
+ #app{margin-left:var(--workspace-width);padding-left:0;max-width:calc(100% - var(--workspace-width))}
+ .tabbar{position:fixed;inset:0 auto 0 0;width:var(--workspace-width);height:100vh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:22px 14px 18px;background:var(--bg-elevated);border:0;border-right:1px solid var(--border);backdrop-filter:none}
+ .sidebar-brand{display:flex;align-items:center;gap:10px;padding:2px 10px 24px;font-size:17px;font-weight:650;letter-spacing:-.5px;color:var(--text)}
+ .sidebar-brand img{display:block;border-radius:8px;flex:none}
+ .sidebar-caption,.sidebar-group-label{font-size:10px;letter-spacing:.8px;text-transform:uppercase;font-weight:650;color:var(--text-faint)}
+ .sidebar-caption{padding:0 11px 9px}
+ .tabbar-inner{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;max-width:none;overflow:visible}
+ .sidebar-group-label{padding:16px 11px 7px}
+ .sidebar-group-spaced{padding-top:24px}
+ .tabbtn{display:flex;flex:0 0 auto;width:100%;min-width:0;min-height:40px;justify-content:flex-start;align-items:center;gap:10px;padding:8px 11px;border:0;border-left:2px solid transparent;border-radius:6px;text-align:left;font-size:13px;color:var(--text-dim);background:transparent;opacity:1}
+ .tabbtn .ic{display:none}
+ .tabbtn.active{color:var(--text);background:var(--surface-2);border:0;border-left:2px solid var(--accent);font-weight:600}
+ .tabbtn:hover{background:var(--interactive-hover);color:var(--text)}
+ .tabbtn.mobile-more{display:none!important}
+ .sidebar-footnote{margin-top:auto;padding:18px 10px 2px;border-top:1px solid var(--border-soft);font-size:12px;color:var(--text-dim);line-height:1.5}
+ .sidebar-footnote span{display:block;color:var(--text-faint);font-size:10px;margin-top:4px}
+ #app .topbar{position:sticky;top:0;z-index:20;min-height:62px;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:18px;padding:10px 36px;background:var(--bg-elevated);border-bottom:1px solid var(--border-soft);backdrop-filter:blur(8px)}
+ #app .topbar .brand{display:none}
+ #app .account-controls{display:flex;align-items:center;gap:8px}
+ #app .stat-pills{width:auto;display:flex;flex-wrap:nowrap;align-items:center;border:0;padding:0;margin:0}
+ #app .stat-pills .pill{font-size:11px}
+ #app-main{max-width:1120px;width:100%;margin:0 auto;padding:42px 48px 56px}
+ #app>.footer-note{max-width:1120px;width:100%;margin:0 auto;padding:12px 48px 28px}
+ .tabbar-inner .sidebar-group-label{display:block}
+ .modal-sheet{max-width:640px}
+}
+@media(max-width:999px){
+ .sidebar-brand,.sidebar-caption,.sidebar-footnote,.sidebar-group-label{display:none}
+}
+@media(max-width:699px){
+ #landing{padding-bottom:34px}
+ .landing-actions{padding:12px 16px 0}
+ .landing-hero{padding:44px 20px 24px}
+ .landing-hero h1{font-size:clamp(34px,10vw,46px);letter-spacing:-1.6px}
+ .feature-grid{grid-template-columns:1fr 1fr;padding:0 20px}
+ .feature-card{padding:14px 10px 14px 0}
+ .feature-card+.feature-card{padding-left:12px}
+ .feature-card:nth-child(3){border-left:0;padding-left:0}
+ .mode-select{padding:0 20px}
+ .money-overview{gap:8px}
+ .money-overview>div{padding:10px 0}
+ .money-overview dd{font-size:19px}
+}
+
+</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#landing-main" onclick="skipToMain(event)">Skip to main content</a>
@@ -726,7 +831,7 @@ input,select,textarea{font-size:16px}
 
 <!-- ============ LANDING ============ -->
 <div id="landing">
-  <div class="landing-actions requires-js"><button class="btn ghost" onclick="openAesthetics()">Aesthetics</button><button id="bp-account-landing" class="btn ghost" onclick="openBasePayAuth()">Sign in</button></div>
+  <div class="landing-actions requires-js"><button class="btn ghost" onclick="openAesthetics()">Appearance</button><button id="bp-account-landing" class="btn ghost" onclick="openBasePayAuth()">Sign in</button></div>
   <main id="landing-main" tabindex="-1" style="padding:0">
   <div class="landing-hero">
     <div class="bp-logo-mobile"><img src="/assets/basepay-icon-bw.svg" alt="" width="42" height="42"><span>BasePay</span></div>
@@ -784,7 +889,7 @@ input,select,textarea{font-size:16px}
   <div class="topbar">
     <button type="button" class="brand" aria-label="BasePay home" onclick="goToHome()"><img src="/assets/basepay-icon-bw.svg" alt="" width="27" height="27"> BasePay</button>
     <div class="account-controls">
-      <button type="button" class="btn ghost" onclick="openAesthetics()">Aesthetics</button>
+      <button type="button" class="btn ghost" onclick="openAesthetics()">Appearance</button>
       <button type="button" id="bp-account-app" class="btn ghost" onclick="openBasePayAuth()">Sign in</button>
       <button type="button" class="theme-toggle" aria-label="Open interactive tutorial" id="theme-btn-app" onclick="window.BasePayTutorial?.start()" title="Tutorial for this tab">?</button>
     </div>
@@ -818,7 +923,10 @@ input,select,textarea{font-size:16px}
   </footer>
 
   <nav class="tabbar" aria-label="Main navigation">
+    <div class="sidebar-brand"><img src="/assets/basepay-icon-bw.svg" alt="" width="34" height="34"><span>BasePay</span></div>
+    <div class="sidebar-caption">WORKSPACE</div>
     <div class="tabbar-inner" id="tabbar-inner"></div>
+    <div class="sidebar-footnote">Learn money by making decisions.<span>Financial learning workspace</span></div>
   </nav>
 </div>
 
@@ -2156,8 +2264,13 @@ const MOBILE_PRIMARY_TABS = ['home','learn','missions','tools'];
 let currentTab='home';
 function buildTabBar(){
  const el = document.getElementById('tabbar-inner');
- el.innerHTML = TABS.filter(t=>state.mode==='adult' || !['property','credit'].includes(t.id))
-  .map(t=>`<button type="button" class="tabbtn${MOBILE_PRIMARY_TABS.includes(t.id)?' mobile-primary':''}${t.id===currentTab?' active':''}" ${t.id===currentTab?'aria-current="page"':''} data-tab="${t.id}" ${t.id==='tools'?'aria-label="Budget &amp; Money Tools"':''} onclick="switchTab('${t.id}')"><span class="ic" aria-hidden="true">${t.ic}</span>${t.id==='tools'?'<span class="tools-nav-full">Budget & Money Tools</span><span class="tools-nav-short">Budget</span>':t.label}</button>`).join('') + '<button type="button" class="tabbtn mobile-more" aria-haspopup="dialog" onclick="showMoreNavigation()"><span class="ic" aria-hidden="true">•••</span><span id="more-nav-label">More</span></button>';
+ const visibleTabs = TABS.filter(t=>state.mode==='adult' || !['property','credit'].includes(t.id));
+ const makeButton = t => `<button type="button" class="tabbtn${MOBILE_PRIMARY_TABS.includes(t.id)?' mobile-primary':''}${t.id===currentTab?' active':''}" ${t.id===currentTab?'aria-current="page"':''} data-tab="${t.id}" ${t.id==='tools'?'aria-label="Budget &amp; Money Tools"':''} onclick="switchTab('${t.id}')"><span class="ic" aria-hidden="true">${t.ic}</span>${t.id==='tools'?'<span class="tools-nav-full">Budget & Money Tools</span><span class="tools-nav-short">Budget</span>':t.label}</button>`;
+ const workspace = visibleTabs.filter(t=>['home','learn','missions','awards'].includes(t.id));
+ const simulations = visibleTabs.filter(t=>!['home','learn','missions','awards'].includes(t.id));
+ el.innerHTML = '<div class="sidebar-group-label">Your workspace</div>' + workspace.map(makeButton).join('') +
+  '<div class="sidebar-group-label sidebar-group-spaced">Simulations & tools</div>' + simulations.map(makeButton).join('') +
+  '<button type="button" class="tabbtn mobile-more" aria-haspopup="dialog" onclick="showMoreNavigation()"><span class="ic" aria-hidden="true">•••</span><span id="more-nav-label">More</span></button>';
  updateMoreNavigation();
 }
 function updateMoreNavigation(){
@@ -2210,7 +2323,7 @@ function renderTab(id){
  else if(id==='news') renderNews();
  else if(id==='awards') renderAwards();
  const panel=document.getElementById('tab-'+id);
- const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
+ const title=id==='home' ? 'Your workspace' : TABS.find(tab=>tab.id===id)?.label;
  panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Youth':'Adult'} simulation · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
  window.BasePayTutorial?.render(id);
 }
@@ -3747,7 +3860,7 @@ function openAesthetics(){
 function initTheme(){
  let t=null;
  try{t=localStorage.getItem('capitolRiseTheme');}catch(e){}
- if(!t)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+ if(!t)t='light';
  applyTheme(t);
 }
 
