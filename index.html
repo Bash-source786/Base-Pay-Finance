@@ -1415,7 +1415,7 @@ function defaultState(mode){
   bankId:'nimbus', budget:null,
   savings:{balance:0}, fixedTerm:null, premiumBonds:{balance:0, wins:[]},
   isa:{ cash:{balance:0}, stocks:{balance:0}, lifetime:{balance:0}, innovative:{balance:0, loans:[]}, junior:{balance:0} },
-  isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0,
+  isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0, lisaOpenedDay:null,
   gia:{balance:0},
   investments:[], // {assetId, wrapper, units, costBasis}
   assetPrices: assetPrices,
@@ -1523,7 +1523,10 @@ function totalLiquid(){
 }
 function netWorth(){
  const debt = totalDebt();
- const assets = state.cash + totalLiquid() + state.isa.lifetime.balance + state.isa.innovative.balance
+ // IFISA loan principal is an asset while the loan part is outstanding;
+ // defaulted and already-sold parts are excluded.
+ const ifisaPrincipal = state.isa.innovative.loans.reduce((sum,l)=>sum+(!l.defaulted&&!l.sold?Number(l.amount)||0:0),0);
+ const assets = state.cash + totalLiquid() + state.isa.lifetime.balance + state.isa.innovative.balance + ifisaPrincipal
    + totalInvestmentsValue() + state.pension.balance
    + state.properties.reduce((s,p)=>s+p.value,0);
  return assets - debt;
@@ -1611,7 +1614,7 @@ function payday(){
   const p = computePAYE(annual, state.studentLoan);
   incomeTax = p.incomeTax/12; ni = p.ni/12; sl = Math.round(p.studentLoan/12*100)/100;
   pensionEmployee = gross * (state.pension.employeePct/100);
-  pensionEmployer = gross * 0.03;
+  pensionEmployer = pensionEmployee>0 ? gross * 0.03 : 0;
   pensionRelief = pensionEmployee * 0.25;
   state.pension.balance += pensionEmployee + pensionEmployer + pensionRelief;
  }
@@ -1702,11 +1705,17 @@ function payday(){
   addNews('crash', `You dipped into your overdraft this month — ${bankOf().name} charges ${bankOf().odApr}% APR on it.`);
  }
 
- // IFISA loan parts: monthly interest + default check
+ // IFISA loan parts: accrue interest only while outstanding; default writes off principal.
  state.isa.innovative.loans.forEach(l=>{
-  if(!l.defaulted){
-   if(Math.random()<l.defaultChance){ l.defaulted=true; addNews('crash',`One of your Innovative Finance ISA loan parts defaulted — a reminder that higher yield means real risk.`); }
-   else { const int = l.amount*(l.yieldPct/100/12); state.isa.innovative.balance += int; }
+  if(!l.defaulted && !l.sold){
+   if(Math.random()<(Number(l.defaultChance)||0)){
+    l.defaulted=true;
+    l.writtenOff=true;
+    addNews('crash',`An Innovative Finance ISA loan part defaulted. Its outstanding principal has been written off.`);
+   } else {
+    const int = (Number(l.amount)||0)*(Number(l.yieldPct)||0)/100/12;
+    state.isa.innovative.balance += int;
+   }
   }
  });
 }
@@ -1826,31 +1835,64 @@ function depositLISA(amount){
  if(amount>lisaAllowanceLeft()){toast(`Only £${lisaAllowanceLeft().toLocaleString()} of LISA allowance left this tax year (max £4,000).`,'warn'); return;}
  if(amount>isaAllowanceLeft()){toast('This would exceed your overall £20,000 ISA allowance.','warn'); return;}
  const bonus = amount*0.25;
+ if(state.lisaOpenedDay==null) state.lisaOpenedDay=state.day;
  state.cash-=amount; state.isa.lifetime.balance += amount+bonus; state.lisaYearContributed+=amount; state.isaYearContributed+=amount;
  saveState(); renderAll();
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
-function withdrawLISA(amount, qualifying){
+function withdrawLISA(amount, reason, homePrice){
  amount=Number(amount);
- if(!amount||amount<=0||amount>state.isa.lifetime.balance){toast('Not enough in your LISA.','warn'); return;}
- if(qualifying){ state.isa.lifetime.balance-=amount; state.cash+=amount; toast('Qualifying withdrawal — no penalty.'); }
- else { const penalty=amount*0.25; state.isa.lifetime.balance-=amount; state.cash += (amount-penalty); toast(`25% penalty applied: you received £${(amount-penalty).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn'); }
+ if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
+ if(reason==='first-home'){
+  homePrice=Number(homePrice);
+  const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:(state.isa.lifetime.balance>0?1:null);
+  const hasHeldFor12Months=openedDay!==null && (state.day-openedDay)>=360;
+  const firstTimeBuyer=state.properties.length===0;
+  if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in Adult Mode.','warn');return;}
+  if(!hasHeldFor12Months){toast('Your Lifetime ISA must have been open for at least 12 months before a penalty-free first-home withdrawal.','warn');return;}
+  if(!firstTimeBuyer){toast('This simulation only allows the first-home withdrawal for a first-time buyer with no existing property.','warn');return;}
+  if(!Number.isFinite(homePrice)||homePrice<=0||homePrice>450000){toast('The first home must have a purchase price of £450,000 or less. Enter a valid property price.','warn');return;}
+  state.isa.lifetime.balance-=amount; state.cash+=amount;
+  toast('Eligible first-home withdrawal — no penalty. Check the full purchase and conveyancer requirements in real life.');
+ } else {
+  const penalty=amount*0.25; state.isa.lifetime.balance-=amount; state.cash += (amount-penalty);
+  toast(`25% withdrawal charge applied: you received £${(amount-penalty).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn');
+ }
  saveState(); renderAll();
+}
+function withdrawCashISA(amount){
+ amount=Number(amount);
+ if(!Number.isFinite(amount)||amount<=0||amount>state.isa.cash.balance){toast('Enter an amount available in your Cash ISA.','warn');return;}
+ state.isa.cash.balance-=amount; state.cash+=amount; saveState(); renderAll();
+}
+function withdrawStocksISA(amount){
+ amount=Number(amount);
+ if(!Number.isFinite(amount)||amount<=0||amount>state.isa.stocks.balance){toast('Enter an amount available as uninvested Stocks & Shares ISA cash.','warn');return;}
+ state.isa.stocks.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function buyIFISALoan(amount){
  amount=Number(amount);
- if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isaYearContributed+=amount;
  const yieldPct = 6+Math.random()*3;
  const defaultChance = 0.01+Math.random()*0.02;
- state.isa.innovative.loans.push({id:Date.now()+Math.random(), amount, yieldPct, defaultChance, defaulted:false});
- state.isa.innovative.balance += 0; // principal tracked via loans list; interest accrues monthly
+ state.isa.innovative.loans.push({id:Date.now()+Math.random(), amount, yieldPct, defaultChance, defaulted:false, sold:false});
  saveState(); renderAll();
  toast(`Funded a peer-to-peer loan part at an advertised ${yieldPct.toFixed(1)}% — remember, higher yield means real default risk.`);
 }
+function sellIFISALoan(id){
+ const loan=state.isa.innovative.loans.find(l=>l.id===id);
+ if(!loan||loan.defaulted||loan.sold){toast('This loan part is no longer available to sell.','warn');return;}
+ const principal=Number(loan.amount)||0;
+ if(principal<=0){toast('This loan part has no recoverable principal.','warn');return;}
+ loan.sold=true;
+ state.isa.innovative.balance+=principal;
+ saveState(); renderAll();
+ toast(`Sold the loan part and returned ${fmt(principal)} to your Innovative Finance ISA cash balance.`);
+}
 function withdrawIFISA(amount){
- amount=Number(amount); if(!amount||amount<=0||amount>state.isa.innovative.balance){toast('Not enough accrued interest to withdraw.','warn'); return;}
+ amount=Number(amount); if(!Number.isFinite(amount)||amount<=0||amount>state.isa.innovative.balance){toast('Enter an amount available in your Innovative Finance ISA cash balance.','warn'); return;}
  state.isa.innovative.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 
@@ -1932,7 +1974,9 @@ function payCardBalance(amount){
 function applyLoan(amount, termMonths){
  if(!creditGateOK()){ toast("Complete 'How Interest Really Works' and 'Credit Scores Explained' first.",'warn'); return; }
  if(state.credit.loan){ toast('You already have an active loan.','warn'); return; }
- amount=Number(amount);
+ amount=Number(amount); termMonths=Number(termMonths);
+ if(!Number.isFinite(amount)||amount<=0){toast('Enter a personal loan amount greater than £0.','warn');return;}
+ if(!Number.isInteger(termMonths)||termMonths<=0){toast('Enter a whole-number loan term of at least 1 month.','warn');return;}
  const tier = creditTierFor(state.credit.score);
  const monthlyPayment = monthlyPaymentFor(amount, tier.loanApr, termMonths);
  state.credit.loan = {principal:amount, balance:amount, apr:tier.loanApr, termMonths, remainingMonths:termMonths, monthlyPayment, missed:0};
@@ -1965,7 +2009,11 @@ function makeBNPLPurchase(total){
 function propertyGateOK(){ return adultToolsAvailable() && state.lessonsCompleted.includes(9); }
 function buyProperty(listingId, depositPct, termYears){
  if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (Adult Mode only).",'warn'); return; }
+ depositPct=Number(depositPct); termYears=Number(termYears);
+ if(!Number.isFinite(depositPct)||depositPct<0||depositPct>100){toast('Deposit percentage must be between 0% and 100%.','warn');return;}
+ if(!Number.isFinite(termYears)||termYears<=0){toast('Enter a valid mortgage term greater than 0 years.','warn');return;}
  const listing = PROPERTY_LISTINGS.find(l=>l.id===listingId);
+ if(!listing){toast('Choose a valid property listing.','warn');return;}
  const deposit = listing.price*(depositPct/100);
  if(deposit>state.cash){ toast('Not enough cash for that deposit.','warn'); return; }
  const tier = creditTierFor(state.credit.score);
@@ -2784,8 +2832,9 @@ function renderBankISAs(){
   <div class="card">
    <div class="big-num pos">${fmt2(state.isa.cash.balance)}</div>
    <div class="inline-field">
-    <div class="field"><label for="cisa-amt">Deposit</label><input type="number" id="cisa-amt" placeholder="e.g. 100"></div>
+    <div class="field"><label for="cisa-amt">Amount</label><input type="number" id="cisa-amt" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="depositCashISA(document.getElementById('cisa-amt').value)">Deposit</button>
+    <button class="btn" onclick="withdrawCashISA(document.getElementById('cisa-amt').value)">Withdraw</button>
    </div>
    <p class="faint" style="margin-top:6px;">Tax-free interest at ${effectiveSavingsRate().toFixed(1)}%. Basic-rate payers already get £1,000/yr tax-free via the Personal Savings Allowance — an ISA matters most once you're near or above that.</p>
   </div>
@@ -2795,8 +2844,9 @@ function renderBankISAs(){
    <div class="big-num pos">${fmt2(state.isa.stocks.balance)} <span class="faint" style="font-size:11px;">uninvested cash</span></div>
    <div class="faint">Invested holdings: ${fmt(totalInvestmentsValue('isaStocks'))}</div>
    <div class="inline-field" style="margin-top:8px;">
-    <div class="field"><label for="sisa-amt">Deposit into ISA cash</label><input type="number" id="sisa-amt" placeholder="e.g. 200"></div>
+    <div class="field"><label for="sisa-amt">Amount</label><input type="number" id="sisa-amt" placeholder="e.g. 200"></div>
     <button class="btn primary" onclick="depositStocksISA(document.getElementById('sisa-amt').value)">Deposit</button>
+    <button class="btn" onclick="withdrawStocksISA(document.getElementById('sisa-amt').value)">Withdraw cash</button>
    </div>
    <p class="faint" style="margin-top:6px;">Then head to the Invest tab to buy shares, funds, bonds, REITs or crypto within this ISA.</p>
   </div>
@@ -2811,22 +2861,26 @@ function renderBankISAs(){
     <button class="btn primary" onclick="depositLISA(document.getElementById('lisa-amt').value)">Contribute (+25%)</button>
    </div>
    <div class="inline-field" style="margin-top:8px;">
-    <div class="field"><label for="lisa-w-amt">Withdraw</label><input type="number" id="lisa-w-amt" placeholder="amount"></div>
-    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,true)">First home / 60+</button>
-    <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,false)">Other (25% penalty)</button>
-   </div>`}
+    <div class="field"><label for="lisa-w-amt">Withdraw amount</label><input type="number" id="lisa-w-amt" placeholder="amount"></div>
+   </div>
+   <div class="field" style="margin-top:8px;"><label for="lisa-home-price">First-home purchase price (£)</label><input type="number" id="lisa-home-price" placeholder="e.g. 250000"></div>
+   <div class="btn-row" style="margin-top:8px;">
+    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value)">First-home withdrawal (check eligibility)</button>
+    <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'other')">Other withdrawal (25% charge)</button>
+   </div>
+   <p class="faint" style="margin-top:6px;">A penalty-free first-home withdrawal requires a qualifying first-time buyer purchase, a LISA held for at least 12 months and a property priced at £450,000 or less.</p>`}
   </div>
 
   <div class="section-title"><h2>Innovative Finance ISA</h2></div>
   <div class="card">
-   <div class="big-num pos">${fmt2(state.isa.innovative.balance)} <span class="faint" style="font-size:11px;">accrued interest</span></div>
+   <div class="big-num pos">${fmt2(state.isa.innovative.balance)} <span class="faint" style="font-size:11px;">available cash + accrued interest</span></div>
    <p class="faint">Simplified peer-to-peer lending. Higher advertised yield — but each loan part carries a real, simulated default chance.</p>
    <div class="inline-field">
     <div class="field"><label for="ifisa-amt">Fund a loan part</label><input type="number" id="ifisa-amt" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="buyIFISALoan(document.getElementById('ifisa-amt').value)">Fund loan</button>
    </div>
-   <button class="btn sm" style="margin-top:6px;" onclick="withdrawIFISA(state.isa.innovative.balance)">Withdraw accrued interest</button>
-   ${state.isa.innovative.loans.length? `<div class="faint" style="margin-top:8px;">Loan parts: ${state.isa.innovative.loans.map(l=>fmt(l.amount)+' @ '+l.yieldPct.toFixed(1)+'%'+(l.defaulted?' <span class="neg">defaulted</span>':'')).join(', ')}</div>`:''}
+   <button class="btn sm" style="margin-top:6px;" onclick="withdrawIFISA(state.isa.innovative.balance)">Withdraw available cash</button>
+   ${state.isa.innovative.loans.length? `<div style="margin-top:12px;">${state.isa.innovative.loans.map(l=>`<div class="card-row" style="padding:8px 0;border-top:1px solid var(--border);"><span class="faint">${fmt(l.amount)} @ ${Number(l.yieldPct||0).toFixed(1)}% · ${l.defaulted?'defaulted — principal written off':l.sold?'sold — principal returned':'active loan part'}</span>${!l.defaulted&&!l.sold?`<button class="btn sm" onclick="sellIFISALoan(${l.id})">Sell part</button>`:''}</div>`).join('')}</div>`:''}
   </div>`;
  return html;
 }
@@ -2839,7 +2893,7 @@ function renderBankPension(){
    ${state.mode==='youth'? `<p class="faint" style="margin-top:8px;">The workplace pension simulation unlocks at 18.</p>` : `
    <div class="field" style="margin-top:10px;"><label>Your contribution: ${state.pension.employeePct}%</label>
     <input type="range" min="0" max="15" value="${state.pension.employeePct}" oninput="setPensionPct(this.value)"></div>
-   <div class="card-row"><span class="muted">Employer match (fixed)</span><span class="pos">3%</span></div>
+   <div class="card-row"><span class="muted">Employer contribution</span><span class="${state.pension.employeePct>0?'pos':'muted'}">${state.pension.employeePct>0?'3% when you contribute':'0% — start contributing to receive the employer contribution'}</span></div>
    <div class="card-row"><span class="muted">Government tax relief</span><span class="pos">+25% of your contribution</span></div>
    <p class="faint" style="margin-top:8px;">BasePay uses relief at source. If you pay £80 from your after-tax pay, the provider adds £20 in tax relief. That makes £100 before the employer contribution.</p>
    <div class="inline-field" style="margin-top:10px;">
