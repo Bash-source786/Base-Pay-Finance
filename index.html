@@ -114,7 +114,7 @@ button{font-family:var(--font-ui);}
 .landing-start p{color:var(--text-dim);margin:0;font-size:13px}
 .landing-actions{position:absolute;top:18px;right:18px;z-index:5;display:flex;gap:8px;align-items:center}
 .landing-actions .btn{display:inline-flex;align-items:center;gap:7px;min-height:36px}
-.ui-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ui-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.outline-icon{display:inline-block;vertical-align:-3px;flex:0 0 auto}
 .landing-guide,.landing-topics{max-width:680px;margin:0 auto;padding:0 28px 34px}
 .landing-section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:14px}
 .landing-section-heading h2{font-size:20px;letter-spacing:-.5px;margin:5px 0 0}
@@ -143,7 +143,7 @@ button{font-family:var(--font-ui);}
 
 .feature-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 22px; margin-bottom:16px;}
 .feature-card{background:transparent; border:1px solid var(--border-soft); border-radius:var(--radius-sm); padding:11px;}
-.feature-card .ico{font-size:18px;}
+ .feature-card .ico{color:var(--text-dim);display:flex;align-items:center;justify-content:flex-start;height:22px;} .feature-card .ico .ui-icon{width:19px;height:19px;}
 .feature-card h4{font-size:13px; margin:8px 0 4px 0;}
 .feature-card p{font-size:12px; color:var(--text-dim); margin:0;}
 
@@ -206,7 +206,7 @@ main{flex:1; padding:12px 14px 90px 14px; overflow-x:hidden;}
   display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9.5px; letter-spacing:.2px; font-weight:500;
   border-top:2px solid transparent; cursor:pointer; opacity:.75;
 }
-.tabbtn .ic{font-size:15px;}
+ .tabbtn .ic{display:flex;align-items:center;justify-content:center;}
 .tabbtn.active{color:var(--text); border-top-color:var(--green); opacity:1;}
 
 .section-title{display:flex; align-items:baseline; justify-content:space-between; margin:22px 0 10px 0;}
@@ -1284,12 +1284,33 @@ const GLOSSARY = [
 ];
 const REAL_SHARIAH_PROVIDERS = ["Al Rayan Bank","Gatehouse Bank","Wahed Invest"]; // reference-only, never playable in-sim
 
+
+/* One restrained, consistent outline icon set across the interface. */
+function iconSVG(name, size=18){
+ const paths={
+  bolt:'<path d="m13 2-3 8h7l-6 12 2-9H6l7-11Z"/>',anchor:'<path d="M12 22V8"/><circle cx="12" cy="5" r="3"/><path d="M5 12H2a10 10 0 0 0 20 0h-3M12 22v-4"/>',
+  handshake:'<path d="m11 17 2 2a2 2 0 0 0 3-3l-1-1"/><path d="m7 14-2 2a2 2 0 0 0 3 3l2-2"/><path d="m8 8 3-3 5 1 3 3-6 6a2 2 0 0 1-3-3l2-2"/><path d="m3 9 4-4 4 3M21 9l-3-3-3 2"/>',
+  plane:'<path d="m2 12 20-7-7 20-3-9-10-4Z"/><path d="m12 16 5-6"/>',chart:'<path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/>',
+  house:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/>',brick:'<path d="M3 7h18v14H3z"/><path d="M3 12h18M9 7v5m6 0v5m-6 0v4"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',life:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M8 12h8m-4-4v8"/>',
+  puzzle:'<path d="M8 3h3a2 2 0 1 1 4 0h3v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 0-4 0H3v-6a2 2 0 1 0 0-4V3h5Z"/>',
+  key:'<circle cx="8" cy="15" r="5"/><path d="m12 11 9-9m-4 4 3 3m-6-1 3 3"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+  medal:'<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1.2 9 5-3 5 3-1.2-9"/>',home:'<path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/>',
+  graduation:'<path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c4 3 8 3 12 0v-5m4-2v7"/>',bank:'<path d="m3 10 9-6 9 6M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18"/>',
+  credit:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>',calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>',
+  news:'<path d="M4 4h14v16H4z"/><path d="M8 8h6m-6 4h6m-6 4h3m7-10v14"/>',trophy:'<path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',gift:'<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 6h20v3H2zM12 6v15m0-15H8a2 2 0 1 1 2-2l2 2Zm0 0h4a2 2 0 1 0-2-2l-2 2Z"/>',
+  sparkles:'<path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Zm7 11 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z"/>',x:'<path d="m18 6-12 12M6 6l12 12"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>'
+ };
+ return '<svg class="ui-icon outline-icon" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(paths[name]||paths.sparkles)+'</svg>';
+}
+
 /* ---------------- DATA: BANKS ---------------- */
 const BANKS = [
- {id:'nimbus', name:'Nimbus Bank', fee:0, rate:3.1, od:250, odApr:19.9, perk:'Digital-first, instant alerts', icon:'⚡'},
- {id:'anchor', name:'Anchor & Crown', fee:5, rate:1.8, od:500, odApr:14.9, perk:'Branches, cheque book', icon:'⚓'},
- {id:'fastlane', name:'Fastlane Credit Union', fee:0, rate:2.5, od:100, odApr:12.9, perk:'Member-owned, profit-share', icon:'🤝'},
- {id:'meridian', name:'Meridian Private', fee:15, rate:2.0, od:1000, odApr:9.9, perk:'Travel insurance, airport lounges', icon:'✈️'},
+ {id:'nimbus', name:'Nimbus Bank', fee:0, rate:3.1, od:250, odApr:19.9, perk:'Digital-first, instant alerts', icon:'bolt'},
+ {id:'anchor', name:'Anchor & Crown', fee:5, rate:1.8, od:500, odApr:14.9, perk:'Branches, cheque book', icon:'anchor'},
+ {id:'fastlane', name:'Fastlane Credit Union', fee:0, rate:2.5, od:100, odApr:12.9, perk:'Member-owned, profit-share', icon:'handshake'},
+ {id:'meridian', name:'Meridian Private', fee:15, rate:2.0, od:1000, odApr:9.9, perk:'Travel insurance, airport lounges', icon:'plane'},
 ];
 
 /* ---------------- DATA: TRADABLE ASSETS ---------------- */
@@ -1350,16 +1371,16 @@ const PROPERTY_LISTINGS = [
 
 /* ---------------- DATA: ACHIEVEMENTS ---------------- */
 const ACHIEVEMENTS = [
- {id:'first_trade', name:'First Trade', ico:'📈', desc:'Make your first investment.'},
- {id:'landlord', name:'Landlord', ico:'🏠', desc:'Buy your first property.'},
- {id:'credit_builder', name:'Credit Builder', ico:'🧱', desc:'Reach a credit score of 750+.'},
- {id:'debt_free', name:'Debt Free', ico:'✅', desc:'Clear a credit balance to zero.'},
- {id:'emergency_ready', name:'Emergency Ready', ico:'🛟', desc:'Save 3+ months of expenses.'},
- {id:'diversified', name:'Diversified', ico:'🧩', desc:'Hold 4+ sectors or asset classes.'},
- {id:'homeowner', name:'Homeowner', ico:'🔑', desc:'Pay off a mortgage in full.'},
- {id:'financially_healthy', name:'Financially Healthy', ico:'💚', desc:'Financial Health Score of 80+.'},
- {id:'prime_borrower', name:'Prime Borrower', ico:'🥈', desc:'Credit score of 850+.'},
- {id:'perfect_score', name:'Perfect Score', ico:'🏆', desc:'Credit score of 950+.'},
+ {id:'first_trade', name:'First Trade', ico:'chart', desc:'Make your first investment.'},
+ {id:'landlord', name:'Landlord', ico:'house', desc:'Buy your first property.'},
+ {id:'credit_builder', name:'Credit Builder', ico:'brick', desc:'Reach a credit score of 750+.'},
+ {id:'debt_free', name:'Debt Free', ico:'check', desc:'Clear a credit balance to zero.'},
+ {id:'emergency_ready', name:'Emergency Ready', ico:'life', desc:'Save 3+ months of expenses.'},
+ {id:'diversified', name:'Diversified', ico:'puzzle', desc:'Hold 4+ sectors or asset classes.'},
+ {id:'homeowner', name:'Homeowner', ico:'key', desc:'Pay off a mortgage in full.'},
+ {id:'financially_healthy', name:'Financially Healthy', ico:'heart', desc:'Financial Health Score of 80+.'},
+ {id:'prime_borrower', name:'Prime Borrower', ico:'medal', desc:'Credit score of 850+.'},
+ {id:'perfect_score', name:'Perfect Score', ico:'trophy', desc:'Credit score of 950+.'},
 ];
 
 /* ---------------- DATA: SCENARIOS ---------------- */
@@ -2027,7 +2048,7 @@ function renderLessonStep(id, step, selectedIndex=null){
  const choice=step===2 ? selectedIndex : (state.lessonCheckpoints ?? []).find(item=>item.id===id)?.selectedIndex;
  const previousStep=step===3 && !Number.isInteger(choice) ? 1 : step-1;
  const footer=`<div class="lesson-footer">${step>0?`<button type="button" class="btn ghost" onclick="renderLessonStep(${id},${previousStep},${choice ?? 'null'})">← Back</button>`:''}<button type="button" class="btn ghost" onclick="closeModal()">${done?'Close lesson':'Save & leave'}</button></div>`;
- openModal(`<button class="modal-close" onclick="closeModal()">✕</button>${done?'<div class="badge green" style="margin-bottom:8px;">✓ Previously completed · Practise again</div>':''}${content}${footer}`);
+ openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>${done?'<div class="badge green" style="margin-bottom:8px;">${iconSVG('check',13)} Previously completed · Practise again</div>':''}${content}${footer}`);
 }
 function chooseLessonScenario(id, index){ renderLessonStep(id,2,index); }
 function answerQuiz(lessonId, idx){
@@ -2047,7 +2068,7 @@ function answerQuiz(lessonId, idx){
    const tryItRow = youthLock
     ? '<p class="lock-row">The simulator activity for this lesson unlocks at 18.</p>'
     : l.practiceAction ? `<div class="lock-row" style="border-style:solid; margin-top:10px; align-items:flex-start;">
-     <span style="font-size:15px;">👉</span>
+     ${iconSVG('arrow',16)}
      <span><b>Try it now:</b> head to <b>${l.practiceLabel}</b> — that's where this lesson actually happens in the app.
       <button class="btn primary block" style="margin-top:8px;" onclick="${l.practiceAction}">${l.practiceLabel}</button>
      </span>
@@ -2071,7 +2092,7 @@ function answerQuiz(lessonId, idx){
 function checkFreePlay(){
  if(!state.freePlay && state.lessonsCompleted.length>=LESSONS.length){
   state.freePlay=true;
-  if(!state.freePlayAnnounced){ state.freePlayAnnounced=true; toast('🎉 Curriculum complete — Free Play unlocked!','ach'); }
+  if(!state.freePlayAnnounced){ state.freePlayAnnounced=true; toast('Curriculum complete — Free Play unlocked!','ach'); }
  }
 }
 function turn18(){
@@ -2091,7 +2112,7 @@ function turn18(){
 }
 
 /* ---------------- ACHIEVEMENTS ---------------- */
-function unlock(id){ if(!state.achievements.includes(id)){ state.achievements.push(id); const a=ACHIEVEMENTS.find(x=>x.id===id); toast(`Achievement unlocked: ${a.ico} ${a.name}`,'ach'); } }
+function unlock(id){ if(!state.achievements.includes(id)){ state.achievements.push(id); const a=ACHIEVEMENTS.find(x=>x.id===id); toast(`Achievement unlocked: ${iconSVG(a.ico,22)} ${a.name}`,'ach'); } }
 function checkAchievements(){
  if(state.investments.some(h=>h.units>0)) unlock('first_trade');
  if(state.properties.length>0) unlock('landlord');
@@ -2192,16 +2213,16 @@ function svgGauge(value,max,color,size,sub){
 
 /* ---------------- TABS ---------------- */
 const TABS = [
- {id:'home', label:'Home', ic:'🏠'}, {id:'learn', label:'Learn', ic:'🎓'}, {id:'bank', label:'Bank', ic:'🏦'},
- {id:'invest', label:'Invest', ic:'📈'}, {id:'property', label:'Property', ic:'🏘️'}, {id:'credit', label:'Credit', ic:'💳'},
- {id:'tools', label:'Budget & Money Tools', ic:'🧮'}, {id:'news', label:'News', ic:'📰'}, {id:'awards', label:'Awards', ic:'🏆'},
+ {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'bank', label:'Bank', ic:'bank'},
+ {id:'invest', label:'Invest', ic:'chart'}, {id:'property', label:'Property', ic:'house'}, {id:'credit', label:'Credit', ic:'credit'},
+ {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'},
 ];
 const MOBILE_PRIMARY_TABS = ['home','learn','tools','invest'];
 let currentTab='home';
 function buildTabBar(){
  const el = document.getElementById('tabbar-inner');
  el.innerHTML = TABS.filter(t=>state.mode==='adult' || !['property','credit'].includes(t.id))
-  .map(t=>`<button type="button" class="tabbtn${MOBILE_PRIMARY_TABS.includes(t.id)?' mobile-primary':''}${t.id===currentTab?' active':''}" ${t.id===currentTab?'aria-current="page"':''} data-tab="${t.id}" ${t.id==='tools'?'aria-label="Budget &amp; Money Tools"':''} onclick="switchTab('${t.id}')"><span class="ic" aria-hidden="true">${t.ic}</span>${t.id==='tools'?'<span class="tools-nav-full">Budget & Money Tools</span><span class="tools-nav-short">Budget</span>':t.label}</button>`).join('') + '<button type="button" class="tabbtn mobile-more" aria-haspopup="dialog" onclick="showMoreNavigation()"><span class="ic" aria-hidden="true">•••</span><span id="more-nav-label">More</span></button>';
+  .map(t=>`<button type="button" class="tabbtn${MOBILE_PRIMARY_TABS.includes(t.id)?' mobile-primary':''}${t.id===currentTab?' active':''}" ${t.id===currentTab?'aria-current="page"':''} data-tab="${t.id}" ${t.id==='tools'?'aria-label="Budget &amp; Money Tools"':''} onclick="switchTab('${t.id}')"><span class="ic" aria-hidden="true">${iconSVG(t.ic,16)}</span>${t.id==='tools'?'<span class="tools-nav-full">Budget & Money Tools</span><span class="tools-nav-short">Budget</span>':t.label}</button>`).join('') + '<button type="button" class="tabbtn mobile-more" aria-haspopup="dialog" onclick="showMoreNavigation()"><span class="ic" aria-hidden="true">•••</span><span id="more-nav-label">More</span></button>';
  updateMoreNavigation();
 }
 function updateMoreNavigation(){
@@ -2214,7 +2235,7 @@ function updateMoreNavigation(){
  if(label) label.textContent=active ? selected.label : 'More';
 }
 function showMoreNavigation(){
- openModal('<button type="button" class="modal-close" onclick="closeModal()">✕</button><h3>Explore BasePay</h3><div class="navigation-grid">'+TABS.filter(tab=>!MOBILE_PRIMARY_TABS.includes(tab.id) && (state.mode==='adult' || !['credit','property'].includes(tab.id))).map(tab=>`<button type="button" class="btn" onclick="closeModal();switchTab('${tab.id}');document.getElementById('app-main').focus()"><span aria-hidden="true">${tab.ic}</span>${tab.label}</button>`).join('')+'</div>');
+ openModal('<button type="button" class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button><h3>Explore BasePay</h3><div class="navigation-grid">'+TABS.filter(tab=>!MOBILE_PRIMARY_TABS.includes(tab.id) && (state.mode==='adult' || !['credit','property'].includes(tab.id))).map(tab=>`<button type="button" class="btn" onclick="closeModal();switchTab('${tab.id}');document.getElementById('app-main').focus()"><span aria-hidden="true">${iconSVG(tab.ic,16)}</span>${tab.label}</button>`).join('')+'</div>');
 }
 function switchTab(id){
  if(currentTab!==id) window.BasePayTutorial?.exit(false);
@@ -2463,7 +2484,7 @@ function renderHome(){
   ${checkpoint || !state.lessonsCompleted.length
    ? `<details class="details-card"><summary>Get a suggested next step</summary><div class="details-content">${renderGuideCard()}</div></details>`
    : renderGuideCard()}
-  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">✨ Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the adult simulation.'}</span></div>`:''}
+  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the adult simulation.'}</span></div>`:''}
   <div class="card">
    <div class="faint" style="text-transform:uppercase; letter-spacing:1px;">Your goal</div>
    <p style="font-size:12.5px; margin-top:4px;">Build healthier money habits as you play. Your Financial Health Score updates with your decisions.</p>
@@ -2502,7 +2523,7 @@ function renderHome(){
   <div class="section-title"><h2>Growing up</h2></div>
   <div class="card">
    <p class="faint">When you're ready, turning 18 converts your Junior ISA into an adult Stocks &amp; Shares ISA and unlocks the full game.</p>
-   <button class="btn primary block" onclick="confirmTurn18()">🎂 Turn 18</button>
+   <button class="btn primary block" onclick="confirmTurn18()">${iconSVG('gift',15)} Turn 18</button>
   </div>` : ''}
   <div class="section-title"><h2 id="home-settings-title" tabindex="-1">Settings</h2></div>
   <div class="card">
@@ -2535,7 +2556,7 @@ function toggleStudentLoan(){
  saveState();
 }
 function confirmResetGuestProgress(){
- openModal(`<button type="button" class="modal-close" onclick="closeModal()">✕</button>
+ openModal(`<button type="button" class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
   <h3>Reset guest progress?</h3>
   <p>This clears your guest progress in this browser and takes you back to mode selection. Your colour theme is kept.</p>
   <p id="guest-reset-status" role="status"></p>
@@ -2553,7 +2574,7 @@ function resetGuestProgress(){
  }
 }
 function confirmTurn18(){
- openModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+ openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
  <h3>Turn 18?</h3>
  <p class="faint">Your Junior ISA becomes a Stocks &amp; Shares ISA. Adult tools become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
  <div class="btn-row"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn primary" onclick="turn18(); closeModal(); document.getElementById('app-main').focus();">Yes, turn 18</button></div>`);
@@ -2622,7 +2643,7 @@ function renderLessonList(){
   const done=state.lessonsCompleted.includes(lesson.id);
   const checkpoint=checkpoints.find(item=>item.id===lesson.id);
   return `<button type="button" class="lesson-item ${done?'done':''}" data-lesson="${lesson.id}" aria-haspopup="dialog" onclick="openLesson(${lesson.id},this)">
-   <span class="lesson-num" aria-hidden="true">${done?'✓':ordered.indexOf(lesson)+1}</span>
+   <span class="lesson-num" aria-hidden="true">${done?iconSVG('check',14):ordered.indexOf(lesson)+1}</span>
    <span class="lesson-body"><span class="lesson-title">${lesson.title}</span><span class="cat">${lesson.cat}${lesson.gate?' · Unlocks an activity':''}${done?' · Completed':checkpoint?' · '+lessonProgressLabel(checkpoint.step):''}</span></span>
    <span class="lesson-next" aria-hidden="true">›</span>
   </button>`;
@@ -2681,7 +2702,7 @@ function renderBankAccount(){
   <div class="section-title"><h2>Choose your bank</h2></div>
   ${BANKS.map(b=>`
    <button type="button" id="bank-choice-${b.id}" class="bank-card ${state.bankId===b.id?'selected':''}" aria-labelledby="bank-name-${b.id}" aria-describedby="bank-details-${b.id}" aria-pressed="${state.bankId===b.id}" onclick="switchBank('${b.id}')">
-    <span class="card-row"><span><span aria-hidden="true">${b.icon}</span> <b id="bank-name-${b.id}">${b.name}</b></span>${state.bankId===b.id?'<span class="badge cyan" aria-hidden="true">Active</span>':''}</span>
+    <span class="card-row"><span><span aria-hidden="true">${iconSVG(b.icon,20)}</span> <b id="bank-name-${b.id}">${b.name}</b></span>${state.bankId===b.id?'<span class="badge cyan" aria-hidden="true">Active</span>':''}</span>
     <span id="bank-details-${b.id}">
      <span class="card-row" style="margin-top:6px;"><span class="faint">Monthly fee</span><span class="faint">${b.fee===0?'Free':fmt(b.fee)}</span></span>
      <span class="card-row"><span class="faint">Savings rate</span><span class="faint pos">${b.rate}%</span></span>
@@ -2755,7 +2776,7 @@ function renderBankISAs(){
     </div>
     <p class="faint" style="margin-top:6px;">Use the Invest tab to buy shares, funds, bonds, REITs or crypto using this ISA's cash.</p>
    </div>
-   <div class="lock-row">🔒 Adult ISA types (Cash, Stocks &amp; Shares, Lifetime, Innovative Finance) unlock at 18.</div>`;
+   <div class="lock-row">${iconSVG('lock',14)} Adult ISA types (Cash, Stocks &amp; Shares, Lifetime, Innovative Finance) unlock at 18.</div>`;
   return html;
  }
 
@@ -2780,9 +2801,9 @@ function renderBankISAs(){
    <p class="faint" style="margin-top:6px;">Then head to the Invest tab to buy shares, funds, bonds, REITs or crypto within this ISA.</p>
   </div>
 
-  <div class="section-title"><h2>Lifetime ISA (LISA)</h2>${!state.lessonsCompleted.includes(12)?'<span class="badge amber">🔒</span>':''}</div>
+  <div class="section-title"><h2>Lifetime ISA (LISA)</h2>${!state.lessonsCompleted.includes(12)?'<span class="badge amber">${iconSVG('lock',14)}</span>':''}</div>
   <div class="card">
-   ${!state.lessonsCompleted.includes(12) ? `<div class="lock-row">🔒 Unlocks after 'Lifetime ISA: Free Money With Rules' in Learn</div>` : `
+   ${!state.lessonsCompleted.includes(12) ? `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Lifetime ISA: Free Money With Rules' in Learn</div>` : `
    <div class="big-num pos">${fmt2(state.isa.lifetime.balance)}</div>
    <div class="faint">£${state.lisaYearContributed}/£4,000 used this year · 25% government bonus on contributions</div>
    <div class="inline-field" style="margin-top:8px;">
@@ -2854,7 +2875,7 @@ function renderInvest(){
  let html = `
   ${renderGuideCard()}
   <div class="ticker-wrap" style="margin:0 0 12px 0; border-radius:12px; border:1px solid var(--border);"><div class="ticker-track" id="invest-ticker" style="animation-duration:34s;"></div></div>
-  ${cap? `<div class="lock-row" style="margin-bottom:10px;">🔒 Trades capped at £${tradeCapAmount()} until 'Diversification Basics' is complete. Bonds, REITs and Crypto stay locked until 'Investment Vehicles 101'.</div>`:''}
+  ${cap? `<div class="lock-row" style="margin-bottom:10px;">${iconSVG('lock',14)} Trades capped at £${tradeCapAmount()} until 'Diversification Basics' is complete. Bonds, REITs and Crypto stay locked until 'Investment Vehicles 101'.</div>`:''}
   ${state.shariah? `<div class="badge amber" style="margin-bottom:10px;">Shariah-compliant mode: conventional-interest holdings filtered, profit-rate framing applied</div>`:''}
 
   <div class="card tight">
@@ -2887,7 +2908,7 @@ function renderInvest(){
   if(!assets.length) return;
   const locked = g.locked && !state.lessonsCompleted.includes(13);
   html += `<div class="section-title"><h2>${g.label}</h2></div>`;
-  if(locked){ html += `<div class="lock-row">🔒 Unlocks after 'Investment Vehicles 101' in Learn</div>`; return; }
+  if(locked){ html += `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Investment Vehicles 101' in Learn</div>`; return; }
   assets.forEach(a=>{
    html += renderAssetRow(a, wrapperOpts);
   });
@@ -3450,8 +3471,8 @@ function renderTicker(id){
 /* ---------------- PROPERTY TAB ---------------- */
 function renderProperty(){
  const el = document.getElementById('tab-property');
- if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">🔒 Property unlocks in Adult Mode, from age 18.</div>` + renderGuideCard(); return; }
- if(!state.lessonsCompleted.includes(9)){ el.innerHTML = `<div class="lock-row">🔒 Unlocks after 'Mortgages & Leverage' in Learn</div>`; return; }
+ if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Property unlocks in Adult Mode, from age 18.</div>` + renderGuideCard(); return; }
+ if(!state.lessonsCompleted.includes(9)){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Mortgages & Leverage' in Learn</div>`; return; }
  const tier = creditTierFor(state.credit.score);
  let html = `<div class="section-title"><h2>Your properties</h2></div>`;
  if(!state.properties.length){ html += `<div class="card faint">You don't own any property yet.</div>`; }
@@ -3491,7 +3512,7 @@ function buyPropertyUI(listingId){
 function confirmSellProperty(id){
  if(!adultToolsAvailable()) return;
  const p = state.properties.find(x=>x.id===id);
- openModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Sell ${p.name}?</h3>
+ openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button><h3>Sell ${p.name}?</h3>
  <p class="faint">You'll receive the current value minus any remaining mortgage balance.</p>
  <div class="btn-row"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="sellProperty(${id}); closeModal();">Sell</button></div>`);
 }
@@ -3499,7 +3520,7 @@ function confirmSellProperty(id){
 /* ---------------- CREDIT TAB ---------------- */
 function renderCredit(){
  const el = document.getElementById('tab-credit');
- if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">🔒 Credit score and borrowing unlock at 18.</div>` + renderGuideCard(); return; }
+ if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Credit score and borrowing unlock at 18.</div>` + renderGuideCard(); return; }
  const tier = creditTierFor(state.credit.score);
  const flavor = flavorTier(state.credit.score);
  const gateOK = creditGateOK();
@@ -3517,7 +3538,7 @@ function renderCredit(){
    <div class="toggle-row"><span id="electoral-roll-label">Registered on the electoral roll</span><label class="switch"><input type="checkbox" aria-labelledby="electoral-roll-label" ${state.electoralRoll?'checked':''} onchange="toggleElectoralRoll()"><span class="slider-el"></span></label></div>
    <p class="faint" style="margin-top:6px;">Lenders check the electoral roll to help verify who you are — being registered gives a small, permanent boost.</p>
   </div>
-  ${!gateOK? `<div class="lock-row">🔒 Applying for credit unlocks after 'How Interest Really Works' and 'Credit Scores Explained' in Learn</div>` : ''}
+  ${!gateOK? `<div class="lock-row">${iconSVG('lock',14)} Applying for credit unlocks after 'How Interest Really Works' and 'Credit Scores Explained' in Learn</div>` : ''}
 
   <div class="section-title"><h2>Credit card</h2></div>
   <div class="card">
@@ -3742,11 +3763,11 @@ function renderAwards(){
  el.innerHTML = `
   <div class="card">
    <div class="card-row"><span class="muted">Insight Points (XP)</span><span class="purple-t big-num" style="font-size:20px;">${state.xp}</span></div>
-   <div class="card-row"><span class="muted">Free Play</span><span class="badge ${state.freePlay?'amber':'gray'}">${state.freePlay?'Unlocked ✨':'Locked — finish all lessons'}</span></div>
+   <div class="card-row"><span class="muted">Free Play</span><span class="badge ${state.freePlay?'amber':'gray'}">${state.freePlay?'Unlocked':'Locked — finish all lessons'}</span></div>
   </div>
   <div class="section-title"><h2>Achievements (${state.achievements.length}/${ACHIEVEMENTS.length})</h2></div>
   <div class="ach-grid">
-   ${ACHIEVEMENTS.map(a=>{ const got=state.achievements.includes(a.id); return `<div class="ach-card ${got?'':'locked'}"><div class="ico">${a.ico}</div><h4>${a.name}</h4><p>${a.desc}</p></div>`; }).join('')}
+   ${ACHIEVEMENTS.map(a=>{ const got=state.achievements.includes(a.id); return `<div class="ach-card ${got?'':'locked'}"><div class="ico">${iconSVG(a.ico,22)}</div><h4>${a.name}</h4><p>${a.desc}</p></div>`; }).join('')}
   </div>`;
 }
 
@@ -3765,7 +3786,7 @@ function applyTheme(t){
  document.querySelectorAll('[data-theme-choice]').forEach(button=>{
   const selected=button.dataset.themeChoice===t;
   button.setAttribute('aria-pressed',String(selected));
-  button.querySelector('.theme-check').textContent=selected?'✓':'';
+  button.querySelector('.theme-check').innerHTML=selected?iconSVG('check',13):'';
  });
  const backgrounds={dark:'#0b0e15',light:'#f5f6f9',pink:'#f8f5ef',sage:'#f7f5ec',lavender:'#151222'};
  document.querySelector('meta[name="theme-color"]').content=backgrounds[t];
@@ -3777,7 +3798,7 @@ function openAppearance(){
   dialog.id='aesthetics-dialog';
   dialog.className='aesthetics-dialog';
   dialog.setAttribute('aria-labelledby','appearance-title');
-  dialog.innerHTML=`<button class="modal-close" aria-label="Close appearance" onclick="document.getElementById('aesthetics-dialog').close()">✕</button>
+  dialog.innerHTML=`<button class="modal-close" aria-label="Close appearance" onclick="document.getElementById('aesthetics-dialog').close()">${iconSVG('x',16)}</button>
    <h2 id="appearance-title">Make it yours</h2>
    <p class="muted">Choose your BasePay palette. Saved on this browser.</p>
    <div class="theme-options">${THEMES.map(t=>`<button class="theme-option" data-theme-choice="${t.id}" aria-pressed="false" onclick="applyTheme('${t.id}')"><span class="theme-swatches" aria-hidden="true">${t.colours.map(c=>`<i style="--swatch:${c}"></i>`).join('')}</span><span><strong>${t.name}</strong><small>${t.note}</small></span><span class="theme-check" aria-hidden="true"></span></button>`).join('')}</div>`;
@@ -3897,7 +3918,7 @@ function openSaveFile(index){
  document.getElementById('mode-title').focus();
  const previous = index===0 ? loadLegacyState() : null;
  if(previous && previous.day && previous.mode){
-   openModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+   openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
       <h3>Import previous progress?</h3>
       <p>You have an older simulator save on this browser. Would you like to attach it to save file 1?</p>
       <p class="faint">Only choose Import if this save belongs to you.</p>
