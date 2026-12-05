@@ -1840,7 +1840,7 @@ function depositLISA(amount){
  saveState(); renderAll();
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
-function withdrawLISA(amount, reason, homePrice){
+function withdrawLISA(amount, reason, homePrice, hasMortgage){
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
  if(reason==='first-home'){
@@ -1851,6 +1851,7 @@ function withdrawLISA(amount, reason, homePrice){
   if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in Adult Mode.','warn');return;}
   if(!hasHeldFor12Months){toast('Your Lifetime ISA must have been open for at least 12 months before a penalty-free first-home withdrawal.','warn');return;}
   if(!firstTimeBuyer){toast('This simulation only allows the first-home withdrawal for a first-time buyer with no existing property.','warn');return;}
+  if(!hasMortgage){toast('A qualifying first-home Lifetime ISA withdrawal must be used towards a home purchase with a mortgage.','warn');return;}
   if(!Number.isFinite(homePrice)||homePrice<=0||homePrice>450000){toast('The first home must have a purchase price of £450,000 or less. Enter a valid property price.','warn');return;}
   state.isa.lifetime.balance-=amount; state.cash+=amount;
   toast('Eligible first-home withdrawal — no penalty. Check the full purchase and conveyancer requirements in real life.');
@@ -2864,8 +2865,9 @@ function renderBankISAs(){
     <div class="field"><label for="lisa-w-amt">Withdraw amount</label><input type="number" id="lisa-w-amt" placeholder="amount"></div>
    </div>
    <div class="field" style="margin-top:8px;"><label for="lisa-home-price">First-home purchase price (£)</label><input type="number" id="lisa-home-price" placeholder="e.g. 250000"></div>
+   <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-mortgage"> I am buying the property with a mortgage</label>
    <div class="btn-row" style="margin-top:8px;">
-    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value)">First-home withdrawal (check eligibility)</button>
+    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value,document.getElementById('lisa-home-mortgage').checked)">First-home withdrawal (check eligibility)</button>
     <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'other')">Other withdrawal (25% charge)</button>
    </div>
    <p class="faint" style="margin-top:6px;">A penalty-free first-home withdrawal requires a qualifying first-time buyer purchase, a LISA held for at least 12 months and a property priced at £450,000 or less.</p>`}
