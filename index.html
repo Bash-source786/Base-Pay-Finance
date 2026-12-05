@@ -2222,7 +2222,7 @@ let currentTab='home';
 function buildTabBar(){
  const el = document.getElementById('tabbar-inner');
  el.innerHTML = TABS.filter(t=>state.mode==='adult' || !['property','credit'].includes(t.id))
-  .map(t=>`<button type="button" class="tabbtn${MOBILE_PRIMARY_TABS.includes(t.id)?' mobile-primary':''}${t.id===currentTab?' active':''}" ${t.id===currentTab?'aria-current="page"':''} data-tab="${t.id}" ${t.id==='tools'?'aria-label="Budget &amp; Money Tools"':''} onclick="switchTab('${t.id}')"><span class="ic" aria-hidden="true">${iconSVG(t.ic,16)}</span>${t.id==='tools'?'<span class="tools-nav-full">Budget & Money Tools</span><span class="tools-nav-short">Budget</span>':t.label}</button>`).join('') + '<button type="button" class="tabbtn mobile-more" aria-haspopup="dialog" onclick="showMoreNavigation()"><span class="ic" aria-hidden="true">${iconSVG('more',16)}</span><span id="more-nav-label">More</span></button>';
+  .map(t=>`<button type="button" class="tabbtn${MOBILE_PRIMARY_TABS.includes(t.id)?' mobile-primary':''}${t.id===currentTab?' active':''}" ${t.id===currentTab?'aria-current="page"':''} data-tab="${t.id}" ${t.id==='tools'?'aria-label="Budget &amp; Money Tools"':''} onclick="switchTab('${t.id}')"><span class="ic" aria-hidden="true">${iconSVG(t.ic,16)}</span>${t.id==='tools'?'<span class="tools-nav-full">Budget & Money Tools</span><span class="tools-nav-short">Budget</span>':t.label}</button>`).join('') + '<button type="button" class="tabbtn mobile-more" aria-haspopup="dialog" onclick="showMoreNavigation()"><span class="ic" aria-hidden="true">'+iconSVG('more',16)+'</span><span id="more-nav-label">More</span></button>';
  updateMoreNavigation();
 }
 function updateMoreNavigation(){
