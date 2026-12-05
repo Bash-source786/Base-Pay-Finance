@@ -1519,7 +1519,7 @@ function estimateMonthlyExpenses(){
  return state.mode==='adult' ? 1100 : 120;
 }
 function totalLiquid(){
- return state.savings.balance + state.premiumBonds.balance + state.isa.cash.balance + state.isa.junior.balance + (state.fixedTerm? state.fixedTerm.amount:0);
+ return state.savings.balance + state.premiumBonds.balance + state.isa.cash.balance + state.isa.stocks.balance + state.isa.junior.balance + (state.fixedTerm? state.fixedTerm.amount:0);
 }
 function netWorth(){
  const debt = totalDebt();
