@@ -87,13 +87,14 @@ button{font-family:var(--font-ui);}
 
 /* ---------- Landing ---------- */
 #landing{padding:0 0 40px 0; position:relative;}
-.landing-hero{padding:42px 22px 22px 22px; text-align:left; position:relative; overflow:hidden;}
-.landing-hero::before{
-  content:""; position:absolute; inset:-40% -10% auto -10%; height:260px;
-  background:radial-gradient(closest-side, rgba(47,168,114,.08), transparent 70%),
-             radial-gradient(closest-side at 70% 30%, rgba(125,112,196,.07), transparent 65%);
-  pointer-events:none;
-}
+.landing-hero{padding:clamp(58px,10vh,100px) 28px 54px; text-align:left; position:relative; overflow:hidden; max-width:760px; margin:0 auto;}
+.landing-hero::before{content:none;}
+.landing-hero .bp-logo-mobile{margin-bottom:34px;}
+.landing-hero h1{font-size:clamp(36px,7vw,58px);line-height:1.08;letter-spacing:-1.8px;max-width:13ch;margin:0 0 16px;font-weight:600;}
+.landing-hero p.lead{font-size:16px;line-height:1.7;max-width:46ch;color:var(--text-dim);}
+.landing-start{margin-top:26px;gap:12px 18px;}
+.landing-topics{margin-top:34px;color:var(--text-faint);font-size:12px;letter-spacing:.02em;}
+@media(max-width:480px){.landing-hero{padding:48px 22px 42px}.landing-hero .bp-logo-mobile{margin-bottom:30px}.landing-hero h1{letter-spacing:-1.2px}}
 .theme-toggle{
   position:absolute; top:16px; right:16px; z-index:5; background:var(--surface); border:1px solid var(--border);
   color:var(--text-dim); width:32px; height:32px; border-radius:100px; cursor:pointer; font-size:14px;
@@ -738,12 +739,7 @@ input,select,textarea{font-size:16px}
     </div>
     <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
   </div>
-  <div class="feature-grid">
-    <div class="feature-card"><div class="ico">📄</div><h4>Earn & budget</h4><p>Understand take-home pay and plan spending.</p></div>
-    <div class="feature-card"><div class="ico">🏦</div><h4>Save & borrow</h4><p>Explore savings, ISAs, pensions and credit.</p></div>
-    <div class="feature-card"><div class="ico">📈</div><h4>Invest & trade</h4><p>Practise long-term investing and day trading.</p></div>
-    <div class="feature-card"><div class="ico">🎯</div><h4>See consequences</h4><p>Learn from decisions, not just definitions.</p></div>
-  </div>
+  <p class="landing-topics">Budgeting · Saving · Credit · Investing</p>
   <section class="save-files hide" id="save-files">
     <h1 id="save-files-title" tabindex="-1">Choose a save file</h1>
     <p class="muted">Pick up where you left off or start a new simulation in an empty file. Each file saves separately to your account.</p>
