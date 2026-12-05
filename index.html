@@ -158,6 +158,18 @@ button{font-family:var(--font-ui);}
 .mode-card:active{transform:scale(.99);}
 .mode-card h4{font-size:16px; margin-bottom:4px;}
 .mode-icon{width:17px;height:17px;display:inline-block;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.start-preview{margin:18px 0 20px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.start-preview-heading h3{font-size:19px;letter-spacing:-.4px;margin:5px 0}
+.start-preview-heading>p{font-size:13px;color:var(--text-dim);margin:0}
+.start-preview-steps{list-style:none;padding:0;margin:17px 0;display:grid;gap:15px}
+.start-preview-steps li{display:flex;align-items:flex-start;gap:12px}
+.preview-step-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:var(--surface-2);color:var(--text-dim)}
+.preview-step-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.start-preview-steps b{font-size:13px;display:block;margin:1px 0 3px}
+.start-preview-steps p{font-size:12px;line-height:1.5;color:var(--text-dim);margin:0}
+.start-preview-note{display:flex;align-items:flex-start;gap:8px;padding-top:12px;margin:0;border-top:1px solid var(--border-soft);font-size:11px;line-height:1.5;color:var(--text-dim)}
+.start-preview-note svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+@media(max-width:480px){.start-preview{padding:15px}}
 .mode-card .badge-row{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
 .mode-card p{color:var(--text-dim); font-size:12.5px;}
 .footer-note{padding:20px 22px 0 22px; color:var(--text-faint); font-size:11px; line-height:1.6;}
@@ -788,7 +800,15 @@ input,select,textarea{font-size:16px}
     <h2 id="mode-title" tabindex="-1">Choose your starting point</h2>
     <p id="mode-error" role="alert"></p>
     <button type="button" id="guest-start-fresh" class="btn hide" onclick="confirmResetGuestProgress()">Start fresh</button>
-    <details class="details-card"><summary>What will I do inside BasePay?</summary><div class="details-content">You will work through short scenarios, choose what to do, see the consequences, then try the idea in a simulator. You can explore pay, budgeting, saving, credit, investing, trading and property. Scenarios use fictional money. You can also make a personal budget using your own figures and save it in this browser.</div></details>
+    <section class="start-preview" aria-labelledby="start-preview-title">
+  <div class="start-preview-heading"><span class="section-kicker">Before you begin</span><h3 id="start-preview-title">What happens next?</h3><p>BasePay is a learn-by-doing experience. Here is what you can expect.</p></div>
+  <ol class="start-preview-steps">
+    <li><span class="preview-step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg></span><div><b>Start with a real-life scenario</b><p>You might receive a payslip, plan a monthly budget or face an unexpected expense.</p></div></li>
+    <li><span class="preview-step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span><div><b>Make your own choices</b><p>Choose how to manage your money, then see the consequences of your decisions.</p></div></li>
+    <li><span class="preview-step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6m0 12h16M7 14l4-4 3 2 5-6"></path></svg></span><div><b>Learn and practise</b><p>Understand the outcome, build your knowledge and use interactive tools to try it again.</p></div></li>
+  </ol>
+  <p class="start-preview-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5m0-8h.01"></path></svg> Everything in the scenarios uses simulated money. You will not move or invest real money.</p>
+</section>
     <div class="mode-cards">
       <button class="mode-card" onclick="startGame('youth')">
         <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg> Youth Mode <span class="badge purple">Ages 5–17</span></h4>
