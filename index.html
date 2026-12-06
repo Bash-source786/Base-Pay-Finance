@@ -2324,7 +2324,7 @@ function renderTab(id){
  else if(id==='awards') renderAwards();
  const panel=document.getElementById('tab-'+id);
  const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
- panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Youth':'Adult'} simulation · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
+ panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Under 18':'18+'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
  window.BasePayTutorial?.render(id);
 }
 
