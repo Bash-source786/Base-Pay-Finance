@@ -2588,7 +2588,7 @@ function renderHome(){
 }
 function renderPayslipCard(){
  const p = state.lastPayslip;
- return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the 2026/27 tax year.</p>`
+ return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the 2026/27 tax year.</p>
  <div class="payslip">
   <div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>
   <div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
