@@ -4028,6 +4028,9 @@ window.addEventListener('DOMContentLoaded', ()=>{
  initTheme();
  renderLandingTicker();
 });
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+ window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(error => console.warn('BasePay offline support unavailable', error)));
+}
 </script>
 </body>
 </html>
