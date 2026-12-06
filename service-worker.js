@@ -2,7 +2,7 @@ const CACHE_NAME = 'basepay-shell-v1';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
-  '/analytics-config.js', '/supabase-config.js', '/site.webmanifest',
+  '/analytics-config.js', '/supabase-config.js', '/basepay-progression.js', '/site.webmanifest',
   '/favicon.ico', '/apple-touch-icon.png'
 ];
 self.addEventListener('install', event => {
