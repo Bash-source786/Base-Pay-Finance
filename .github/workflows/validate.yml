@@ -1,0 +1,55 @@
+name: BasePay validation
+on:
+  pull_request:
+  push:
+    branches: [main, review-2026-12-product-improvements]
+jobs:
+  syntax-and-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript files
+        run: |
+          set -e
+          find . -type f -name '*.js' -not -path './.git/*' -print0 | while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Check inline application scripts
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          html = pathlib.Path('index.html').read_text()
+          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script>', html, re.I)
+          checked = 0
+          for attrs, source in scripts:
+              if re.search(r'\\bsrc\\s*=', attrs, re.I) or 'application/ld+json' in attrs:
+                  continue
+              if not source.strip():
+                  continue
+              with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as handle:
+                  handle.write(source)
+                  name = handle.name
+              subprocess.run(['node', '--check', name], check=True)
+              checked += 1
+          if not checked:
+              raise SystemExit('No inline application scripts were checked')
+          print(f'Checked {checked} inline application script(s)')
+          PY
+      - name: Check completion features are wired
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          completion=Path('basepay-completion.js').read_text()
+          worker=Path('service-worker.js').read_text()
+          assert '/basepay-completion.js' in html, 'Completion script is not loaded'
+          assert '/basepay-completion.js' in worker, 'Completion script is not cached'
+          for feature in ['Understanding Student Finance','Renting Your First Home','Overdraft cost simulator','answerAppliedQuiz','Choosing your first account']:
+              assert feature in completion, f'Missing feature: {feature}'
+          assert 'LESSON_STEPS.splice' in completion, 'Applied learning stages missing'
+          print('Completion wiring and feature checks passed')
+          PY
