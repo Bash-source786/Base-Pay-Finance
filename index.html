@@ -8,10 +8,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/basepay-tab-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<meta name="description" content="Learn UK money skills with BasePay. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
+<meta name="description" content="Learn UK money skills with BasePay for ages 13+. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
 <meta name="theme-color" content="#0b0e15">
 <meta property="og:title" content="BasePay | Learn Finance Through Practice">
-<meta property="og:description" content="Learn UK money skills with BasePay. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
+<meta property="og:description" content="Learn UK money skills with BasePay for ages 13+. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
 <link rel="canonical" href="https://basepay.org.uk/">
 <meta property="og:url" content="https://basepay.org.uk/">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="BasePay. Learn finance through practice.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BasePay | Learn Finance Through Practice">
-<meta name="twitter:description" content="Learn UK money skills with BasePay. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
+<meta name="twitter:description" content="Learn UK money skills with BasePay for ages 13+. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
 <meta name="twitter:image" content="https://basepay.org.uk/assets/basepay-social.png">
 <meta name="twitter:image:alt" content="BasePay. Learn finance through practice.">
 <script type="application/ld+json">
@@ -2588,7 +2588,7 @@ function renderHome(){
 }
 function renderPayslipCard(){
  const p = state.lastPayslip;
- return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div>
+ return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the 2026/27 tax year.</p>`
  <div class="payslip">
   <div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>
   <div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
@@ -2929,6 +2929,7 @@ function renderInvest(){
  const wrapperOpts = wrapperOptionsForMode();
  const cap = tradeCapActive();
  let html = `
+  <div class="card faint" role="note">Educational simulation only — not financial advice. Companies and prices are fictional. Figures checked for the 2026/27 tax year where applicable.</div>
   ${renderGuideCard()}
   <div class="ticker-wrap" style="margin:0 0 12px 0; border-radius:12px; border:1px solid var(--border);"><div class="ticker-track" id="invest-ticker" style="animation-duration:34s;"></div></div>
   ${cap? `<div class="lock-row" style="margin-bottom:10px;">${iconSVG('lock',14)} Trades capped at £${tradeCapAmount()} until 'Diversification Basics' is complete. Bonds, REITs and Crypto stay locked until 'Investment Vehicles 101'.</div>`:''}
@@ -3531,7 +3532,7 @@ function renderProperty(){
  if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Property unlocks in Adult Mode, from age 18.</div>` + renderGuideCard(); return; }
  if(!state.lessonsCompleted.includes(9)){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Mortgages & Leverage' in Learn</div>`; return; }
  const tier = creditTierFor(state.credit.score);
- let html = `<div class="section-title"><h2>Your properties</h2></div>`;
+ let html = `<div class="card faint" role="note">Educational simulation only — not financial advice. Mortgage rates, affordability checks and property costs vary in real life.</div><div class="section-title"><h2>Your properties</h2></div>`;
  if(!state.properties.length){ html += `<div class="card faint">You don't own any property yet.</div>`; }
  state.properties.forEach(p=>{
   const equity = p.value-p.mortgageBalance;
@@ -3582,6 +3583,7 @@ function renderCredit(){
  const flavor = flavorTier(state.credit.score);
  const gateOK = creditGateOK();
  let html = `
+  <div class="card faint" role="note">Educational simulation only — not financial advice. Credit scores and lender decisions vary in real life.</div>
   <div class="card">
    <div style="display:flex; justify-content:center;">${svgGauge(state.credit.score,999,'#3ad4ec',128, tier.label+(flavor?(' · '+flavor):''))}</div>
    ${state.credit.score<700? `<p class="faint" style="text-align:center;">A new profile starts with a short history, not bad behaviour. On-time payments and low utilisation build it up quickly.</p>`:''}
@@ -3699,7 +3701,7 @@ function previewBudget(){
 }
 function renderISATrackerTool(){
  const adultUsed = state.isaYearContributed;
- return `<div class="card">
+ return `<p class="faint">ISA allowance figures checked for the 2026/27 tax year. Allowances and eligibility can change.</p><div class="card">
   <h4>Adult ISA allowance (combined)</h4>
   <div class="progress-bar cyan"><div style="width:${Math.min(100,adultUsed/20000*100)}%"></div></div>
   <div class="faint" style="margin:6px 0 14px 0;">${fmt(adultUsed)} of £20,000 used this tax year</div>
