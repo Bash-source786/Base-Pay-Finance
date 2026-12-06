@@ -20,13 +20,16 @@ payday=function(){
  const sc=scenarioData[state.mode]?.[state.startScenario];
  if(!sc)return originalPayday();
  if(sc.kind==='allowance'||(sc.kind==='employment'&&state.mode==='adult'))return originalPayday();
- const oldMode=state.mode;
- state.mode='youth';
- try{originalPayday();}finally{state.mode=oldMode;}
- state.cash+=sc.income-160;
+ const oldMode=state.mode,oldBudget=state.budget;
+ state.mode='youth';state.budget=null;
+ try{originalPayday();}finally{state.mode=oldMode;state.budget=oldBudget;}
+ state.cash-=160;
+ if(oldBudget){
+  const growth=sc.income*(oldBudget.growth/100),fun=sc.income*(oldBudget.fun/100);
+  state.savings.balance+=growth;state.cash+=fun;
+ }else state.cash+=sc.income;
  if(state.lastPayslip){state.lastPayslip.gross=sc.income;state.lastPayslip.netPay=sc.income;state.lastPayslip.incomeType=sc.kind==='student'?'Illustrative student maintenance and part-time income':'Illustrative part-time earnings';}
 };
-
 /* Add scenario selectors to the existing start cards. */
 function addScenarioSelectors(){
  const cards=Array.from(document.querySelectorAll('.mode-card'));
