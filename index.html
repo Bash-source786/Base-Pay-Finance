@@ -2928,6 +2928,7 @@ function renderInvest(){
  const openPanels = [...el.querySelectorAll('.trade-desk details[open]')].map(panel=>panel.id);
  const wrapperOpts = wrapperOptionsForMode();
  const cap = tradeCapActive();
+ const tradingReady = state.lessonsCompleted.includes(8) && state.lessonsCompleted.includes(15);
  let html = `
   <div class="card faint" role="note">Educational simulation only — not financial advice. Companies and prices are fictional. Figures checked for the 2026/27 tax year where applicable.</div>
   ${renderGuideCard()}
@@ -2942,7 +2943,7 @@ function renderInvest(){
    </div>
    <details class="details-card"><summary>What changes when I skip time?</summary><div class="details-content">The simulated market updates, random news events may appear, and payday, account interest and annual allowance resets can occur when their scheduled day is reached. This is a simplified model, not a forecast of real markets.</div></details>
   </div>
-  ${renderTradingDesk()}
+  ${tradingReady ? renderTradingDesk() : `<div class="card"><span class="badge amber">Trading Lab locked</span><h3 style="margin-top:8px;">Build the foundations first</h3><p class="muted">Complete Diversification Basics and Day Trading vs Long-Term Investing before opening the trading desk. Start with the index fund and understand the risks before practising short-term trades.</p><button class="btn primary block" onclick="goToLessons()">Go to Learn</button></div>`}
   <details class="details-card"><summary>Compare asset classes</summary><div class="details-content">
    <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:11px;"><tr class="faint"><td style="padding:4px 6px;">Class</td><td style="padding:4px 6px;">Volatility</td><td style="padding:4px 6px;">Return character</td><td style="padding:4px 6px;">Liquidity</td></tr>
     ${Object.entries(ASSET_TYPE_INFO).filter(([k])=> !(state.shariah && (k==='bond'))).map(([k,v])=>`<tr style="border-top:1px solid var(--border-soft);"><td style="padding:5px 6px;">${v.label}</td><td style="padding:5px 6px;">${v.vol}</td><td style="padding:5px 6px;">${v.ret}</td><td style="padding:5px 6px;">${v.liq}</td></tr>`).join('')}
