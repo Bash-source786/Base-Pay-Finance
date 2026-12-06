@@ -774,7 +774,7 @@ input,select,textarea{font-size:16px}
   <section class="landing-guide" aria-labelledby="guide-title">
     <div class="landing-section-heading"><div><span class="section-kicker">A simple place to start</span><h2 id="guide-title">Your money journey starts here.</h2></div><p>Learn by trying things out. No real money involved.</p></div>
     <div class="guide-steps">
-      <article class="guide-step"><span class="step-number">01</span><div><h3>Choose your starting point</h3><p>Pick Youth or Adult mode to match the topics you want to explore.</p></div></article>
+      <article class="guide-step"><span class="step-number">01</span><div><h3>Choose your starting point</h3><p>Choose Under 18 or 18+ to match your starting point.</p></div></article>
       <article class="guide-step"><span class="step-number">02</span><div><h3>Make the decisions</h3><p>Work through everyday money scenarios and choose what you would do.</p></div></article>
       <article class="guide-step"><span class="step-number">03</span><div><h3>See what happens</h3><p>Explore the outcomes, build your understanding and practise in the tools.</p></div></article>
     </div>
@@ -811,8 +811,8 @@ input,select,textarea{font-size:16px}
 </section>
     <div class="mode-cards">
       <button class="mode-card" onclick="startGame('youth')">
-        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg> Youth Mode <span class="badge purple">Ages 5–17</span></h4>
-        <p>Start with pocket money, saving and a Junior ISA. The app guides you one step at a time.</p>
+        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg> Under 18 <span class="badge purple">Ages 13–17</span></h4>
+        <p>Start with money choices for under-18s, saving and a Junior ISA. The app guides you one step at a time.</p>
         <div class="badge-row"><span class="badge green">Junior ISA</span><span class="badge gray">Turn 18 to unlock everything</span></div>
       </button>
       <button class="mode-card" onclick="startGame('adult')">
@@ -1402,7 +1402,7 @@ const SECTOR_NEWS = {
 
 /* ---------------- STATE ---------------- */
 const ADULT_MONTHLY_GROSS = 2800;
-const YOUTH_MONTHLY_INCOME = 160;
+const YOUTH_MONTHLY_INCOME = 160; // Default illustrative scenario; player starting scenarios can be added without changing existing saves.
 const PLAN_2_ANNUAL_THRESHOLD = 29385;
 let state = null;
 
@@ -3420,7 +3420,8 @@ function renderTradingDesk(){
  const realised=tradeMoney(equity-TRADING_STARTING_CASH-unrealised);
  const sessionEnded=state.intradayStep>=TRADING_SESSION_STEPS;
  const news=state.tradingNews[0];
- return `<div class="section-title"><h2>Trading desk</h2><span class="badge cyan">Practice only</span></div>
+ return `<div class="section-title"><h2>Trading Lab</h2><span class="badge cyan">Simulated · 18+ in real life</span></div>
+ <div class="card trade-note" role="note"><strong>Educational simulation only.</strong> Real day trading and leveraged forex are for adults. Most people who day trade lose money. These fictional prices and practice results do not predict real-market outcomes. No real money is involved.</div>
  <section class="card trade-desk" id="practice-trading-desk" aria-label="Practice trading desk" tabindex="-1">
   <details class="details-card" id="dt-gold-replay">
    <summary>Start with a guided gold trade</summary>
@@ -3809,8 +3810,9 @@ function runPayoffCalc(){
 /* ---------------- NEWS TAB ---------------- */
 function renderNews(){
  const el = document.getElementById('tab-news');
- if(!state.news.length){ el.innerHTML = `<div class="card faint">Nothing's happened yet — advance a few days from Home to see market and world news appear here.</div>`; return; }
- el.innerHTML = state.news.map(n=>`<div class="news-item ${n.type}"><div class="day-tag">Day ${n.day}</div>${n.text}</div>`).join('');
+ const notice = `<div class="card faint" role="note"><strong>Simulated headlines.</strong> These fictional events are generated for the learning simulation and are not real-world news or market updates.</div>`;
+ if(!state.news.length){ el.innerHTML = notice + `<div class="card faint">Nothing's happened yet — advance a few days from Home to see simulated market events appear here.</div>`; return; }
+ el.innerHTML = notice + state.news.map(n=>`<div class="news-item ${n.type}"><div class="day-tag">Day ${n.day}</div>${n.text}</div>`).join('');
 }
 
 /* ---------------- AWARDS TAB ---------------- */
