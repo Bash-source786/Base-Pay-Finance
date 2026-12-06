@@ -3947,8 +3947,8 @@ function basepayLoadAccountFiles(slots){
  document.getElementById('save-files-list').innerHTML = slots.map((save, index)=>`
   <button type="button" class="mode-card" onclick="openSaveFile(${index})">
    <span class="badge ${save?'green':'gray'}">Save file ${index+1}</span>
-   <h4>${save?(save.mode==='adult'?'Adult simulation':'Youth simulation'):'Start a new simulation'}</h4>
-   <p>${save?`${save.mode==='adult'?'Adult':'Youth'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
+   <h4>${save?(save.mode==='adult'?'18+ simulation':'Under 18 simulation'):'Start a new simulation'}</h4>
+   <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
  document.getElementById('save-files-title').focus();
