@@ -8,10 +8,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/basepay-tab-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<meta name="description" content="Learn UK money skills with BasePay. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
+<meta name="description" content="Learn UK money skills with BasePay for ages 13+. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
 <meta name="theme-color" content="#0b0e15">
 <meta property="og:title" content="BasePay | Learn Finance Through Practice">
-<meta property="og:description" content="Learn UK money skills with BasePay. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
+<meta property="og:description" content="Learn UK money skills with BasePay for ages 13+. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
 <link rel="canonical" href="https://basepay.org.uk/">
 <meta property="og:url" content="https://basepay.org.uk/">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="BasePay. Learn finance through practice.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BasePay | Learn Finance Through Practice">
-<meta name="twitter:description" content="Learn UK money skills with BasePay. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
+<meta name="twitter:description" content="Learn UK money skills with BasePay for ages 13+. Practise budgeting, saving, credit and investing through interactive lessons and risk-free simulations.">
 <meta name="twitter:image" content="https://basepay.org.uk/assets/basepay-social.png">
 <meta name="twitter:image:alt" content="BasePay. Learn finance through practice.">
 <script type="application/ld+json">
@@ -774,7 +774,7 @@ input,select,textarea{font-size:16px}
   <section class="landing-guide" aria-labelledby="guide-title">
     <div class="landing-section-heading"><div><span class="section-kicker">A simple place to start</span><h2 id="guide-title">Your money journey starts here.</h2></div><p>Learn by trying things out. No real money involved.</p></div>
     <div class="guide-steps">
-      <article class="guide-step"><span class="step-number">01</span><div><h3>Choose your starting point</h3><p>Pick Youth or Adult mode to match the topics you want to explore.</p></div></article>
+      <article class="guide-step"><span class="step-number">01</span><div><h3>Choose your starting point</h3><p>Choose Under 18 or 18+ to match your starting point.</p></div></article>
       <article class="guide-step"><span class="step-number">02</span><div><h3>Make the decisions</h3><p>Work through everyday money scenarios and choose what you would do.</p></div></article>
       <article class="guide-step"><span class="step-number">03</span><div><h3>See what happens</h3><p>Explore the outcomes, build your understanding and practise in the tools.</p></div></article>
     </div>
@@ -791,7 +791,7 @@ input,select,textarea{font-size:16px}
   </section>
 
   <section class="save-files hide" id="save-files">
-    <h1 id="save-files-title" tabindex="-1">Choose a save file</h1>
+    <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
     <p class="muted">Pick up where you left off or start a new simulation in an empty file. Each file saves separately to your account.</p>
     <div id="save-files-list" class="mode-cards"></div>
   </section>
@@ -811,8 +811,8 @@ input,select,textarea{font-size:16px}
 </section>
     <div class="mode-cards">
       <button class="mode-card" onclick="startGame('youth')">
-        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg> Youth Mode <span class="badge purple">Ages 5–17</span></h4>
-        <p>Start with pocket money, saving and a Junior ISA. The app guides you one step at a time.</p>
+        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg> Under 18 <span class="badge purple">Ages 13–17</span></h4>
+        <p>Start with money choices for under-18s, saving and a Junior ISA. The app guides you one step at a time.</p>
         <div class="badge-row"><span class="badge green">Junior ISA</span><span class="badge gray">Turn 18 to unlock everything</span></div>
       </button>
       <button class="mode-card" onclick="startGame('adult')">
@@ -826,7 +826,7 @@ input,select,textarea{font-size:16px}
   <footer class="footer-note">
     <p>BasePay is an educational simulation. It is not financial advice.</p>
     <nav aria-label="Privacy">
-      <a href="privacy.html">Privacy</a>
+      <a href="privacy.html">Privacy</a> · <a href="/parents.html">For parents</a> · <a href="/teachers.html">For teachers</a>
       <button type="button" class="btn ghost sm analytics-settings" hidden>Analytics preferences</button>
     </nav>
     <div id="landing-analytics"></div>
@@ -853,6 +853,7 @@ input,select,textarea{font-size:16px}
   <main id="app-main" tabindex="-1">
     <div class="tabpanel active" id="tab-home"></div>
     <div class="tabpanel" id="tab-learn"></div>
+    <div class="tabpanel" id="tab-missions"></div>
     <div class="tabpanel" id="tab-bank"></div>
     <div class="tabpanel" id="tab-invest"></div>
     <div class="tabpanel" id="tab-property"></div>
@@ -864,7 +865,7 @@ input,select,textarea{font-size:16px}
   <footer class="footer-note">
     <p>BasePay is an educational simulation. It is not financial advice.</p>
     <nav aria-label="Privacy">
-      <a href="privacy.html">Privacy</a>
+      <a href="privacy.html">Privacy</a> · <a href="/parents.html">For parents</a> · <a href="/teachers.html">For teachers</a>
       <button type="button" class="btn ghost sm analytics-settings" hidden>Analytics preferences</button>
     </nav>
     <div id="app-analytics"></div>
@@ -1381,6 +1382,9 @@ const ACHIEVEMENTS = [
  {id:'financially_healthy', name:'Financially Healthy', ico:'heart', desc:'Financial Health Score of 80+.'},
  {id:'prime_borrower', name:'Prime Borrower', ico:'medal', desc:'Credit score of 850+.'},
  {id:'perfect_score', name:'Perfect Score', ico:'trophy', desc:'Credit score of 950+.'},
+ {id:'mission_starter', name:'First Mission', ico:'compass', desc:'Complete your first BasePay Mission.'},
+ {id:'mission_trio', name:'Mission Regular', ico:'target', desc:'Complete three BasePay Missions.'},
+ {id:'mission_complete', name:'Mission Master', ico:'medal', desc:'Complete all five BasePay Missions.'},
 ];
 
 /* ---------------- DATA: SCENARIOS ---------------- */
@@ -1402,7 +1406,7 @@ const SECTOR_NEWS = {
 
 /* ---------------- STATE ---------------- */
 const ADULT_MONTHLY_GROSS = 2800;
-const YOUTH_MONTHLY_INCOME = 160;
+const YOUTH_MONTHLY_INCOME = 160; // Default illustrative scenario; player starting scenarios can be added without changing existing saves.
 const PLAN_2_ANNUAL_THRESHOLD = 29385;
 let state = null;
 
@@ -2175,6 +2179,10 @@ function checkAchievements(){
  if(distinctHoldingClasses()>=4) unlock('diversified');
  if(state.properties.some(p=>p.mortgageBalance===0)) unlock('homeowner');
  if(computeFinancialHealthScore()>=80) unlock('financially_healthy');
+ const missionsDone = state.missions?.completed?.length || 0;
+ if(missionsDone>=1) unlock('mission_starter');
+ if(missionsDone>=3) unlock('mission_trio');
+ if(missionsDone>=5) unlock('mission_complete');
 }
 
 /* ---------------- UI HELPERS: toast / modal ---------------- */
@@ -2262,11 +2270,11 @@ function svgGauge(value,max,color,size,sub){
 
 /* ---------------- TABS ---------------- */
 const TABS = [
- {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'bank', label:'Bank', ic:'bank'},
+ {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'missions', label:'Missions', ic:'compass'}, {id:'bank', label:'Bank', ic:'bank'}, 
  {id:'invest', label:'Invest', ic:'chart'}, {id:'property', label:'Property', ic:'house'}, {id:'credit', label:'Credit', ic:'credit'},
  {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'},
 ];
-const MOBILE_PRIMARY_TABS = ['home','learn','tools','invest'];
+const MOBILE_PRIMARY_TABS = ['home','learn','missions','tools'];
 let currentTab='home';
 function buildTabBar(){
  const el = document.getElementById('tabbar-inner');
@@ -2315,6 +2323,7 @@ function renderAll(){
 function renderTab(id){
  if(id==='home') renderHome();
  else if(id==='learn') renderLearn();
+ else if(id==='missions') window.BasePayMissions?.render(document.getElementById('tab-missions'), state);
  else if(id==='bank') renderBank();
  else if(id==='invest') renderInvest();
  else if(id==='property') renderProperty();
@@ -2324,7 +2333,7 @@ function renderTab(id){
  else if(id==='awards') renderAwards();
  const panel=document.getElementById('tab-'+id);
  const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
- panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Youth':'Adult'} simulation · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
+ panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Under 18':'18+'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
  window.BasePayTutorial?.render(id);
 }
 
@@ -2588,7 +2597,7 @@ function renderHome(){
 }
 function renderPayslipCard(){
  const p = state.lastPayslip;
- return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div>
+ return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the 2026/27 tax year.</p>
  <div class="payslip">
   <div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>
   <div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
@@ -2928,7 +2937,9 @@ function renderInvest(){
  const openPanels = [...el.querySelectorAll('.trade-desk details[open]')].map(panel=>panel.id);
  const wrapperOpts = wrapperOptionsForMode();
  const cap = tradeCapActive();
+ const tradingReady = state.lessonsCompleted.includes(8) && state.lessonsCompleted.includes(15);
  let html = `
+  <div class="card faint" role="note">Educational simulation only — not financial advice. Companies and prices are fictional. Figures checked for the 2026/27 tax year where applicable.</div>
   ${renderGuideCard()}
   <div class="ticker-wrap" style="margin:0 0 12px 0; border-radius:12px; border:1px solid var(--border);"><div class="ticker-track" id="invest-ticker" style="animation-duration:34s;"></div></div>
   ${cap? `<div class="lock-row" style="margin-bottom:10px;">${iconSVG('lock',14)} Trades capped at £${tradeCapAmount()} until 'Diversification Basics' is complete. Bonds, REITs and Crypto stay locked until 'Investment Vehicles 101'.</div>`:''}
@@ -2941,7 +2952,7 @@ function renderInvest(){
    </div>
    <details class="details-card"><summary>What changes when I skip time?</summary><div class="details-content">The simulated market updates, random news events may appear, and payday, account interest and annual allowance resets can occur when their scheduled day is reached. This is a simplified model, not a forecast of real markets.</div></details>
   </div>
-  ${renderTradingDesk()}
+  ${tradingReady ? renderTradingDesk() : `<div class="card"><span class="badge amber">Trading Lab locked</span><h3 style="margin-top:8px;">Build the foundations first</h3><p class="muted">Complete Diversification Basics and Day Trading vs Long-Term Investing before opening the trading desk. Start with the index fund and understand the risks before practising short-term trades.</p><button class="btn primary block" onclick="goToLessons()">Go to Learn</button></div>`}
   <details class="details-card"><summary>Compare asset classes</summary><div class="details-content">
    <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:11px;"><tr class="faint"><td style="padding:4px 6px;">Class</td><td style="padding:4px 6px;">Volatility</td><td style="padding:4px 6px;">Return character</td><td style="padding:4px 6px;">Liquidity</td></tr>
     ${Object.entries(ASSET_TYPE_INFO).filter(([k])=> !(state.shariah && (k==='bond'))).map(([k,v])=>`<tr style="border-top:1px solid var(--border-soft);"><td style="padding:5px 6px;">${v.label}</td><td style="padding:5px 6px;">${v.vol}</td><td style="padding:5px 6px;">${v.ret}</td><td style="padding:5px 6px;">${v.liq}</td></tr>`).join('')}
@@ -3420,7 +3431,8 @@ function renderTradingDesk(){
  const realised=tradeMoney(equity-TRADING_STARTING_CASH-unrealised);
  const sessionEnded=state.intradayStep>=TRADING_SESSION_STEPS;
  const news=state.tradingNews[0];
- return `<div class="section-title"><h2>Trading desk</h2><span class="badge cyan">Practice only</span></div>
+ return `<div class="section-title"><h2>Trading Lab</h2><span class="badge cyan">Simulated · 18+ in real life</span></div>
+ <div class="card trade-note" role="note"><strong>Educational simulation only.</strong> Real day trading and leveraged forex are for adults. Most people who day trade lose money. These fictional prices and practice results do not predict real-market outcomes. No real money is involved.</div>
  <section class="card trade-desk" id="practice-trading-desk" aria-label="Practice trading desk" tabindex="-1">
   <details class="details-card" id="dt-gold-replay">
    <summary>Start with a guided gold trade</summary>
@@ -3530,7 +3542,7 @@ function renderProperty(){
  if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Property unlocks in Adult Mode, from age 18.</div>` + renderGuideCard(); return; }
  if(!state.lessonsCompleted.includes(9)){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Mortgages & Leverage' in Learn</div>`; return; }
  const tier = creditTierFor(state.credit.score);
- let html = `<div class="section-title"><h2>Your properties</h2></div>`;
+ let html = `<div class="card faint" role="note">Educational simulation only — not financial advice. Mortgage rates, affordability checks and property costs vary in real life.</div><div class="section-title"><h2>Your properties</h2></div>`;
  if(!state.properties.length){ html += `<div class="card faint">You don't own any property yet.</div>`; }
  state.properties.forEach(p=>{
   const equity = p.value-p.mortgageBalance;
@@ -3581,6 +3593,7 @@ function renderCredit(){
  const flavor = flavorTier(state.credit.score);
  const gateOK = creditGateOK();
  let html = `
+  <div class="card faint" role="note">Educational simulation only — not financial advice. Credit scores and lender decisions vary in real life.</div>
   <div class="card">
    <div style="display:flex; justify-content:center;">${svgGauge(state.credit.score,999,'#3ad4ec',128, tier.label+(flavor?(' · '+flavor):''))}</div>
    ${state.credit.score<700? `<p class="faint" style="text-align:center;">A new profile starts with a short history, not bad behaviour. On-time payments and low utilisation build it up quickly.</p>`:''}
@@ -3698,7 +3711,7 @@ function previewBudget(){
 }
 function renderISATrackerTool(){
  const adultUsed = state.isaYearContributed;
- return `<div class="card">
+ return `<p class="faint">ISA allowance figures checked for the 2026/27 tax year. Allowances and eligibility can change.</p><div class="card">
   <h4>Adult ISA allowance (combined)</h4>
   <div class="progress-bar cyan"><div style="width:${Math.min(100,adultUsed/20000*100)}%"></div></div>
   <div class="faint" style="margin:6px 0 14px 0;">${fmt(adultUsed)} of £20,000 used this tax year</div>
@@ -3809,8 +3822,9 @@ function runPayoffCalc(){
 /* ---------------- NEWS TAB ---------------- */
 function renderNews(){
  const el = document.getElementById('tab-news');
- if(!state.news.length){ el.innerHTML = `<div class="card faint">Nothing's happened yet — advance a few days from Home to see market and world news appear here.</div>`; return; }
- el.innerHTML = state.news.map(n=>`<div class="news-item ${n.type}"><div class="day-tag">Day ${n.day}</div>${n.text}</div>`).join('');
+ const notice = `<div class="card faint" role="note"><strong>Simulated headlines.</strong> These fictional events are generated for the learning simulation and are not real-world news or market updates.</div>`;
+ if(!state.news.length){ el.innerHTML = notice + `<div class="card faint">Nothing's happened yet — advance a few days from Home to see simulated market events appear here.</div>`; return; }
+ el.innerHTML = notice + state.news.map(n=>`<div class="news-item ${n.type}"><div class="day-tag">Day ${n.day}</div>${n.text}</div>`).join('');
 }
 
 /* ---------------- AWARDS TAB ---------------- */
@@ -3942,8 +3956,8 @@ function basepayLoadAccountFiles(slots){
  document.getElementById('save-files-list').innerHTML = slots.map((save, index)=>`
   <button type="button" class="mode-card" onclick="openSaveFile(${index})">
    <span class="badge ${save?'green':'gray'}">Save file ${index+1}</span>
-   <h4>${save?(save.mode==='adult'?'Adult simulation':'Youth simulation'):'Start a new simulation'}</h4>
-   <p>${save?`${save.mode==='adult'?'Adult':'Youth'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
+   <h4>${save?(save.mode==='adult'?'18+ simulation':'Under 18 simulation'):'Start a new simulation'}</h4>
+   <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
  document.getElementById('save-files-title').focus();
@@ -4024,7 +4038,13 @@ window.addEventListener('DOMContentLoaded', ()=>{
  initTheme();
  renderLandingTicker();
 });
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+ window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(error => console.warn('BasePay offline support unavailable', error)));
+}
 </script>
+<script src="/basepay-progression.js" defer></script>
+<script src="/basepay-completion.js" defer></script>
+<script src="/basepay-missions.js" defer></script>
 </body>
 </html>
 
