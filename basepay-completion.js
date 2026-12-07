@@ -23,12 +23,21 @@ payday=function(){
  const oldMode=state.mode,oldBudget=state.budget;
  state.mode='youth';state.budget=null;
  try{originalPayday();}finally{state.mode=oldMode;state.budget=oldBudget;}
+ // Remove the youth allowance used by the base payday, then apply the selected scenario.
  state.cash-=160;
+ const scenarioBankFee=oldMode==='adult'?bankOf().fee:0;
+ const netScenarioIncome=sc.income-scenarioBankFee;
+ // The base payday temporarily uses youth rules. Restore the adult-only Junior ISA interest
+ // that was skipped during that call, and apply the adult account fee to this student scenario.
+ if(oldMode==='adult'){
+  state.isa.junior.balance*=1+effectiveSavingsRate()/100/12;
+  state.cash-=scenarioBankFee;
+ }
  if(oldBudget){
-  const growth=sc.income*(oldBudget.growth/100),fun=sc.income*(oldBudget.fun/100);
+  const growth=netScenarioIncome*(oldBudget.growth/100),fun=netScenarioIncome*(oldBudget.fun/100);
   state.savings.balance+=growth;state.cash+=fun;
- }else state.cash+=sc.income;
- if(state.lastPayslip){state.lastPayslip.gross=sc.income;state.lastPayslip.netPay=sc.income;state.lastPayslip.incomeType=sc.kind==='student'?'Illustrative student maintenance and part-time income':'Illustrative part-time earnings';}
+ }else state.cash+=netScenarioIncome;
+ if(state.lastPayslip){state.lastPayslip.gross=sc.income;state.lastPayslip.bankFee=scenarioBankFee;state.lastPayslip.netPay=netScenarioIncome;state.lastPayslip.incomeType=sc.kind==='student'?'Illustrative student maintenance and part-time income':'Illustrative part-time earnings';}
 };
 /* Add scenario selectors to the existing start cards. */
 function addScenarioSelectors(){
