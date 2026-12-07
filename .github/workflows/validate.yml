@@ -46,8 +46,16 @@ jobs:
           html=Path('index.html').read_text()
           completion=Path('basepay-completion.js').read_text()
           worker=Path('service-worker.js').read_text()
+          missions=Path('basepay-missions.js').read_text()
           assert '/basepay-completion.js' in html, 'Completion script is not loaded'
           assert '/basepay-completion.js' in worker, 'Completion script is not cached'
+          assert '/basepay-missions.js' in html, 'Missions script is not loaded'
+          assert '/basepay-missions.js' in worker, 'Missions script is not cached'
+          assert 'id=\"tab-missions\"' in html, 'Missions panel is not present'
+          assert "id:'missions'" in html, 'Missions navigation is not present'
+          assert 'window.BasePayMissions?.render' in html, 'Missions renderer is not wired'
+          for feature in ['Make payday last','Prepare for the unexpected','Understand the real cost','Balance risk and reward','Spot the warning signs']:
+              assert feature in missions, f'Missing mission: {feature}'
           for feature in ['Understanding Student Finance','Renting Your First Home','Overdraft cost simulator','answerAppliedQuiz','Choosing your first account']:
               assert feature in completion, f'Missing feature: {feature}'
           assert 'LESSON_STEPS.splice' in completion, 'Applied learning stages missing'
