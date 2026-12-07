@@ -853,6 +853,7 @@ input,select,textarea{font-size:16px}
   <main id="app-main" tabindex="-1">
     <div class="tabpanel active" id="tab-home"></div>
     <div class="tabpanel" id="tab-learn"></div>
+    <div class="tabpanel" id="tab-missions"></div>
     <div class="tabpanel" id="tab-bank"></div>
     <div class="tabpanel" id="tab-invest"></div>
     <div class="tabpanel" id="tab-property"></div>
@@ -1381,6 +1382,9 @@ const ACHIEVEMENTS = [
  {id:'financially_healthy', name:'Financially Healthy', ico:'heart', desc:'Financial Health Score of 80+.'},
  {id:'prime_borrower', name:'Prime Borrower', ico:'medal', desc:'Credit score of 850+.'},
  {id:'perfect_score', name:'Perfect Score', ico:'trophy', desc:'Credit score of 950+.'},
+ {id:'mission_starter', name:'First Mission', ico:'compass', desc:'Complete your first BasePay Mission.'},
+ {id:'mission_trio', name:'Mission Regular', ico:'target', desc:'Complete three BasePay Missions.'},
+ {id:'mission_complete', name:'Mission Master', ico:'medal', desc:'Complete all five BasePay Missions.'},
 ];
 
 /* ---------------- DATA: SCENARIOS ---------------- */
@@ -2175,6 +2179,10 @@ function checkAchievements(){
  if(distinctHoldingClasses()>=4) unlock('diversified');
  if(state.properties.some(p=>p.mortgageBalance===0)) unlock('homeowner');
  if(computeFinancialHealthScore()>=80) unlock('financially_healthy');
+ const missionsDone = state.missions?.completed?.length || 0;
+ if(missionsDone>=1) unlock('mission_starter');
+ if(missionsDone>=3) unlock('mission_trio');
+ if(missionsDone>=5) unlock('mission_complete');
 }
 
 /* ---------------- UI HELPERS: toast / modal ---------------- */
@@ -2262,11 +2270,11 @@ function svgGauge(value,max,color,size,sub){
 
 /* ---------------- TABS ---------------- */
 const TABS = [
- {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'bank', label:'Bank', ic:'bank'},
+ {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'missions', label:'Missions', ic:'compass'}, {id:'bank', label:'Bank', ic:'bank'}, 
  {id:'invest', label:'Invest', ic:'chart'}, {id:'property', label:'Property', ic:'house'}, {id:'credit', label:'Credit', ic:'credit'},
  {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'},
 ];
-const MOBILE_PRIMARY_TABS = ['home','learn','tools','invest'];
+const MOBILE_PRIMARY_TABS = ['home','learn','missions','tools'];
 let currentTab='home';
 function buildTabBar(){
  const el = document.getElementById('tabbar-inner');
@@ -2315,6 +2323,7 @@ function renderAll(){
 function renderTab(id){
  if(id==='home') renderHome();
  else if(id==='learn') renderLearn();
+ else if(id==='missions') window.BasePayMissions?.render(document.getElementById('tab-missions'), state);
  else if(id==='bank') renderBank();
  else if(id==='invest') renderInvest();
  else if(id==='property') renderProperty();
@@ -4035,6 +4044,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 <script src="/basepay-progression.js" defer></script>
 <script src="/basepay-completion.js" defer></script>
+<script src="/basepay-missions.js" defer></script>
 </body>
 </html>
 
