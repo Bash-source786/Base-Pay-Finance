@@ -735,6 +735,44 @@ input,select,textarea{font-size:16px}
 .tab-tutorial-demo output:empty{display:none}
 .tab-tutorial-demo output{font-weight:600}
 
+
+/* First-visit experience: clear guest and returning-user paths. */
+.landing-hero{
+  width:100%;max-width:1040px;margin:0 auto;padding:clamp(104px,14vh,148px) 36px 82px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);align-items:center;gap:clamp(28px,5vw,64px);
+}
+.landing-copy{min-width:0}
+.landing-copy .bp-logo-mobile{margin-bottom:28px}
+.landing-copy>.eyebrow{margin-bottom:12px}
+.landing-copy h1{font-size:clamp(38px,5.2vw,58px);line-height:1.07;letter-spacing:-1.8px;max-width:12ch;margin:0 0 16px}
+.landing-copy p.lead{max-width:43ch;font-size:clamp(16px,1.8vw,18px);line-height:1.65}
+.landing-copy .landing-start{margin-top:26px;align-items:center}
+.landing-copy .landing-start p{max-width:33ch;font-size:12px;line-height:1.5}
+.landing-account-card{
+  align-self:center;padding:24px;border:1px solid var(--border);border-radius:16px;
+  background:var(--surface);box-shadow:var(--shadow-card);position:relative;
+}
+.landing-account-card:before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;background:var(--green);opacity:.8}
+.landing-account-card .section-kicker{display:block;margin:3px 0 12px}
+.landing-account-card h2{font-size:23px;letter-spacing:-.7px;margin:0 0 8px}
+.landing-account-card>p{font-size:13px;line-height:1.6;color:var(--text-dim);margin:0 0 18px}
+.landing-account-card .landing-signin-btn{
+  width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-color:var(--green);background:var(--green-dim);color:var(--green);font-weight:600;
+}
+.landing-account-card .landing-signin-btn:hover{border-color:var(--green);filter:brightness(1.08)}
+.landing-account-card .landing-account-note{font-size:11px;line-height:1.55;margin:13px 0 0;padding-top:12px;border-top:1px solid var(--border-soft)}
+@media(max-width:700px){
+  .landing-hero{grid-template-columns:1fr;gap:26px;padding:92px 24px 58px;max-width:620px}
+  .landing-copy .bp-logo-mobile{margin-bottom:24px}
+  .landing-copy h1{font-size:clamp(36px,8vw,48px);max-width:14ch;letter-spacing:-1.2px}
+  .landing-account-card{width:100%;padding:20px}
+}
+@media(max-width:420px){
+  .landing-hero{padding:86px 20px 50px;gap:22px}
+  .landing-copy .landing-start{align-items:flex-start;flex-direction:column}
+  .landing-copy .landing-start p{max-width:34ch}
+}
 </style>
 <script defer src="analytics-config.js"></script>
 <script defer src="analytics.js"></script>
@@ -761,14 +799,24 @@ input,select,textarea{font-size:16px}
   <div class="landing-actions requires-js"><button class="btn ghost" type="button" onclick="openAppearance()" aria-label="Choose theme"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M12 12h9"></path></svg><span>Theme</span></button><button id="bp-account-landing" class="btn ghost" onclick="openBasePayAuth()">Sign in</button></div>
   <main id="landing-main" tabindex="-1" style="padding:0">
   <div class="landing-hero">
-    <div class="bp-logo-mobile"><img src="/assets/basepay-icon-bw.svg" alt="" width="42" height="42"><span>BasePay</span></div>
-    <h1>Practise real-life money decisions.</h1>
-    <p class="lead">Budget a UK payslip, build savings or try investing with simulated money. Make a choice and see what happens.</p>
-    <div class="landing-start requires-js">
-      <button class="btn primary" type="button" id="bp-start" onclick="startBasePay()">Get started <span aria-hidden="true">→</span></button>
-      <p>Start as a guest. Sign in to sync your simulation progress.</p>
+    <div class="landing-copy">
+      <div class="bp-logo-mobile"><img src="/assets/basepay-icon-bw.svg" alt="" width="42" height="42"><span>BasePay</span></div>
+      <span class="eyebrow">Learn by doing · No real money involved</span>
+      <h1>Practise real-life money decisions.</h1>
+      <p class="lead">Budget a UK payslip, build savings or try investing with simulated money. Make a choice and see what happens.</p>
+      <div class="landing-start requires-js">
+        <button class="btn primary" type="button" id="bp-start" onclick="startBasePay()">Get started <span aria-hidden="true">→</span></button>
+        <p>No account needed to explore. Your progress can be saved when you sign in.</p>
+      </div>
+      <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
     </div>
-    <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
+    <aside class="landing-account-card requires-js" aria-labelledby="landing-account-title">
+      <span class="section-kicker">Already have an account?</span>
+      <h2 id="landing-account-title">Welcome back.</h2>
+      <p>Sign in to sync your progress across devices and pick up where you left off.</p>
+      <button class="btn landing-signin-btn" type="button" onclick="openBasePayAuth()">Sign in to BasePay <span aria-hidden="true">→</span></button>
+      <p class="landing-account-note">New here? You can start as a guest, then create or access your account whenever you're ready.</p>
+    </aside>
   </div>
 
   <section class="landing-guide" aria-labelledby="guide-title">
