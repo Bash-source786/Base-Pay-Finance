@@ -1,14 +1,14 @@
-/* Barnaby — BasePay's consistent brand mascot and learning guide. */
+/* PIP — BasePay's consistent brand mascot and learning guide. */
 (() => {
   'use strict';
   const art = {
-    presenting: '/assets/barnaby.webp',
-    analysing: '/assets/barnaby-focused.webp',
-    encouraging: '/assets/barnaby-encouraging.webp',
-    curious: '/assets/barnaby-curious.webp'
+    presenting: '/assets/pip.webp',
+    analysing: '/assets/pip-analysing.webp',
+    encouraging: '/assets/pip-encouraging.webp',
+    curious: '/assets/pip-curious.webp'
   };
   const lessons = {
-    'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m Barnaby. Explore BasePay at your own pace, learn how everyday money decisions work and ask questions whenever you need a hand.'},
+    'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m PIP. Explore BasePay at your own pace, learn how everyday money decisions work and ask questions whenever you need a hand.'},
     'tab-learn': {pose:'curious', title:'Let’s work through it together', text:'Start with the situation, think about your options and learn from the consequences. You do not need to know everything before you begin.'},
     'tab-missions': {pose:'encouraging', title:'Every mission is a chance to practise', text:'Take your time, make a decision and look at what happens. Understanding why is more important than chasing a perfect score.'},
     'tab-bank': {pose:'presenting', title:'Look beyond the headline rate', text:'Compare access, fees, protection and what the account is designed for. The biggest number is not automatically the best fit.'},
@@ -19,7 +19,7 @@
     'tab-awards': {pose:'encouraging', title:'Progress is built one idea at a time', text:'Your achievements recognise what you have explored. Keep practising and focus on what you understand better now.'}
   };
   const css = `
-    /* One consistent Barnaby illustration everywhere. Pose classes add only a
+    /* One consistent PIP illustration everywhere. Pose classes add only a
        restrained visual variation; the source image itself is never cropped. */
     .barnaby-tip-art img,.barnaby-lesson-guide img,.barnaby-chat-intro img,.barnaby-home-intro img{
       display:block;object-fit:contain;object-position:center;width:100%;height:auto;
@@ -65,15 +65,15 @@
   function addTip(panel){
     if(!panel||panel.querySelector('.barnaby-tip'))return;
     const tip=lessons[panel.id];if(!tip)return;
-    const card=document.createElement('aside');card.className='barnaby-tip';card.dataset.pose=tip.pose;card.setAttribute('aria-label','A tip from Barnaby');
+    const card=document.createElement('aside');card.className='barnaby-tip';card.dataset.pose=tip.pose;card.setAttribute('aria-label','A tip from PIP');
     const artEl=document.createElement('div');artEl.className='barnaby-tip-art';
-    const img=document.createElement('img');img.src=art[tip.pose];img.alt='Barnaby '+({presenting:'presenting a learning point',analysing:'studying the market',encouraging:'celebrating progress',curious:'thinking through a question'}[tip.pose]);img.loading='lazy';img.decoding='async';artEl.appendChild(img);
+    const img=document.createElement('img');img.src=art[tip.pose];img.alt='PIP '+({presenting:'presenting a learning point',analysing:'studying the market',encouraging:'celebrating progress',curious:'thinking through a question'}[tip.pose]);img.loading='lazy';img.decoding='async';artEl.appendChild(img);
     const copy=document.createElement('div');copy.className='barnaby-tip-copy';
-    const kicker=document.createElement('span');kicker.className='barnaby-tip-kicker';kicker.textContent='Barnaby’s tip';
+    const kicker=document.createElement('span');kicker.className='barnaby-tip-kicker';kicker.textContent='PIP’s tip';
     const title=document.createElement('strong');title.textContent=tip.title;
     const p=document.createElement('p');p.textContent=tip.text;
     const actions=document.createElement('div');actions.className='barnaby-tip-actions';
-    const ask=document.createElement('button');ask.type='button';ask.className='btn ghost sm';ask.textContent='Ask Barnaby about this';ask.addEventListener('click',()=>askBarnaby(tip.title+' '+tip.text+' Explain this in the context of the BasePay simulator.'));
+    const ask=document.createElement('button');ask.type='button';ask.className='btn ghost sm';ask.textContent='Ask PIP about this';ask.addEventListener('click',()=>askBarnaby(tip.title+' '+tip.text+' Explain this in the context of the BasePay simulator.'));
     actions.appendChild(ask);copy.append(kicker,title,p,actions);card.append(artEl,copy);
     const heading=panel.querySelector('.page-heading');
     if(heading)heading.insertAdjacentElement('afterend',card);else panel.insertBefore(card,panel.firstChild);
