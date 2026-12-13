@@ -3993,10 +3993,11 @@ async function prepareNewSave(save){
  }
 }
 let landingDestination = null;
+let landingStartPromise = null;
 function finishLandingDestination(){
  const destination = landingDestination;
  landingDestination = null;
- if(destination){
+ if(destination && state){
   switchTab(destination);
   document.getElementById('app-main')?.focus({preventScroll:true});
  }
@@ -4007,11 +4008,21 @@ function openBarnabyFromLanding(){
   document.getElementById('app-main')?.focus({preventScroll:true});
   return;
  }
- landingDestination = 'barnaby';
- if(window.BasePayAuth?.isGuest()){
-  startGame('youth').then(finishLandingDestination);
+ if(landingStartPromise){
+  landingDestination = 'barnaby';
+  landingStartPromise.then(finishLandingDestination);
   return;
  }
+ if(window.BasePayAuth?.isGuest()){
+  // Do not bypass the explicit recovery screen for a damaged guest save.
+  const modeSelection = document.getElementById('mode-selection');
+  if(modeSelection && !modeSelection.classList.contains('hide')) return;
+  landingDestination = 'barnaby';
+  landingStartPromise = startGame('youth');
+  landingStartPromise.then(()=>{ landingStartPromise = null; finishLandingDestination(); });
+  return;
+ }
+ landingDestination = 'barnaby';
  window.startBasePay();
 }
 async function startGame(mode){
@@ -4099,7 +4110,8 @@ function basepayLoadGuestSave({save, issue, damaged}){
  if(save) { resumeGame(save); finishLandingDestination(); return; }
  // A first-time guest goes straight into Home. Keep the recovery choice for damaged saves.
  if(!issue){
-  startGame('youth').then(finishLandingDestination);
+  landingStartPromise = startGame('youth');
+  landingStartPromise.then(()=>{ landingStartPromise = null; finishLandingDestination(); });
   return;
  }
  document.getElementById('mode-selection').classList.remove('hide');
