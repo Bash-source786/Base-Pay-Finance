@@ -17,8 +17,40 @@
     'tab-tools': {pose:'presenting', title:'Make your money plan realistic', text:'Plan essentials, flexible spending and savings, then leave room for irregular costs. A useful budget should work in everyday life.'},
     'tab-awards': {pose:'encouraging', title:'Progress is built one idea at a time', text:'Your achievements recognise what you have explored. Keep practising and focus on what you understand better now.'}
   };
-  const css = `
-  `;
+  const css = `/* Barnaby's artwork: keep the whole illustration intact and soften the exported bottom-edge artefact. */
+    img[src*="barnaby"]{
+      display:block!important;
+      height:auto!important;
+      object-fit:contain!important;
+      object-position:center center!important;
+      border:0!important;
+      outline:0!important;
+      box-shadow:none!important;
+      vertical-align:middle;
+      transform:none!important;
+      filter:none!important;
+      -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 4px),transparent 100%);
+      mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 4px),transparent 100%);
+    }
+    .barnaby-tip{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;margin:0 0 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface);overflow:visible}
+    .barnaby-tip-art{width:104px;min-height:112px;display:flex;align-items:center;justify-content:center;overflow:visible}
+    .barnaby-tip-art img{width:100%;height:auto;max-height:none}
+    .barnaby-tip-copy{min-width:0;color:var(--text-dim);font-size:12px;line-height:1.6}
+    .barnaby-tip-kicker{display:block;margin-bottom:4px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+    .barnaby-tip-copy strong{display:block;color:var(--text);font-size:13px;line-height:1.4;margin-bottom:4px}
+    .barnaby-tip-copy p{margin:0}
+    .barnaby-tip-actions{margin-top:8px}
+    .barnaby-tip-actions button{font-size:11px;padding:6px 10px;min-height:30px}
+    .barnaby-lesson-guide{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;margin:14px 0;border:1px solid var(--border-soft);border-radius:12px;background:var(--surface);overflow:visible}
+    .barnaby-lesson-guide img{width:76px;height:auto;max-height:none}
+    .barnaby-lesson-guide strong{display:block;font-size:11px;color:var(--text);margin-bottom:3px}
+    .barnaby-lesson-guide p{font-size:11px;line-height:1.55;color:var(--text-dim);margin:0}
+    @media(max-width:520px){
+      .barnaby-tip{grid-template-columns:78px minmax(0,1fr);gap:9px;padding:10px}
+      .barnaby-tip-art{width:78px;min-height:88px}
+      .barnaby-lesson-guide{grid-template-columns:64px minmax(0,1fr);gap:9px}
+      .barnaby-lesson-guide img{width:64px}
+    }`;
   function addStyle(){
     if(document.getElementById('barnaby-styles'))return;
     const style=document.createElement('style');style.id='barnaby-styles';style.textContent=css;document.head.appendChild(style);
