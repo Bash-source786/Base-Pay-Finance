@@ -1,4 +1,4 @@
-/* Barnaby AI chat — short-lived in-memory conversation; no local persistence. */
+/* PIP AI chat — short-lived in-memory conversation; no local persistence. */
 (() => {
   'use strict';
   let history = [];
@@ -42,7 +42,7 @@
   function renderMessages(log){
     log.replaceChildren();
     if(!history.length){
-      appendMessage(log,'assistant',"Hello, I'm Barnaby. I can help you understand BasePay, work through the simulations and make sense of financial concepts. What would you like to explore?");
+      appendMessage(log,'assistant',"Hello, I'm PIP. I can help you understand BasePay, work through the simulations and make sense of financial concepts. What would you like to explore?");
     }else{
       history.forEach(message=>appendMessage(log,message.role==='assistant'?'assistant':'user',message.content));
     }
@@ -59,18 +59,18 @@
     panel.innerHTML='';
     const shell=document.createElement('section');shell.className='barnaby-chat-shell';
     const intro=document.createElement('div');intro.className='barnaby-chat-intro';
-    const owl=document.createElement('img');owl.src='/assets/barnaby.webp';owl.alt='Barnaby the Owl, curious and ready to help';owl.loading='eager';
+    const owl=document.createElement('img');owl.src='/assets/pip.webp';owl.alt='PIP the £1 coin, curious and ready to help';owl.loading='eager';
     const introCopy=document.createElement('div');
-    const h=document.createElement('h2');h.textContent='Talk to Barnaby';
+    const h=document.createElement('h2');h.textContent='Talk to PIP';
     const p=document.createElement('p');p.textContent='Your BasePay guide for understanding the simulator, learning about money and asking questions about UK personal finance.';
     introCopy.append(h,p);intro.append(owl,introCopy);shell.append(intro);
     const disclaimer=document.createElement('p');disclaimer.className='barnaby-chat-disclaimer';
-    disclaimer.textContent='Barnaby provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
+    disclaimer.textContent='PIP provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
     shell.append(disclaimer);
 
     if(!signedIn()){
       const sign=document.createElement('div');sign.className='barnaby-chat-signin';
-      const sh=document.createElement('h2');sh.textContent='Sign in to chat with Barnaby';
+      const sh=document.createElement('h2');sh.textContent='Sign in to chat with PIP';
       const sp=document.createElement('p');sp.textContent='The AI chat is currently available to signed-in BasePay users so we can protect the service and manage usage. You can still explore the simulator as a guest.';
       const btn=document.createElement('button');btn.type='button';btn.className='btn primary';btn.textContent='Sign in to BasePay';btn.addEventListener('click',()=>window.openBasePayAuth?.());
       sign.append(sh,sp,btn);shell.append(sign);panel.append(shell);return;
@@ -87,7 +87,7 @@
     const log=document.createElement('div');log.className='barnaby-chat-log';log.id='barnaby-chat-log';log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.setAttribute('aria-relevant','additions text');
     renderMessages(log);box.append(log);
     const form=document.createElement('form');form.className='barnaby-chat-composer';
-    const input=document.createElement('textarea');input.id='barnaby-chat-input';input.maxLength=1200;input.rows=2;input.placeholder='Ask Barnaby a question…';input.setAttribute('aria-label','Message Barnaby');input.required=true;
+    const input=document.createElement('textarea');input.id='barnaby-chat-input';input.maxLength=1200;input.rows=2;input.placeholder='Ask PIP a question…';input.setAttribute('aria-label','Message PIP');input.required=true;
     const send=document.createElement('button');send.type='submit';send.className='btn primary';send.textContent='Send';
     form.append(input,send);
     form.addEventListener('submit',event=>sendMessage(event,input,send,log));
@@ -105,22 +105,22 @@
     const text=input.value.trim();if(!text)return;
     const auth=window.BasePayAuth;
     const client=auth?.getClient?.();
-    if(!auth?.getUser?.()||!client){appendMessage(log,'system','Please sign in to use Barnaby chat.');return;}
+    if(!auth?.getUser?.()||!client){appendMessage(log,'system','Please sign in to use PIP chat.');return;}
     history.push({role:'user',content:text});
     appendMessage(log,'user',text);input.value='';busy=true;send.disabled=true;send.textContent='Thinking…';
-    const status=document.getElementById('barnaby-chat-status');if(status)status.textContent='Barnaby is thinking…';
-    const typing=appendMessage(log,'assistant','Barnaby is thinking…');
+    const status=document.getElementById('barnaby-chat-status');if(status)status.textContent='PIP is thinking…';
+    const typing=appendMessage(log,'assistant','PIP is thinking…');
     log.scrollTop=log.scrollHeight;
     try{
       const {data,error}=await client.functions.invoke('barnaby-chat',{body:{messages:history.slice(-12)}});
-      if(error)throw new Error(error.message||'Barnaby could not reply just now.');
+      if(error)throw new Error(error.message||'PIP could not reply just now.');
       const reply=typeof data?.reply==='string'?data.reply:'';
-      if(!reply)throw new Error(data?.error||'Barnaby did not return an answer. Please try again.');
+      if(!reply)throw new Error(data?.error||'PIP did not return an answer. Please try again.');
       history.push({role:'assistant',content:reply});
       typing.textContent=reply;
       if(status)status.textContent='Conversation stays in this page only.';
     }catch(error){
-      typing.textContent=error.message||'Barnaby is unavailable at the moment. Please try again shortly.';
+      typing.textContent=error.message||'PIP is unavailable at the moment. Please try again shortly.';
       typing.classList.add('system');
       if(status)status.textContent='Could not send message.';
     }finally{
