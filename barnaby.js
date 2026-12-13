@@ -17,7 +17,7 @@
     'tab-tools': {pose:'presenting', title:'Make your money plan realistic', text:'Plan essentials, flexible spending and savings, then leave room for irregular costs. A useful budget should work in everyday life.'},
     'tab-awards': {pose:'encouraging', title:'Progress is built one idea at a time', text:'Your achievements recognise what you have explored. Keep practising and focus on what you understand better now.'}
   };
-  const css = `/* Barnaby's artwork: keep the whole illustration intact and soften the exported bottom-edge artefact. */
+  const css = `/* Barnaby artwork must remain unmasked: preserve every feather and foot in the source asset. */
     img[src*="barnaby"]{
       display:block!important;
       height:auto!important;
@@ -29,8 +29,8 @@
       vertical-align:middle;
       transform:none!important;
       filter:none!important;
-      -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 4px),transparent 100%);
-      mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 4px),transparent 100%);
+      -webkit-mask-image:none!important;
+      mask-image:none!important;
     }
     .barnaby-tip{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;margin:0 0 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface);overflow:visible}
     .barnaby-tip-art{width:104px;min-height:112px;display:flex;align-items:center;justify-content:center;overflow:visible}
