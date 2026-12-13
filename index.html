@@ -2148,10 +2148,18 @@ function renderLessonStep(id, step, selectedIndex=null){
  } else {
   content=`<div class="badge purple">${l.cat} · Practice challenge</div><h3 style="margin-top:10px;">Can you apply what you learned?</h3>${lessonStepHeader(4)}<div id="quiz-area"><p style="font-size:12.5px;font-weight:600;line-height:1.65;">${l.quiz.q}</p>${l.quiz.options.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${id},${i})">${o}</button>`).join('')}</div>`;
  }
+ const barnabyStep = [
+  {pose:'curious', title:'Let’s understand the situation', text:'Start by noticing what is happening. You do not need to rush into a decision.'},
+  {pose:'curious', title:'Think through your options', text:'Consider what each choice could mean before you select one.'},
+  {pose:'analysing', title:'Let’s examine the consequences', text:'Look at the trade-offs. A choice can have benefits and drawbacks at the same time.'},
+  {pose:'presenting', title:'Here is the key idea', text:'Connect the principle to the situation. Understanding the reason will help you use it elsewhere.'},
+  {pose:'encouraging', title:'Your turn to put it into practice', text:'Have a go. If you get it wrong, the explanation will help you learn.'}
+ ][step];
+ const barnabyGuide = `<aside class="barnaby-lesson-guide" aria-label="Barnaby's lesson guidance"><img src="${window.BarnabyArtwork?.[barnabyStep.pose] || '/assets/barnaby.webp'}" alt="Barnaby the Owl, ${barnabyStep.pose==='analysing'?'analysing':barnabyStep.pose==='encouraging'?'encouraging you':barnabyStep.pose==='presenting'?'explaining an idea':'thinking with you'}" loading="lazy"><div><strong>Barnaby’s guide</strong><p>${barnabyStep.text}</p></div></aside>`;
  const choice=step===2 ? selectedIndex : (state.lessonCheckpoints ?? []).find(item=>item.id===id)?.selectedIndex;
  const previousStep=step===3 && !Number.isInteger(choice) ? 1 : step-1;
  const footer=`<div class="lesson-footer">${step>0?`<button type="button" class="btn ghost" onclick="renderLessonStep(${id},${previousStep},${choice ?? 'null'})">← Back</button>`:''}<button type="button" class="btn ghost" onclick="closeModal()">${done?'Close lesson':'Save & leave'}</button></div>`;
- openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>${done?`<div class="badge green" style="margin-bottom:8px;">${iconSVG('check',13)} Previously completed · Practise again</div>`:''}${content}${footer}`);
+ openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>${done?`<div class="badge green" style="margin-bottom:8px;">${iconSVG('check',13)} Previously completed · Practise again</div>`:''}${content}${barnabyGuide}${footer}`);
 }
 function chooseLessonScenario(id, index){ renderLessonStep(id,2,index); }
 function answerQuiz(lessonId, idx){
