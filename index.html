@@ -910,6 +910,7 @@ input,select,textarea{font-size:16px}
     <div class="tabpanel" id="tab-tools"></div>
     <div class="tabpanel" id="tab-news"></div>
     <div class="tabpanel" id="tab-awards"></div>
+    <div class="tabpanel" id="tab-barnaby"></div>
   </main>
   <footer class="footer-note">
     <p>BasePay is an educational simulation. It is not financial advice.</p>
@@ -2321,7 +2322,7 @@ function svgGauge(value,max,color,size,sub){
 const TABS = [
  {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'missions', label:'Missions', ic:'compass'}, {id:'bank', label:'Bank', ic:'bank'}, 
  {id:'invest', label:'Invest', ic:'chart'}, {id:'property', label:'Property', ic:'house'}, {id:'credit', label:'Credit', ic:'credit'},
- {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'},
+ {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'}, {id:'barnaby', label:'Barnaby', ic:'sparkles'}, 
 ];
 const MOBILE_PRIMARY_TABS = ['home','learn','missions','tools'];
 let currentTab='home';
@@ -2383,10 +2384,11 @@ function renderTab(id){
  else if(id==='tools') renderTools();
  else if(id==='news') renderNews();
  else if(id==='awards') renderAwards();
+ else if(id==='barnaby') window.renderBarnabyChat?.();
  const panel=document.getElementById('tab-'+id);
  const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
  panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Under 18':'18+'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
- window.BasePayTutorial?.render(id);
+ if(id!=='barnaby') window.BasePayTutorial?.render(id);
 }
 
 /* ---------------- NEXT-STEP GUIDE (Youth + Adult) ---------------- */
@@ -4098,6 +4100,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <script src="/basepay-completion.js" defer></script>
 <script src="/basepay-missions.js" defer></script>
 <script src="/barnaby.js" defer></script>
+<script src="/barnaby-chat.js" defer></script>
 </body>
 </html>
 
