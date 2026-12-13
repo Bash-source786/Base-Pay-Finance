@@ -8,8 +8,8 @@
 
   const css = `
     .barnaby-chat-shell{max-width:820px;margin:0 auto}
-    .barnaby-chat-intro{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-radius:15px;background:var(--surface);margin-bottom:12px}
-    .barnaby-chat-intro img{display:block;width:94px;height:auto;max-height:132px;object-fit:contain;object-position:center bottom;flex:0 0 94px;transform:none;filter:none}
+    .barnaby-chat-intro{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-radius:15px;background:var(--surface);margin-bottom:12px;overflow:visible}
+    .barnaby-chat-intro img{display:block;width:94px;height:auto;max-height:none;object-fit:contain;object-position:center center;flex:0 0 94px;transform:none;filter:none}
     .barnaby-chat-intro h2{font-size:18px;margin:0 0 4px}.barnaby-chat-intro p{font-size:12px;line-height:1.55;color:var(--text-dim);margin:0}
     .barnaby-chat-disclaimer{font-size:11px;color:var(--text-dim);line-height:1.5;margin:8px 2px 12px}
     .barnaby-chat-box{border:1px solid var(--border);border-radius:15px;background:var(--surface);overflow:hidden}
