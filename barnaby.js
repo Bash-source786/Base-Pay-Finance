@@ -32,6 +32,12 @@
       -webkit-mask-image:none!important;
       mask-image:none!important;
     }
+    /* The presenting pose contains a black footer baked into the image file.
+       Clip only that footer wherever this exact artwork is used across BasePay. */
+    img[src$="/assets/barnaby.webp"]{
+      -webkit-clip-path:inset(0 0 12.5% 0)!important;
+      clip-path:inset(0 0 12.5% 0)!important;
+    }
     .barnaby-tip{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;margin:0 0 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface);overflow:visible}
     .barnaby-tip-art{width:104px;min-height:112px;display:flex;align-items:center;justify-content:center;overflow:visible}
     .barnaby-tip-art img{width:100%;height:auto;max-height:none}
