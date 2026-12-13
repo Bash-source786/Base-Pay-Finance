@@ -811,7 +811,8 @@ input,select,textarea{font-size:16px}
       <h1>Practise real-life money decisions.</h1>
       <p class="lead">Budget a UK payslip, build savings or try investing with simulated money. Make a choice and see what happens.</p>
       <div class="landing-start requires-js">
-        <button class="btn primary" type="button" id="bp-start" onclick="startBasePay()">Get started <span aria-hidden="true">→</span></button>
+        <button class="btn primary" type="button" id="bp-start" onclick="startBasePayForLanding('youth')">Get started <span aria-hidden="true">→</span></button>
+        <button class="btn ghost" type="button" onclick="startBasePayForLanding('adult')">18+? Start in Adult Mode</button>
         <p>No account needed to explore. Your progress can be saved when you sign in.</p>
       </div>
       <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
@@ -3994,6 +3995,11 @@ async function prepareNewSave(save){
 }
 let landingDestination = null;
 let landingStartPromise = null;
+let landingStartMode = 'youth';
+function startBasePayForLanding(mode){
+ landingStartMode = mode === 'adult' ? 'adult' : 'youth';
+ window.startBasePay();
+}
 function finishLandingDestination(){
  const destination = landingDestination;
  landingDestination = null;
@@ -4003,6 +4009,7 @@ function finishLandingDestination(){
  }
 }
 function openBarnabyFromLanding(){
+ landingStartMode = 'youth';
  if(state){
   switchTab('barnaby');
   document.getElementById('app-main')?.focus({preventScroll:true});
@@ -4110,7 +4117,9 @@ function basepayLoadGuestSave({save, issue, damaged}){
  if(save) { resumeGame(save); finishLandingDestination(); return; }
  // A first-time guest goes straight into Home. Keep the recovery choice for damaged saves.
  if(!issue){
-  landingStartPromise = startGame('youth');
+  const preferredMode = landingStartMode;
+  landingStartMode = 'youth';
+  landingStartPromise = startGame(preferredMode);
   landingStartPromise.then(()=>{ landingStartPromise = null; finishLandingDestination(); });
   return;
  }
