@@ -238,7 +238,7 @@
     window.basepayLoadGuestSave(result);
     updateButtons();
     allowAccess();
-    $(result.save ? 'app-main' : 'mode-title').focus();
+    // startGame/resumeGame manages focus with preventScroll so the landing page never jumps.
     return true;
   }
   window.startBasePay = () => {
