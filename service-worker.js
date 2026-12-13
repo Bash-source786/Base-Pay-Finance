@@ -1,4 +1,4 @@
-const CACHE_NAME = 'basepay-shell-v9';
+const CACHE_NAME = 'basepay-shell-v10';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
