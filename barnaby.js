@@ -3,9 +3,9 @@
   'use strict';
   const art = {
     presenting: '/assets/barnaby.webp',
-    analysing: '/assets/barnaby.webp',
-    encouraging: '/assets/barnaby.webp',
-    curious: '/assets/barnaby.webp'
+    analysing: '/assets/barnaby-focused.webp',
+    encouraging: '/assets/barnaby-encouraging.webp',
+    curious: '/assets/barnaby-curious.webp'
   };
   const lessons = {
     'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m Barnaby. Explore BasePay at your own pace, learn how everyday money decisions work and ask questions whenever you need a hand.'},
@@ -26,9 +26,8 @@
       border:0;outline:0;box-shadow:none;clip-path:none;-webkit-clip-path:none;
       mask-image:none;-webkit-mask-image:none;filter:none;
     }
-    .barnaby-tip[data-pose="analysing"] .barnaby-tip-art img{transform:rotate(-2deg);filter:saturate(.94)}
-    .barnaby-tip[data-pose="encouraging"] .barnaby-tip-art img{transform:rotate(2deg);filter:brightness(1.035)}
-    .barnaby-tip[data-pose="presenting"] .barnaby-tip-art img{transform:scale(1.025)}
+    /* Each pose uses its own complete illustration. Never rotate, scale or filter
+       the artwork: those effects can create clipped or broken-looking edges. */
     .barnaby-tip{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;margin:0 0 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface);overflow:visible}
     .barnaby-tip-art{width:104px;min-height:112px;display:flex;align-items:center;justify-content:center;overflow:visible}
     .barnaby-tip-art img{width:100%;height:auto;max-height:none}
