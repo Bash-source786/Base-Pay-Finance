@@ -230,7 +230,7 @@
   let mode = 'signin';
   function continueAsGuest() {
     if (submitting || user || entering || mode === 'new-password') return;
-    if (guest) { allowAccess(); $('mode-title').focus(); return; }
+    if (guest) { allowAccess(); return; }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
