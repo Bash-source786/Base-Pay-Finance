@@ -73,7 +73,7 @@
     const tip=lessons[panel.id];if(!tip)return;
     const el=document.createElement('aside');el.className='barnaby-tip';el.setAttribute('aria-label','Barnaby teaches: '+tip.title);
     const artEl=document.createElement('div');artEl.className='barnaby-tip-art';
-    artEl.appendChild(image(art[tip.face],'Barnaby: '+tip.face==='focused'?'analysing':'learning'));
+    artEl.appendChild(image(art[tip.face],tip.face==='focused'?'Barnaby analysing':'Barnaby learning'));
     const copy=document.createElement('div');copy.className='barnaby-tip-copy';
     const title=document.createElement('strong');title.textContent='Barnaby explains · '+tip.title;
     const p=document.createElement('p');p.textContent=tip.text;
