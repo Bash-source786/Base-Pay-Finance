@@ -59,7 +59,7 @@
     panel.innerHTML='';
     const shell=document.createElement('section');shell.className='barnaby-chat-shell';
     const intro=document.createElement('div');intro.className='barnaby-chat-intro';
-    const owl=document.createElement('img');owl.src='/assets/barnaby-curious.webp';owl.alt='Barnaby the Owl, curious and ready to help';owl.loading='eager';
+    const owl=document.createElement('img');owl.src='/assets/barnaby.webp';owl.alt='Barnaby the Owl, curious and ready to help';owl.loading='eager';
     const introCopy=document.createElement('div');
     const h=document.createElement('h2');h.textContent='Talk to Barnaby';
     const p=document.createElement('p');p.textContent='Your BasePay guide for understanding the simulator, learning about money and asking questions about UK personal finance.';
