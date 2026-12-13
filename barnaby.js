@@ -18,28 +18,6 @@
     'tab-awards': {pose:'encouraging', title:'Progress is built one idea at a time', text:'Your achievements recognise what you have explored. Keep practising and focus on what you understand better now.'}
   };
   const css = `
-    .barnaby-welcome{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:18px;padding:17px 20px;margin:0 0 18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
-    .barnaby-welcome-art{height:158px;display:flex;align-items:flex-end;justify-content:center;min-width:0}
-    .barnaby-welcome-art img{display:block;width:100%;height:100%;max-height:158px;object-fit:contain;object-position:center bottom;transform:none;filter:none}
-    .barnaby-welcome-copy{min-width:0}
-    .barnaby-welcome-kicker{display:block;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
-    .barnaby-welcome-copy h2{font-size:17px;line-height:1.35;margin:0 0 5px;color:var(--text)}
-    .barnaby-welcome-copy p{font-size:12px;line-height:1.65;margin:0;color:var(--text-dim);max-width:580px}
-    .barnaby-welcome-action{margin-top:10px}
-    .barnaby-tip{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px;margin:0 0 16px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface);overflow:hidden}
-    .barnaby-tip-art{width:92px;height:104px;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
-    .barnaby-tip-art img{display:block;width:100%;height:100%;max-height:104px;object-fit:contain;object-position:center bottom;transform:none;filter:none}
-    .barnaby-tip-copy{min-width:0;color:var(--text-dim);font-size:12px;line-height:1.6}
-    .barnaby-tip-kicker{display:block;margin-bottom:4px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-    .barnaby-tip-copy strong{display:block;color:var(--text);font-size:13px;line-height:1.4;margin-bottom:4px}
-    .barnaby-tip-copy p{margin:0}
-    .barnaby-tip-actions{margin-top:8px}
-    .barnaby-tip-actions button{font-size:11px;padding:6px 10px;min-height:30px}
-    .barnaby-lesson-guide{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:11px;padding:10px 12px;margin:14px 0;border:1px solid var(--border-soft);border-radius:12px;background:var(--surface)}
-    .barnaby-lesson-guide img{display:block;width:72px;height:82px;object-fit:contain;object-position:center bottom}
-    .barnaby-lesson-guide strong{display:block;font-size:11px;color:var(--text);margin-bottom:3px}
-    .barnaby-lesson-guide p{font-size:11px;line-height:1.55;color:var(--text-dim);margin:0}
-    @media(max-width:520px){.barnaby-welcome{grid-template-columns:94px minmax(0,1fr);gap:11px;padding:12px}.barnaby-welcome-art{height:122px}.barnaby-welcome-art img{max-height:122px}.barnaby-welcome-copy h2{font-size:15px}.barnaby-welcome-copy p{font-size:11px}.barnaby-tip{grid-template-columns:70px minmax(0,1fr);gap:9px;padding:10px}.barnaby-tip-art{width:70px;height:88px}.barnaby-tip-art img{max-height:88px}}
   `;
   function addStyle(){
     if(document.getElementById('barnaby-styles'))return;
@@ -48,21 +26,6 @@
   function askBarnaby(question){
     if(typeof window.openBarnabyWithQuestion==='function')window.openBarnabyWithQuestion(question);
     else if(typeof window.switchTab==='function')window.switchTab('barnaby');
-  }
-  function addWelcome(panel){
-    if(!panel||panel.querySelector('.barnaby-welcome'))return;
-    const welcome=document.createElement('section');welcome.className='barnaby-welcome';welcome.setAttribute('aria-label','A welcome from Barnaby');
-    const artEl=document.createElement('div');artEl.className='barnaby-welcome-art';
-    const img=document.createElement('img');img.src=art.presenting;img.alt='Barnaby the Owl, BasePay’s learning mascot';img.loading='eager';img.decoding='async';artEl.appendChild(img);
-    const copy=document.createElement('div');copy.className='barnaby-welcome-copy';
-    const kicker=document.createElement('span');kicker.className='barnaby-welcome-kicker';kicker.textContent='Your BasePay guide';
-    const title=document.createElement('h2');title.textContent='Hello, I’m Barnaby.';
-    const p=document.createElement('p');p.textContent='I’ll be popping up to help you understand money concepts, explore the simulations and learn from the decisions you make. Start anywhere — we’ll work through it together.';
-    const action=document.createElement('div');action.className='barnaby-welcome-action';
-    const button=document.createElement('button');button.type='button';button.className='btn ghost sm';button.textContent='Ask me a question';button.addEventListener('click',()=>askBarnaby('Give me a quick introduction to BasePay and suggest a good place to start.'));
-    action.appendChild(button);copy.append(kicker,title,p,action);welcome.append(artEl,copy);
-    const heading=panel.querySelector('.page-heading');
-    if(heading)heading.insertAdjacentElement('afterend',welcome);else panel.insertBefore(welcome,panel.firstChild);
   }
   function addTip(panel){
     if(!panel||panel.querySelector('.barnaby-tip'))return;
@@ -82,8 +45,7 @@
   }
   function refresh(){
     document.querySelectorAll('.tabpanel.active').forEach(panel=>{
-      if(panel.id==='tab-home')addWelcome(panel);
-      else addTip(panel);
+      if(panel.id!=='tab-home')addTip(panel);
     });
   }
   function init(){
