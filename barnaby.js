@@ -1,6 +1,6 @@
 /* Barnaby — BasePay's learning companion */
 (() => {
-  const owl = `<svg viewBox="0 0 180 190" role="img" aria-label="Barnaby the owl wearing round spectacles and a cream waistcoat">
+  const owl = `<svg viewBox="0 0 180 190" aria-hidden="true" focusable="false">
     <path d="M36 61 18 17 58 38Q90 18 122 38L162 17 144 63Q157 84 151 119 145 161 90 171 35 161 29 119 23 84 36 61Z" fill="#a9957b" stroke="#292b28" stroke-width="4" stroke-linejoin="round"/>
     <path d="M35 57 24 27 58 48Q90 29 122 48L156 27 145 62Q126 46 90 49 54 46 35 62Z" fill="#c9b99e" stroke="#292b28" stroke-width="3"/>
     <path d="M42 78Q47 54 69 59 82 63 88 83 94 62 111 59 135 55 139 80L131 117Q115 141 90 146 65 141 49 117Z" fill="#f0e9d9" stroke="#292b28" stroke-width="3"/>
@@ -18,7 +18,6 @@
     <path d="M72 171 68 183M108 171 112 183M57 184H79M101 184H123" stroke="#292b28" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
   const tips = {
-    'tab-home': ['A good money decision starts with knowing what is coming in and going out.', 'Your next step'],
     'tab-learn': ['Take one idea at a time. Try the example, then explain the decision in your own words.', 'Learning tip'],
     'tab-missions': ['Small, consistent decisions are how you build confidence. Complete a mission and review what changed.', 'Mission tip'],
     'tab-bank': ['Compare access, interest and protection before choosing where simulated savings belong.', 'Savings tip'],
