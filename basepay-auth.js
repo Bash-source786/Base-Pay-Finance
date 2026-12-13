@@ -455,6 +455,7 @@
       event.preventDefault(); first?.focus();
     }
   });
+  window.BasePayAuth = { getClient: () => client, getUser: () => user, isGuest: () => guest };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init);
   else init();
 })();
