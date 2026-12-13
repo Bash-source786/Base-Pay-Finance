@@ -9,7 +9,7 @@
   const css = `
     .barnaby-chat-shell{max-width:820px;margin:0 auto}
     .barnaby-chat-intro{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-radius:15px;background:var(--surface);margin-bottom:12px}
-    .barnaby-chat-intro img{width:94px;max-height:112px;object-fit:contain;flex:0 0 94px}
+    .barnaby-chat-intro img{display:block;width:94px;height:auto;max-height:132px;object-fit:contain;object-position:center bottom;flex:0 0 94px;transform:none;filter:none}
     .barnaby-chat-intro h2{font-size:18px;margin:0 0 4px}.barnaby-chat-intro p{font-size:12px;line-height:1.55;color:var(--text-dim);margin:0}
     .barnaby-chat-disclaimer{font-size:11px;color:var(--text-dim);line-height:1.5;margin:8px 2px 12px}
     .barnaby-chat-box{border:1px solid var(--border);border-radius:15px;background:var(--surface);overflow:hidden}
@@ -26,7 +26,7 @@
     .barnaby-chat-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;color:var(--text-faint);font-size:10px}
     .barnaby-chat-signin{padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
     .barnaby-chat-signin h2{font-size:17px;margin:0 0 6px}.barnaby-chat-signin p{font-size:12px;line-height:1.6;color:var(--text-dim)}
-    @media(max-width:520px){.barnaby-chat-intro{gap:10px;padding:12px}.barnaby-chat-intro img{width:72px;flex-basis:72px}.barnaby-chat-log{min-height:220px;padding:11px}.barnaby-chat-composer{padding:9px}}
+    @media(max-width:520px){.barnaby-chat-intro{gap:10px;padding:12px}.barnaby-chat-intro img{width:72px;flex-basis:72px;max-height:112px}.barnaby-chat-log{min-height:220px;padding:11px}.barnaby-chat-composer{padding:9px}}
   `;
   function addStyle(){
     if(document.getElementById('barnaby-chat-styles'))return;
