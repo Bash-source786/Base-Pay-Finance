@@ -1,9 +1,9 @@
-const CACHE_NAME = 'basepay-shell-v10';
+const CACHE_NAME = 'basepay-shell-v11';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
   '/analytics-config.js', '/supabase-config.js', '/basepay-progression.js', '/basepay-completion.js', '/basepay-missions.js', '/site.webmanifest',
-  '/favicon.ico', '/apple-touch-icon.png', '/barnaby.js', '/barnaby-chat.js', '/assets/barnaby.webp', '/assets/barnaby-focused.webp', '/assets/barnaby-encouraging.webp', '/assets/barnaby-curious.webp'
+  '/favicon.ico', '/apple-touch-icon.png', '/barnaby.js', '/barnaby-chat.js', '/assets/pip.webp', '/assets/pip-analysing.webp', '/assets/pip-encouraging.webp', '/assets/pip-curious.webp'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
