@@ -8,6 +8,7 @@
     curious: '/assets/barnaby-curious.webp'
   };
   const lessons = {
+    'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m Barnaby. Explore BasePay at your own pace, learn how everyday money decisions work and ask questions whenever you need a hand.'},
     'tab-learn': {pose:'curious', title:'Let’s work through it together', text:'Start with the situation, think about your options and learn from the consequences. You do not need to know everything before you begin.'},
     'tab-missions': {pose:'encouraging', title:'Every mission is a chance to practise', text:'Take your time, make a decision and look at what happens. Understanding why is more important than chasing a perfect score.'},
     'tab-bank': {pose:'presenting', title:'Look beyond the headline rate', text:'Compare access, fees, protection and what the account is designed for. The biggest number is not automatically the best fit.'},
@@ -17,7 +18,9 @@
     'tab-tools': {pose:'presenting', title:'Make your money plan realistic', text:'Plan essentials, flexible spending and savings, then leave room for irregular costs. A useful budget should work in everyday life.'},
     'tab-awards': {pose:'encouraging', title:'Progress is built one idea at a time', text:'Your achievements recognise what you have explored. Keep practising and focus on what you understand better now.'}
   };
-  const css = `/* Barnaby artwork must remain unmasked: preserve every feather and foot in the source asset. */
+  const css = `
+    /* Keep all four mascot poses visually consistent. The supplied artwork files
+       include a dark footer at the bottom, so clip that source-artifact globally. */
     img[src*="barnaby"]{
       display:block!important;
       height:auto!important;
@@ -31,10 +34,6 @@
       filter:none!important;
       -webkit-mask-image:none!important;
       mask-image:none!important;
-    }
-    /* The presenting pose contains a black footer baked into the image file.
-       Clip only that footer wherever this exact artwork is used across BasePay. */
-    img[src$="/assets/barnaby.webp"]{
       -webkit-clip-path:inset(0 0 12.5% 0)!important;
       clip-path:inset(0 0 12.5% 0)!important;
     }
@@ -51,12 +50,19 @@
     .barnaby-lesson-guide img{width:76px;height:auto;max-height:none}
     .barnaby-lesson-guide strong{display:block;font-size:11px;color:var(--text);margin-bottom:3px}
     .barnaby-lesson-guide p{font-size:11px;line-height:1.55;color:var(--text-dim);margin:0}
+    .barnaby-landing-card{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 auto 30px;padding:14px 20px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface)}
+    .barnaby-landing-card img{width:82px;height:auto;flex:0 0 82px}
+    .barnaby-landing-card strong{display:block;color:var(--text);font-size:14px;margin-bottom:3px}
+    .barnaby-landing-card p{margin:0;color:var(--text-dim);font-size:12px;line-height:1.55}
     @media(max-width:520px){
       .barnaby-tip{grid-template-columns:78px minmax(0,1fr);gap:9px;padding:10px}
       .barnaby-tip-art{width:78px;min-height:88px}
       .barnaby-lesson-guide{grid-template-columns:64px minmax(0,1fr);gap:9px}
       .barnaby-lesson-guide img{width:64px}
+      .barnaby-landing-card{margin:0 20px 24px;padding:12px;gap:10px}
+      .barnaby-landing-card img{width:66px;flex-basis:66px}
     }`;
+
   function addStyle(){
     if(document.getElementById('barnaby-styles'))return;
     const style=document.createElement('style');style.id='barnaby-styles';style.textContent=css;document.head.appendChild(style);
@@ -81,13 +87,29 @@
     const heading=panel.querySelector('.page-heading');
     if(heading)heading.insertAdjacentElement('afterend',card);else panel.insertBefore(card,panel.firstChild);
   }
+  function addLandingMascot(){
+    const landing=document.getElementById('landing-main');
+    if(!landing||landing.querySelector('.barnaby-landing-card'))return;
+    const hero=landing.querySelector('.landing-hero');
+    if(!hero)return;
+    const card=document.createElement('aside');
+    card.className='barnaby-landing-card';
+    card.setAttribute('aria-label','Meet Barnaby, your BasePay guide');
+    const img=document.createElement('img');
+    img.src=art.curious;img.alt='Barnaby the Owl';img.loading='eager';img.decoding='async';
+    const copy=document.createElement('div');
+    const title=document.createElement('strong');title.textContent='Meet Barnaby, your money guide';
+    const p=document.createElement('p');p.textContent='A friendly guide to help you explore money topics, understand your choices and learn as you go.';
+    copy.append(title,p);card.append(img,copy);
+    hero.insertAdjacentElement('afterend',card);
+  }
   function refresh(){
     document.querySelectorAll('.tabpanel.active').forEach(panel=>{
-      if(panel.id!=='tab-home')addTip(panel);
+      addTip(panel);
     });
   }
   function init(){
-    addStyle();refresh();
+    addStyle();addLandingMascot();refresh();
     const root=document.getElementById('app-main')||document.body;
     new MutationObserver(()=>{
       if(window.__barnabyRefreshQueued)return;
