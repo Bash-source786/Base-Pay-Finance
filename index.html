@@ -1474,12 +1474,12 @@ let state = null;
 function defaultState(mode){
  const assetPrices = {}; ASSETS.forEach(a=>assetPrices[a.id]=a.price);
  return {
-  mode: mode, day:1, taxYearStartDay:1, cash: mode==='youth'?150:900, xp:0,
+  mode: mode, day:1, taxYearStartDay:1, cash: mode==='youth'?160:900, xp:0,
   studentLoan:false, electoralRoll:false, shariah:false,
   lessonsCompleted:[], lessonCheckpoints:[], freePlay:false, freePlayAnnounced:false,
   bankId:'nimbus', budget:null,
   savings:{balance:0}, fixedTerm:null, premiumBonds:{balance:0, wins:[]},
-  isa:{ cash:{balance:0}, stocks:{balance:0}, lifetime:{balance:0}, innovative:{balance:0, loans:[]}, junior:{balance:0} },
+  isa:{ cash:{balance:0}, stocks:{balance:0}, lifetime:{balance:0}, innovative:{balance:0, loans:[]}, juniorCash:{balance:0}, juniorStocks:{balance:0} },
   isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0, lisaOpenedDay:null,
   gia:{balance:0},
   investments:[], // {assetId, wrapper, units, costBasis}
@@ -1489,7 +1489,7 @@ function defaultState(mode){
   credit:{score: mode==='youth'?null:640, card:null, loan:null, bnpl:[], firstProductDay:null},
   applications:[],
   properties:[],
-  netWorthHistory:[{day:1,value: mode==='youth'?150:900}],
+  netWorthHistory:[{day:1,value: mode==='youth'?160:900}],
   news:[], lastCrashDay:null, achievements:[],
  };
 }
@@ -1505,7 +1505,7 @@ function basepayIsGuestSave(save){
   && [save.investments,save.properties,save.netWorthHistory,save.news,save.credit.bnpl,
    save.isa.innovative.loans].every(items=>items.every(record))
   && [save.savings,save.pension,save.gia,save.premiumBonds,save.isa?.cash,save.isa?.stocks,
-   save.isa?.lifetime,save.isa?.innovative,save.isa?.junior].every(account=>Number.isFinite(account?.balance));
+   save.isa?.lifetime,save.isa?.innovative,save.isa?.juniorCash,save.isa?.juniorStocks].every(account=>Number.isFinite(account?.balance));
 }
 
 function saveState(){
@@ -1584,7 +1584,7 @@ function estimateMonthlyExpenses(){
  return state.mode==='adult' ? 1100 : 120;
 }
 function totalLiquid(){
- return state.savings.balance + state.premiumBonds.balance + state.isa.cash.balance + state.isa.stocks.balance + state.isa.junior.balance + (state.fixedTerm? state.fixedTerm.amount:0);
+ return state.savings.balance + state.premiumBonds.balance + state.isa.cash.balance + state.isa.stocks.balance + state.isa.juniorCash.balance + state.isa.juniorStocks.balance + (state.fixedTerm? state.fixedTerm.amount:0);
 }
 function netWorth(){
  const debt = totalDebt();
@@ -1701,7 +1701,7 @@ function payday(){
  const rate = effectiveSavingsRate()/100/12;
  state.savings.balance *= (1+rate);
  state.isa.cash.balance *= (1+rate);
- state.isa.junior.balance *= (1+ (state.mode==='youth'? effectiveSavingsRate()/100/12 : 0));
+ state.isa.juniorCash.balance *= (1+ (state.mode==='youth'? effectiveSavingsRate()/100/12 : 0));
 
  // fixed term maturity
  if(state.fixedTerm && state.day >= state.fixedTerm.maturesDay){
@@ -1817,7 +1817,7 @@ function buyAsset(assetId, wrapper, amount){
  let source;
  if(wrapper==='gia'){ if(state.cash<amount){toast('Not enough cash.','warn'); return;} state.cash-=amount; }
  else if(wrapper==='isaStocks'){ if(state.isa.stocks.balance<amount){toast('Not enough cash in your Stocks & Shares ISA — deposit into it first from the Bank tab.','warn'); return;} state.isa.stocks.balance-=amount; }
- else if(wrapper==='junior'){ if(state.isa.junior.balance<amount){toast('Not enough cash in your Junior ISA — deposit into it first from the Bank tab.','warn'); return;} state.isa.junior.balance-=amount; }
+ else if(wrapper==='junior'){ if(state.isa.juniorStocks.balance<amount){toast('Not enough cash in your Junior Stocks & Shares ISA — deposit into it first from the Bank tab.','warn'); return;} state.isa.juniorStocks.balance-=amount; }
  const units = amount/priceOf(assetId);
  let h = state.investments.find(x=>x.assetId===assetId && x.wrapper===wrapper);
  if(h){ h.units+=units; h.costBasis+=amount; } else { state.investments.push({assetId, wrapper, units, costBasis:amount}); }
@@ -1844,7 +1844,7 @@ function sellAsset(assetId, wrapper, amount){
  h.costBasis *= Math.max(0,(1-soldUnits/(h.units+soldUnits)));
  if(wrapper==='gia') state.cash+=amount;
  else if(wrapper==='isaStocks') state.isa.stocks.balance+=amount;
- else if(wrapper==='junior') state.isa.junior.balance+=amount;
+ else if(wrapper==='junior') state.isa.juniorStocks.balance+=amount;
  if(h.units<0.0001) state.investments = state.investments.filter(x=>x!==h);
  saveState(); renderAll();
  toast(`Sold £${amount.toLocaleString()} of ${assetById(assetId).name}.`);
@@ -1888,11 +1888,14 @@ function depositStocksISA(amount){
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa.stocks.balance+=amount; state.isaYearContributed+=amount; saveState(); renderAll();
 }
-function depositJuniorISA(amount){
+function depositJuniorCashISA(amount){ depositJuniorAccount(amount,'juniorCash'); }
+function depositJuniorStocksISA(amount){ depositJuniorAccount(amount,'juniorStocks'); }
+function depositJuniorISA(amount){ depositJuniorCashISA(amount); }
+function depositJuniorAccount(amount,account){
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>juniorAllowanceLeft()){toast(`Only £${juniorAllowanceLeft().toLocaleString()} of Junior ISA allowance left this tax year.`,'warn'); return;}
- state.cash-=amount; state.isa.junior.balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
+ state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositLISA(amount){
  amount=Number(amount);
@@ -2219,9 +2222,10 @@ function checkFreePlay(){
 }
 function turn18(){
  if(state.mode!=='youth') return;
- const cashFromJunior = state.isa.junior.balance;
+ const cashFromJunior = state.isa.juniorCash.balance + state.isa.juniorStocks.balance;
  state.isa.stocks.balance += cashFromJunior;
- state.isa.junior.balance = 0;
+ state.isa.juniorCash.balance = 0;
+ state.isa.juniorStocks.balance = 0;
  // move junior holdings to adult S&S ISA wrapper
  state.investments.forEach(h=>{ if(h.wrapper==='junior') h.wrapper='isaStocks'; });
  state.mode='adult';
@@ -2439,7 +2443,7 @@ function goToNewsTab(){ closeModal(); switchTab('news'); }
 function youthNextStep(){
  const done = id => state.lessonsCompleted.includes(id);
  const idleCash = state.cash;
- const jisaCash = state.isa.junior.balance;
+ const jisaCash = state.isa.juniorCash.balance + state.isa.juniorStocks.balance;
  const jisaInvested = totalInvestmentsValue('junior');
 
  if(!done(2)){
@@ -2630,7 +2634,7 @@ function renderHome(){
 
   <details class="details-card"><summary>Full money snapshot</summary><div class="details-content">
    <div class="card-row"><span class="muted">Cash</span><span>${fmt(state.cash)}</span></div>
-   <div class="card-row"><span class="muted">Savings & cash ISA</span><span>${fmt(state.savings.balance+state.isa.cash.balance+state.isa.junior.balance+(state.fixedTerm?state.fixedTerm.amount:0)+state.premiumBonds.balance)}</span></div>
+   <div class="card-row"><span class="muted">Savings & cash ISA</span><span>${fmt(state.savings.balance+state.isa.cash.balance+state.isa.juniorCash.balance+state.isa.juniorStocks.balance+(state.fixedTerm?state.fixedTerm.amount:0)+state.premiumBonds.balance)}</span></div>
    <div class="card-row"><span class="muted">Investments</span><span>${fmt(totalInvestmentsValue())}</span></div>
    <div class="card-row"><span class="muted">Lifetime ISA</span><span>${fmt(state.isa.lifetime.balance)}</span></div>
    <div class="card-row"><span class="muted">Pension</span><span class="amber-t">${fmt(state.pension.balance)}</span></div>
@@ -2897,16 +2901,19 @@ function renderBankISAs(){
   <div class="faint" style="margin-top:6px;">${fmt(state.isaYearContributed)} of £20,000 used${state.mode==='youth'?' (adult allowance — n/a until 18)':''}</div></div>`;
 
  if(state.mode==='youth'){
-  html += `<div class="section-title"><h2>Junior ISA</h2><span class="faint">£${state.juniorYearContributed}/£9,000 used</span></div>
+  html += `<div class="section-title"><h2>Junior ISAs</h2><span class="faint">£${state.juniorYearContributed}/£9,000 combined allowance used</span></div>
    <div class="card">
-    <div class="big-num pos">${fmt2(state.isa.junior.balance)}</div>
-    <p class="faint">One combined wrapper for cash and investments — this is the only ISA type available under 18.</p>
-    <div class="inline-field">
-     <div class="field"><label for="jisa-amt">Deposit amount</label><input type="number" id="jisa-amt" placeholder="e.g. 50"></div>
-     <button class="btn primary" onclick="depositJuniorISA(document.getElementById('jisa-amt').value)">Deposit</button>
-    </div>
-    <p class="faint" style="margin-top:6px;">Use the Invest tab to buy shares, funds, bonds, REITs or crypto using this ISA's cash.</p>
+    <h3>Junior Cash ISA</h3><div class="big-num pos">${fmt2(state.isa.juniorCash.balance)}</div>
+    <p class="faint">Cash savings with tax-free interest. Money is normally locked until age 18.</p>
+    <div class="inline-field"><div class="field"><label for="jisa-cash-amt">Deposit amount</label><input type="number" id="jisa-cash-amt" placeholder="e.g. 50"></div><button class="btn primary" onclick="depositJuniorCashISA(document.getElementById('jisa-cash-amt').value)">Deposit</button></div>
    </div>
+   <div class="card">
+    <h3>Junior Stocks &amp; Shares ISA</h3><div class="big-num pos">${fmt2(state.isa.juniorStocks.balance)} <span class="faint" style="font-size:11px;">uninvested cash</span></div>
+    <p class="faint">A tax-free investment account. Investments can fall as well as rise. Cash here can be used in the Invest tab.</p>
+    <div class="inline-field"><div class="field"><label for="jisa-stocks-amt">Deposit amount</label><input type="number" id="jisa-stocks-amt" placeholder="e.g. 50"></div><button class="btn primary" onclick="depositJuniorStocksISA(document.getElementById('jisa-stocks-amt').value)">Deposit</button></div>
+    <p class="faint">Buy diversified funds or other available simulated investments from this account in the Invest tab.</p>
+   </div>
+   <p class="faint">You can hold one of each type. Together they share the £9,000 annual Junior ISA allowance.</p>
    <div class="lock-row">${iconSVG('lock',14)} Adult ISA types (Cash, Stocks &amp; Shares, Lifetime, Innovative Finance) unlock at 18.</div>`;
   return html;
  }
