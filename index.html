@@ -1809,7 +1809,7 @@ function recalcCreditScore(){
 }
 
 /* ---------------- TRADING ---------------- */
-function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
+function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
 function buyAsset(assetId, wrapper, amount){
  amount = Number(amount);
  if(!amount || amount<=0){ toast('Enter an amount to invest.','warn'); return; }
@@ -2491,7 +2491,7 @@ function youthNextStep(){
    cta:"Go to Learn", action:'goToLearnTab()'};
  }
  return {title:"You've finished the curriculum",
-  text:"Free Play is unlocked — use your Junior ISA cash however you like. When you're ready, turning 18 converts it into a Stocks & Shares ISA and unlocks the full adult game.",
+  text:"Free Play is unlocked — practise investing with your Junior Stocks & Shares ISA. At 18, your Junior Cash ISA becomes an adult Cash ISA and your Junior Stocks & Shares ISA becomes an adult Stocks & Shares ISA.",
   cta:"See 'Turn 18' on Home", action:'goToHome()'};
 }
 
@@ -2622,7 +2622,7 @@ function renderHome(){
   ${checkpoint || !state.lessonsCompleted.length
    ? `<details class="details-card"><summary>Get a suggested next step</summary><div class="details-content">${renderGuideCard()}</div></details>`
    : renderGuideCard()}
-  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the adult simulation.'}</span></div>`:''}
+  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior Stocks &amp; Shares ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the adult simulation.'}</span></div>`:''}
   <div class="card">
    <div class="faint" style="text-transform:uppercase; letter-spacing:1px;">Your goal</div>
    <p style="font-size:12.5px; margin-top:4px;">Build healthier money habits as you play. Your Financial Health Score updates with your decisions.</p>
@@ -2660,7 +2660,7 @@ function renderHome(){
   ${state.mode==='youth' ? `
   <div class="section-title"><h2>Growing up</h2></div>
   <div class="card">
-   <p class="faint">When you're ready, turning 18 converts your Junior ISA into an adult Stocks &amp; Shares ISA and unlocks the full game.</p>
+   <p class="faint">When you're ready, turning 18 matures your Junior Cash ISA into an adult Cash ISA and your Junior Stocks &amp; Shares ISA into an adult Stocks &amp; Shares ISA.</p>
    <button class="btn primary block" onclick="confirmTurn18()">${iconSVG('gift',15)} Turn 18</button>
   </div>` : ''}
   <div class="section-title"><h2 id="home-settings-title" tabindex="-1">Settings</h2></div>
@@ -2714,7 +2714,7 @@ function resetGuestProgress(){
 function confirmTurn18(){
  openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
  <h3>Turn 18?</h3>
- <p class="faint">Your Junior ISA becomes a Stocks &amp; Shares ISA. Adult tools become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
+ <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. Adult tools become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
  <div class="btn-row"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn primary" onclick="turn18(); closeModal(); document.getElementById('app-main').focus();">Yes, turn 18</button></div>`);
 }
 
