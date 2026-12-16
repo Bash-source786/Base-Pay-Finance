@@ -40,10 +40,55 @@
     return result;
   };
 
+  window.BasePayShareCard={
+    async share(title,subtitle,url){
+      const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+      const ctx=canvas.getContext('2d');if(!ctx)return;
+      ctx.fillStyle='#111a18';ctx.fillRect(0,0,1080,1350);
+      ctx.fillStyle='#8ed9b5';ctx.font='600 34px Arial';ctx.fillText('BASEPAY  ·  LEARN MONEY BY DOING',72,110);
+      ctx.fillStyle='#fff';ctx.font='700 66px Arial';ctx.fillText(String(title).slice(0,28),72,300);
+      ctx.fillStyle='#d1ddd7';ctx.font='42px Arial';
+      const words=String(subtitle).split(' ');let line='',y=430;
+      for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>900){ctx.fillText(line,72,y);line=word;y+=62;}else line=test;}
+      if(line)ctx.fillText(line,72,y);
+      ctx.fillStyle='#8ed9b5';ctx.font='32px Arial';ctx.fillText('A personal learning moment — not a public ranking.',72,1150);
+      ctx.fillText('basepay.org.uk',72,1270);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob)return;
+      const file=new File([blob],'basepay-progress.png',{type:'image/png'});
+      if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'My BasePay progress',text:subtitle,url,files:[file]});return;}catch(e){if(e?.name==='AbortError')return;}}
+      const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-progress.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      try{await navigator.clipboard.writeText(url);}catch(_){}
+    }
+  };
   const originalToast = toast;
   toast = function(message, kind) {
     const safe = String(message ?? '').replace(/<svg\b[\s\S]*?<\/svg>/gi, '').replace(/\s{2,}/g,' ').trim();
-    return originalToast(safe, kind);
+    const result=originalToast(safe, kind);
+    if(kind==='ach'){
+      const el=document.getElementById('toast-root')?.lastElementChild;
+      if(el&&!el.querySelector('.bp-toast-share')){
+        const button=document.createElement('button');button.type='button';button.className='bp-toast-share';button.textContent='Share';
+        button.addEventListener('click',()=>window.BasePayShareCard.share('Achievement unlocked',safe,location.href));
+        el.append(button);
+      }
+    }
+    return result;
+  };
+
+  const originalTurn18=turn18;
+  turn18=function(){
+    if(state?.mode!=='youth')return originalTurn18();
+    const before={cash:state.cash,junior:state.isa?.junior?.balance||0,lessons:(state.lessonsCompleted||[]).length};
+    const result=originalTurn18();
+    const dialog=document.createElement('dialog');dialog.className='bp-turn18-dialog';
+    dialog.innerHTML='<div class="bp-turn18-inner"><p class="section-kicker">A new chapter</p><h2>You turned 18.</h2><p>Your simulation has moved from pocket money into adult financial life. Your learning progress and XP stay with you.</p><div class="card-row"><span>Before · Junior ISA</span><strong>'+fmt(before.junior)+'</strong></div><div class="card-row"><span>Lessons completed</span><strong>'+before.lessons+'</strong></div><h3>New areas unlocked</h3><p>Adult ISA options · Credit learning · Renting and property · Student finance · Workplace pensions</p><p class="faint">This is a simulated transition. No real account is opened or transferred.</p><div class="btn-row"><button class="btn primary" id="bp-turn18-share">Share this milestone</button><button class="btn" id="bp-turn18-close">Continue</button></div></div>';
+    document.body.append(dialog);
+    dialog.querySelector('#bp-turn18-close').addEventListener('click',()=>dialog.close());
+    dialog.querySelector('#bp-turn18-share').addEventListener('click',()=>window.BasePayShareCard.share('I turned 18 in BasePay','A new chapter: adult ISAs, credit learning, renting and student finance. My progress stays private.',location.origin+location.pathname+'?milestone=turn18'));
+    dialog.addEventListener('close',()=>dialog.remove());
+    dialog.showModal();
+    return result;
   };
 
   const originalRenderTab = renderTab;
@@ -90,6 +135,7 @@
         node.className='card bp-personal-progress';
         node.innerHTML='<div class="card-row"><strong>Your progress, your pace</strong><span class="badge green">Private</span></div><div class="card-row"><span class="muted">Current streak</span><strong>'+Number(state.progression.streak||0)+' days</strong></div><div class="card-row"><span class="muted">Personal best streak</span><strong>'+Number(state.progression.bestStreak||0)+' days</strong></div><div class="card-row"><span class="muted">Best simulated net worth</span><strong>'+fmt(state.progression.bestNetWorth||netWorth())+'</strong></div><p class="faint">Only visible in this save file. BasePay has no public leaderboard.</p>';
         overview.insertAdjacentElement('afterend',node);
+        node.querySelector('#bp-save-identity')?.addEventListener('click',()=>{state.displayName=String(node.querySelector('#bp-display-name')?.value||'').trim().slice(0,20);saveState();toast('Your name is saved in this save file.');});
       }
     }
   };
@@ -169,6 +215,9 @@
     .bp-personal-progress{margin-top:12px}
     .bp-personal-progress .card-row{gap:12px}
     .bp-personal-progress p{margin:8px 0 0}
+    .bp-toast-share{margin-left:10px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;padding:4px 9px;font:inherit;font-size:11px;cursor:pointer}
+    .bp-turn18-dialog{width:min(620px,calc(100vw - 24px));max-height:90dvh;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);padding:0;box-shadow:0 24px 90px #0005}
+    .bp-turn18-inner{padding:28px;overflow:auto}.bp-turn18-inner h2{font-size:32px;margin:8px 0}.bp-turn18-inner h3{margin-top:22px}
     @media(max-width:540px){.modal-backdrop{align-items:flex-end}.modal-sheet{width:100%;max-height:88dvh;border-radius:18px 18px 0 0}}
   `;
   document.head.appendChild(style);
