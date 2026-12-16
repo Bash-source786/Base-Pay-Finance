@@ -104,7 +104,7 @@
       <div class="card-row"><div><span class="section-kicker">Your rank</span><h3 style="margin:3px 0;">${rank.name}</h3></div><span class="badge purple">${xp} XP</span></div>
       <div class="progress-bar purple" role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><div style="width:${pct}%"></div></div>
       <p class="faint" style="margin:6px 0 12px;">${rank.next === rank.min ? 'Top rank reached' : (rank.next - xp) + ' XP to ' + rankFor(rank.next).name}</p>
-      <div class="card-row"><strong>🔥 ${p.streak} day streak</strong><span class="faint">Best: ${p.bestStreak} days</span></div>
+      <div class="card-row"><strong>${iconSVG('bolt',14)} ${p.streak} day streak</strong><span class="faint">Best: ${p.bestStreak} days</span></div>
       <div style="margin-top:12px;padding-top:11px;border-top:1px solid var(--border-soft);">
         <div class="card-row"><strong>Today's challenge</strong><span class="badge ${challenge.done ? 'green' : 'amber'}">${challenge.done ? 'Complete · +10 XP' : 'In progress'}</span></div>
         <p style="font-size:12px;margin:5px 0 0;">${challengeData.title} — ${challengeData.detail}</p>
