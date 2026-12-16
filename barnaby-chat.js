@@ -67,7 +67,7 @@
     const h=document.createElement('h2');h.textContent='Talk to PIP';
     const p=document.createElement('p');p.textContent=mode==='youth'?'Your money guide. Ask questions, test ideas and make sense of everyday decisions — without the lecture.':'Your practical money guide for the simulator, UK financial concepts and the decisions behind them.';
     if(season){const seasonal=document.createElement('p');seasonal.className='barnaby-chat-disclaimer';seasonal.textContent=season+' · '+(mode==='youth'?'Small choices add up.':'A fresh prompt for this time of year.');introCopy.append(h,p,seasonal);}else introCopy.append(h,p);
-    if(!season)introCopy.append(h,p);intro.append(pipArt,introCopy);shell.append(intro);
+    intro.append(pipArt,introCopy);shell.append(intro);
     const disclaimer=document.createElement('p');disclaimer.className='barnaby-chat-disclaimer';
     disclaimer.textContent='PIP provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
     shell.append(disclaimer);
