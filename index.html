@@ -1014,19 +1014,19 @@ const LESSONS = [
  body:"Markets fall sometimes — that's normal, not a signal to panic. Behavioural finance studies why people so often make costly decisions anyway: herd instinct (everyone else is selling, so it must be right), loss aversion (a loss hurts more than an equivalent gain feels good), and panic selling right after a drop. Selling after a fall locks in the loss for good, instead of giving the price a chance to recover. Recognising the urge in the moment — and knowing it's a well-documented bias, not just you — is often the difference between a temporary dip and a permanent loss.",
  quiz:{q:"Why is selling right after a market drop usually considered risky?",options:["It locks in the loss instead of giving the price a chance to recover","It always guarantees a profit","It has no real effect either way"],correct:0,explain:"A paper loss only becomes permanent once you sell. Panic-selling after a drop is one of the most common and costly investing mistakes."}},
 {id:15,cat:'Trading',title:'Day Trading vs Long-Term Investing',gate:null,
- practiceAction:"goToInvestTab()", practiceLabel:"Invest → open the trading desk",
+ practiceAction:"goToInvestTab()", practiceLabel:"Invest → open the market practice area",
  body:"Day trading means opening and closing positions during the same trading day to try to benefit from short-term price moves. It is different from long-term investing, which usually focuses on a business or diversified portfolio over years. Short-term prices are noisy, costs and spreads matter, and frequent trading can magnify mistakes. In this simulator, prices and trades are fictional learning tools; success here does not mean a strategy will work in real markets.",
  quiz:{q:"What is the key difference between day trading and long-term investing?",options:["Day trading tries to benefit from short-term moves and usually closes positions the same day","Day trading guarantees faster profits","Long-term investing cannot lose money"],correct:0,explain:"Day trading focuses on short-term price moves. It is uncertain, time-intensive and can lead to rapid losses; long-term investing has different goals and risks."}},
 {id:16,cat:'Trading',title:'Position Size, Stops and Risk',gate:null,
  practiceAction:"goToInvestTab()", practiceLabel:"Invest → practise with simulated funds",
- body:"A risk plan starts before a trade. Position size is how much exposure you take. On the trading desk, a stop-loss triggers when the bid falls to or below your level. If the bid jumps past it, the trade can close below your trigger. A take-profit triggers when the bid reaches your target or higher. Decide how much you could lose before you buy. In real markets, costs and execution can change your result.",
+ body:"A risk plan starts before a trade. Position size is how much exposure you take. On the market practice area, a stop-loss triggers when the bid falls to or below your level. If the bid jumps past it, the trade can close below your trigger. A take-profit triggers when the bid reaches your target or higher. Decide how much you could lose before you buy. In real markets, costs and execution can change your result.",
  quiz:{q:"What is a sensible reason to decide your position size before entering a trade?",options:["To know how much you could lose if the trade moves against you","To make the market move in your favour","To guarantee that a stop-loss executes at the exact price"],correct:0,explain:"Position sizing helps you understand exposure before acting. Stops and limits do not guarantee a specific outcome, especially in fast or illiquid markets."}},
 {id:17,cat:'Trading',title:'Spreads, Volatility and Trading Discipline',gate:null,
  practiceAction:"goToInvestTab()", practiceLabel:"Invest → compare a price move with your result",
  body:"The spread is the gap between the price buyers are willing to pay and the price sellers ask; it is one of the costs of trading. Volatility describes how much a price moves, not whether it will move in your favour. A plan can also be undermined by chasing a rising price, revenge trading after a loss or making too many trades. Keep a simple journal of the reason for each simulated trade, the risk considered and what happened. The aim is to practise disciplined decisions, not to chase a daily profit target.",
  quiz:{q:"A highly volatile share is moving sharply. What does volatility tell you?",options:["The price is moving a lot, but not which way it will go next","The share is certain to rise","The share has no trading costs"],correct:0,explain:"Volatility measures the scale of price movements, not their direction. A sharp move can go against you just as quickly as it can go in your favour."}},
 {id:18,cat:'Trading',title:'How to Read Gold and Forex Quotes',gate:null,
- practiceAction:"goToTradingDesk()", practiceLabel:"Trading desk → compare LUM/GBP and gold",
+ practiceAction:"goToTradingDesk()", practiceLabel:"market practice area → compare LUM/GBP and gold",
  body:"Read a pair from left to right. The first symbol is what you buy or sell. The second says which currency you pay in. LUM/GBP at £1.2480 means one fictional lumen costs 1.2480 pounds at that quote. A rise to £1.2481 is one pip for this pair. Gold uses XAU. An XAU/GBP quote is pounds per troy ounce, and the desk allows fractional ounces. If sterling strengthens, the same ounce of gold or unit of foreign currency can cost fewer pounds, all else equal. Spend one practice session comparing the three GBP quotes around the simulated UK announcement.",
  quiz:{q:"XAU/GBP rises from £2,450 to £2,460. What has changed?",options:["A troy ounce of gold costs £10 more in pounds at the new quote","One pound buys £10 more gold","Gold rose by 10%"],correct:0,explain:"XAU/GBP measures pounds per troy ounce. The increase is £10 per ounce at these quotes, before accounting for the bid and ask."}},
 ];
@@ -3025,7 +3025,7 @@ function renderInvest(){
    </div>
    <details class="details-card"><summary>What changes when I skip time?</summary><div class="details-content">The simulated market updates, random news events may appear, and payday, account interest and annual allowance resets can occur when their scheduled day is reached. This is a simplified model, not a forecast of real markets.</div></details>
   </div>
-  ${tradingReady ? renderTradingDesk() : `<div class="card"><span class="badge amber">Trading Lab locked</span><h3 style="margin-top:8px;">Build the foundations first</h3><p class="muted">Complete Diversification Basics and Day Trading vs Long-Term Investing before opening the trading desk. Start with the index fund and understand the risks before practising short-term trades.</p><button class="btn primary block" onclick="goToLessons()">Go to Learn</button></div>`}
+  ${tradingReady ? renderTradingDesk() : `<div class="card"><span class="badge amber">Trading Lab locked</span><h3 style="margin-top:8px;">Build the foundations first</h3><p class="muted">Complete Diversification Basics and Day Trading vs Long-Term Investing before opening the market practice area. Start with the index fund and understand the risks before practising short-term trades.</p><button class="btn primary block" onclick="goToLessons()">Go to Learn</button></div>`}
   <details class="details-card"><summary>Compare asset classes</summary><div class="details-content">
    <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:11px;"><tr class="faint"><td style="padding:4px 6px;">Class</td><td style="padding:4px 6px;">Volatility</td><td style="padding:4px 6px;">Return character</td><td style="padding:4px 6px;">Liquidity</td></tr>
     ${Object.entries(ASSET_TYPE_INFO).filter(([k])=> !(state.shariah && (k==='bond'))).map(([k,v])=>`<tr style="border-top:1px solid var(--border-soft);"><td style="padding:5px 6px;">${v.label}</td><td style="padding:5px 6px;">${v.vol}</td><td style="padding:5px 6px;">${v.ret}</td><td style="padding:5px 6px;">${v.liq}</td></tr>`).join('')}
@@ -3034,8 +3034,8 @@ function renderInvest(){
  `;
 
  const groups = [
-  {type:'share', label:'Shares', locked:false},
-  {type:'index', label:'Index Funds', locked:false},
+  {type:'index', label:'Global index funds', locked:false},
+  {type:'share', label:'Individual shares', locked:false},
   {type:'bond', label:state.shariah?'Bonds (filtered — Shariah mode)':'Bonds', locked:true},
   {type:'reit', label:'REITs', locked:true},
   {type:'crypto', label:'Crypto — speculative', locked:true},
@@ -3506,7 +3506,7 @@ function renderTradingDesk(){
  const news=state.tradingNews[0];
  return `<div class="section-title"><h2>Trading Lab</h2><span class="badge cyan">Simulated · 18+ in real life</span></div>
  <div class="card trade-note" role="note"><strong>Educational simulation only.</strong> Real day trading and leveraged forex are for adults. Most people who day trade lose money. These fictional prices and practice results do not predict real-market outcomes. No real money is involved.</div>
- <section class="card trade-desk" id="practice-trading-desk" aria-label="Practice trading desk" tabindex="-1">
+ <section class="card trade-desk" id="practice-trading-desk" aria-label="Practice market practice area" tabindex="-1">
   <details class="details-card" id="dt-gold-replay">
    <summary>Start with a guided gold trade</summary>
    <div class="details-content"><p>See how a UK rate announcement can change the buy and sell prices. This replay uses its own practice balance.</p><div id="dt-replay-body">${renderGoldReplay()}</div></div>
@@ -3563,7 +3563,7 @@ function renderTradingDesk(){
    const market=tradingMarket(entry.assetId);
    return `<div class="trade-quote"><div><b>${entry.action} · ${market.name}</b><div>${entry.session?`Session ${entry.session} · ${tradingTime(entry.step)} · `:''}${tradePrice(market,entry.price)} per ${market.unit || 'unit'}${entry.triggerPrice?' · Trigger '+tradePrice(market,entry.triggerPrice):''}</div></div><div class="trade-result">${fmt2(entry.amount)}${typeof entry.pnl==='number'?`<div class="${entry.pnl>=0?'pos':'neg'}">${tradingPnl(entry.pnl)}</div>`:''}</div></div>`;
   }).join('')}</div></details>`:''}
-  <details class="details-card" id="dt-help"><summary>How to read the trading desk</summary><div class="details-content">
+  <details class="details-card" id="dt-help"><summary>How to read the market practice area</summary><div class="details-content">
    <p>Each candle shows the first, highest, lowest and last midpoint in a 15-minute period. Market buys fill at the ask, and closing a position sells at the bid. The gap is the spread.</p>
    <p>A buy limit sets your highest acceptable price. It can stay pending even if a candle dips below the limit, because the ask can still be higher. Ending the session cancels pending orders and releases their cash.</p>
    <p>Try buying a small amount of gold and looking at the open profit or loss before advancing time. Then watch how a fictional news release affects a currency pair and its spread.</p>
