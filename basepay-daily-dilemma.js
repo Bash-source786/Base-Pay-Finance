@@ -22,7 +22,7 @@
   const dayKey = () => new Date().toISOString().slice(0,10);
   const dayIndex = key => Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
-  const today=/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate||'')?requestedDate:dayKey();
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?requestedDate:dayKey();
   const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
   let client = null;
