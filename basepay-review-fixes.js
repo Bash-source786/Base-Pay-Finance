@@ -42,6 +42,7 @@
 
   window.BasePayShareCard={
     async share(title,subtitle,url){
+      window.basepayTrack?.('share_card_tap',{share_type:String(title).slice(0,40)});
       const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
       const ctx=canvas.getContext('2d');if(!ctx)return;
       ctx.fillStyle='#111a18';ctx.fillRect(0,0,1080,1350);
@@ -128,6 +129,11 @@
     const select=document.getElementById('student-loan-plan');
     if(select) select.value=state.studentLoanPlan||'plan5';
     const home=document.getElementById('tab-home');
+    if(home && state.mode==='adult' && !home.querySelector('.bp-minimum-wage')) {
+      const wage=document.createElement('section');wage.className='card bp-minimum-wage';
+      wage.innerHTML='<strong>UK minimum wage · from April 2026</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>£8.00/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>£10.85/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>£12.71/hour</b></div><p class="faint">Apprentice rate: £8.00/hour where the apprentice rate applies. These are statutory minimums, not guaranteed pay. Checked for 2026/27.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>';
+      const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentElement('afterend',wage);
+    }
     if(home && state.progression) {
       const overview=home.querySelector('.money-overview');
       if(overview && !home.querySelector('.bp-personal-progress')) {
@@ -160,8 +166,43 @@
   };
   const originalBankISAs = renderBankISAs;
   renderBankISAs = function() {
-    return originalBankISAs().replace('One combined wrapper for cash and investments — this is the only ISA type available under 18.','Cash and Stocks & Shares Junior ISAs are separate accounts. You can have one or both, and together they share the £9,000 annual allowance. The money belongs to the child and normally cannot be withdrawn before 18.');
+    let html=originalBankISAs().replace('One combined wrapper for cash and investments — this is the only ISA type available under 18.','Cash and Stocks & Shares Junior ISAs are separate accounts. You can have one or both, and together they share the £9,000 annual allowance. The money belongs to the child and normally cannot be withdrawn before 18.');
+    if(state.mode==='adult') html += '<section class="card"><h3>Lifetime ISA eligibility and withdrawals</h3><p class="faint">You can usually open a Lifetime ISA between ages 18 and 39 and contribute up to £4,000 per tax year, with a 25% government bonus. For a first-home withdrawal, eligibility rules apply, including first-time buyer status, an eligible residential property and the account having been open for at least 12 months. Other unauthorised withdrawals before age 60 normally incur a 25% charge. Check current GOV.UK rules before relying on an allowance or withdrawal.</p><a href="https://www.gov.uk/lifetime-isa" target="_blank" rel="noopener">Official Lifetime ISA guidance</a></section>';
+    return html;
   };
+  const originalRenderTools = renderTools;
+  renderTools = function() {
+    if(state?.mode==='youth' && toolsSub==='overdraft') toolsSub='budget';
+    originalRenderTools();
+    if(state?.mode==='youth') document.querySelector('#tab-tools [data-overdraft-tab]')?.remove();
+  };
+
+  const originalRenderAwards = renderAwards;
+  renderAwards = function() {
+    originalRenderAwards();
+    const panel=document.getElementById('tab-awards');
+    if(!panel)return;
+    const progressFor=id=>{
+      const lessons=state.lessonsCompleted||[];
+      if(id==='lesson_5')return [Math.min(lessons.length,5),5,'lessons'];
+      if(id==='lesson_10')return [Math.min(lessons.length,10),10,'lessons'];
+      if(id==='lesson_15')return [Math.min(lessons.length,15),15,'lessons'];
+      if(id==='lesson_20')return [Math.min(lessons.length,20),20,'lessons'];
+      if(id==='streak_3')return [Math.min(state.progression?.streak||0,3),3,'days'];
+      if(id==='streak_7')return [Math.min(state.progression?.streak||0,7),7,'days'];
+      if(id==='challenge_3')return [Math.min(state.challengeCompletions||0,3),3,'challenges'];
+      if(id==='challenge_10')return [Math.min(state.challengeCompletions||0,10),10,'challenges'];
+      if(id==='savings_500')return [Math.min(state.savings?.balance||0,500),500,'£'];
+      if(id==='savings_1000')return [Math.min(state.savings?.balance||0,1000),1000,'£'];
+      return null;
+    };
+    panel.querySelectorAll('.ach-card').forEach((card,index)=>{
+      const award=ACHIEVEMENTS[index];if(!award||state.achievements.includes(award.id))return;
+      const progress=progressFor(award.id);if(!progress)return;
+      const p=document.createElement('p');p.className='faint';p.textContent='Progress: '+progress[0]+' / '+progress[1]+' '+progress[2];card.append(p);
+    });
+  };
+
   const originalRenderCredit = renderCredit;
   renderCredit = function() {
     originalRenderCredit();
