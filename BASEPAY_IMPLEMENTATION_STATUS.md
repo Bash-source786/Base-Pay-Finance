@@ -32,7 +32,7 @@ This status file records what has actually been committed and what still needs l
 ### Distribution and trust
 - Teacher one-page kit with class link, QR code and print layout.
 - Parent-to-child private challenge link and conversation prompts.
-- About, Terms, Accessibility and Changelog pages; footer and sitemap updated.
+- About, Terms, Contact, Accessibility and Changelog pages; footer and sitemap updated.
 - Cloudflare Pages build script now copies the new scripts, pages and redirects.
 
 ## Supabase changes already applied
