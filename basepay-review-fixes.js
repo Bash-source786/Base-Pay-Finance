@@ -83,7 +83,7 @@
     const before={cash:state.cash,junior:state.isa?.junior?.balance||0,lessons:(state.lessonsCompleted||[]).length};
     const result=originalTurn18();
     const dialog=document.createElement('dialog');dialog.className='bp-turn18-dialog';
-    dialog.innerHTML='<div class="bp-turn18-inner"><p class="section-kicker">A new chapter</p><h2>You turned 18.</h2><p>Your simulation has moved from pocket money into adult financial life. Your learning progress and XP stay with you.</p><div class="card-row"><span>Before · Junior ISA</span><strong>'+fmt(before.junior)+'</strong></div><div class="card-row"><span>Lessons completed</span><strong>'+before.lessons+'</strong></div><h3>New areas unlocked</h3><p>Adult ISA options · Credit learning · Renting and property · Student finance · Workplace pensions</p><p class="faint">This is a simulated transition. No real account is opened or transferred.</p><div class="btn-row"><button class="btn primary" id="bp-turn18-share">Share this milestone</button><button class="btn" id="bp-turn18-close">Continue</button></div></div>';
+    dialog.innerHTML='<div class="bp-turn18-inner"><p class="section-kicker">A new chapter</p><h2>You turned 18.</h2><p>Your simulation has moved from pocket money into adult financial life. Your learning progress and XP stay with you.</p><div class="card-row"><span>Before · Junior ISA</span><strong>'+fmt(before.junior)+'</strong></div><div class="card-row"><span>After · Stocks &amp; Shares ISA</span><strong>'+fmt(state.isa.stocks.balance)+'</strong></div><div class="card-row"><span>Lessons completed</span><strong>'+before.lessons+'</strong></div><h3>New areas unlocked</h3><p>Adult ISA options · Credit learning · Renting and property · Student finance · Workplace pensions</p><p class="faint">This is a simulated transition. No real account is opened or transferred.</p><div class="btn-row"><button class="btn primary" id="bp-turn18-share">Share this milestone</button><button class="btn" id="bp-turn18-close">Continue</button></div></div>';
     document.body.append(dialog);
     dialog.querySelector('#bp-turn18-close').addEventListener('click',()=>dialog.close());
     dialog.querySelector('#bp-turn18-share').addEventListener('click',()=>window.BasePayShareCard.share('I turned 18 in BasePay','A new chapter: adult ISAs, credit learning, renting and student finance. My progress stays private.',location.origin+location.pathname+'?milestone=turn18'));
@@ -283,7 +283,16 @@
   function routeSharedLink(){
     const params=new URLSearchParams(location.search);
     if(/^\\d+$/.test(params.get('lesson')||''))setTimeout(()=>{if(typeof goToLesson==='function')goToLesson(Number(params.get('lesson')));},80);
-    else if(params.has('dilemma')||params.has('challenge')){switchTab('home');document.getElementById('app-main')?.focus({preventScroll:true});}
+    else if(params.has('dilemma')||params.has('challenge')||params.get('milestone')==='turn18'){switchTab('home');document.getElementById('app-main')?.focus({preventScroll:true});}
+    if(params.get('milestone')==='turn18'){
+      const home=document.getElementById('tab-home');
+      if(home&&!home.querySelector('.bp-shared-milestone')){
+        const card=document.createElement('section');card.className='card bp-shared-milestone';
+        card.innerHTML='<span class="badge cyan">A new chapter</span><h3>Turn 18 in BasePay</h3><p class="muted">Explore the transition into adult financial life: ISAs, credit learning, renting, pensions and student finance. All money remains simulated.</p><button class="btn primary" type="button">Explore your next chapter</button>';
+        card.querySelector('button').addEventListener('click',()=>switchTab('bank'));
+        home.querySelector('.money-overview')?.insertAdjacentElement('afterend',card);
+      }
+    }
   }
   const originalResumeForLink=resumeGame;
   resumeGame=function(saved){const result=originalResumeForLink(saved);routeSharedLink();return result;};
@@ -301,7 +310,7 @@
     .bp-personal-progress .card-row{gap:12px}
     .bp-personal-progress p{margin:8px 0 0}
     .bp-toast-share{margin-left:10px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;padding:4px 9px;font:inherit;font-size:11px;cursor:pointer}
-    .bp-turn18-dialog{width:min(620px,calc(100vw - 24px));max-height:90dvh;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);padding:0;box-shadow:0 24px 90px #0005}
+    .bp-turn18-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:100dvh;margin:0;border:0;border-radius:0;background:var(--surface);color:var(--text);padding:0;box-shadow:none}
     .bp-turn18-inner{padding:28px;overflow:auto}.bp-turn18-inner h2{font-size:32px;margin:8px 0}.bp-turn18-inner h3{margin-top:22px}
     @media(max-width:540px){.modal-backdrop{align-items:flex-end}.modal-sheet{width:100%;max-height:88dvh;border-radius:18px 18px 0 0}}
   `;
