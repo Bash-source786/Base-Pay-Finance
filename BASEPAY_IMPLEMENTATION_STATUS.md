@@ -12,7 +12,7 @@ This status file records what has actually been committed and what still needs l
 - Daily Dilemma: one date-keyed question, guest voting, PIP reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
 - Private three-question friend challenge: same seeded questions for sender and recipient, local guest play, score comparison and onward sharing.
 - Lesson confidence check after the applied question, stored in the learner's save.
-- Shareable lesson-completion, achievement and Turn 18 moments.
+- Shareable lesson-completion, achievement and Turn 18 moments, with a full-screen transition summary.
 - Private progress card with current/personal-best streak, best simulated net worth, optional display name and avatar, plus an opt-in summary share that excludes balances.
 - Under-18 mission set is age-appropriate; adult missions are not rendered or answerable in Youth mode.
 - PIP chat is available to guests, has a short usage limit, uses mode-aware tone and seasonal expressions.
@@ -23,7 +23,7 @@ This status file records what has actually been committed and what still needs l
 - Student-loan selector supports Plans 1, 2, 4, 5 and postgraduate; 2026/27 thresholds are displayed. Plan 5 is the default for new England starters, with the option to change it.
 - 2026 minimum-wage rates are shown in the app with official guidance.
 - Under-18 overdraft simulator tab is hidden and overdraft availability is labelled unavailable in Youth mode.
-- Junior ISA copy distinguishes Cash and Stocks & Shares Junior ISAs and explains the shared £9,000 allowance.
+- Junior Cash and Junior Stocks & Shares ISAs have separate balances, deposits and investment wrappers while sharing the £9,000 annual allowance. At 18, each matures into its matching adult ISA type.
 - Lifetime ISA guidance reflects the 29 October 2026 change: 20% charge for otherwise qualifying first-home purchases above £450,000; 25% for other unauthorised withdrawals.
 - Credit-score scale explained and free UK debt-support links added.
 - Diversified index funds are shown before individual shares; “trading desk” language replaced with “market practice area”.
