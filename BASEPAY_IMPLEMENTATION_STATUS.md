@@ -44,7 +44,7 @@ This status file records what has actually been committed and what still needs l
 
 ## Automated validation
 
-- GitHub Actions run 141 completed successfully.
+- GitHub Actions run 163 completed successfully (syntax, inline scripts, Cloudflare build output and completion-feature checks).
 - JavaScript syntax checks passed.
 - Inline application script checks passed.
 - Cloudflare Pages build output check passed, including the new scripts and trust pages.
