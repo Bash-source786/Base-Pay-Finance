@@ -30,7 +30,7 @@ payday=function(){
  // The base payday temporarily uses youth rules. Restore the adult-only Junior ISA interest
  // that was skipped during that call, and apply the adult account fee to this student scenario.
  if(oldMode==='adult'){
-  state.isa.junior.balance*=1+effectiveSavingsRate()/100/12;
+  state.isa.juniorCash.balance*=1+effectiveSavingsRate()/100/12;
   state.cash-=scenarioBankFee;
  }
  if(oldBudget){
