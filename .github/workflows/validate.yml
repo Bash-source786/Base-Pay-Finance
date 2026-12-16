@@ -39,6 +39,12 @@ jobs:
               raise SystemExit('No inline application scripts were checked')
           print(f'Checked {checked} inline application script(s)')
           PY
+      - name: Build Cloudflare Pages output
+        run: |
+          node scripts/build.mjs
+          for file in basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html _redirects; do
+            test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
+          done
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
