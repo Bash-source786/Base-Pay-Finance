@@ -4,40 +4,16 @@
   'use strict';
 
   const missions = [
-    {
-      id: 'budget-basics', number: '01', category: 'Budgeting', title: 'Make payday last',
-      intro: 'You take home £2,200 this month. Your rent and bills are £1,100, food is £250 and travel is £120. How much remains before other spending?',
-      choices: ['£630', '£730', '£830', '£1,270'], correct: 1,
-      explanation: '£2,200 − £1,100 − £250 − £120 = £730. This is what remains for savings, social plans, subscriptions and other costs — it is not all automatically spare.'
-    },
-    {
-      id: 'emergency-plan', number: '02', category: 'Saving', title: 'Prepare for the unexpected',
-      intro: 'Your boiler breaks and the repair costs £450. Which plan is most likely to protect you from expensive borrowing?',
-      choices: ['Put it on a high-interest credit card and ignore it', 'Use an accessible emergency fund, then rebuild it gradually', 'Invest the repair money in a volatile asset first', 'Miss essential bills to avoid touching savings'],
-      correct: 1,
-      explanation: 'An accessible emergency fund can cover unexpected costs without forcing you into expensive debt. After using it, make a realistic plan to build it back up.'
-    },
-    {
-      id: 'credit-cost', number: '03', category: 'Credit', title: 'Understand the real cost',
-      intro: 'A credit card has a 24% APR. You only pay the minimum each month. What is the main risk?',
-      choices: ['The debt is automatically cleared in a year', 'Interest can keep adding up, making the debt expensive and slow to repay', 'The APR only applies if you miss a payment', 'The minimum payment stops all interest'],
-      correct: 1,
-      explanation: 'Minimum payments can leave a large balance outstanding. Interest may continue to accrue, so paying more than the minimum when affordable usually reduces the total interest and repayment time.'
-    },
-    {
-      id: 'investment-risk', number: '04', category: 'Investing', title: 'Balance risk and reward',
-      intro: 'You are learning about investing for a long-term goal. Which approach generally reduces the risk of relying on one company?',
-      choices: ['Put everything into one popular share', 'Borrow money to buy one volatile asset', 'Spread investments across different assets and sectors', 'Choose whichever asset rose most yesterday'],
-      correct: 2,
-      explanation: 'Diversification spreads exposure across different investments. It cannot remove market risk or guarantee returns, but it reduces dependence on one holding.'
-    },
-    {
-      id: 'scam-spotter', number: '05', category: 'Staying safe', title: 'Spot the warning signs',
-      intro: 'A message promises guaranteed 30% monthly returns and says you must transfer money today. What is the safest response?',
-      choices: ['Send a small amount before the offer expires', 'Share your bank details to check eligibility', 'Pause, do not pay, and independently verify the firm and offer', 'Forward it to friends to see what they think'],
-      correct: 2,
-      explanation: 'Guaranteed high returns and pressure to act immediately are major warning signs. Do not send money or share details. Check firms independently using the FCA Firm Checker and report suspected scams.'
-    }
+    {id:'birthday-split',number:'01',category:'Everyday money',title:'Birthday money: save or spend?',intro:'You receive £50 for your birthday. You also have a goal you have been saving towards. What is a thoughtful first move?',choices:['Spend all £50 today','Choose a split between your goal and something enjoyable','Give it all away'],correct:1,explanation:'A plan can make room for both enjoyment and a goal. The best split depends on your priorities and upcoming costs.'},
+    {id:'game-skin',number:'02',category:'Spending choices',title:'Game skin or savings goal?',intro:'You have £15 spare. A new game skin is available, but you are also saving for something bigger. What do you do?',choices:['Buy it without checking the goal','Compare it with your goal and decide deliberately','Borrow more to buy both'],correct:1,explanation:'A quick pause helps you compare the immediate fun with the goal you chose. There is no universal right answer; the important part is making it deliberately.'},
+    {id:'group-meal',number:'03',category:'Social pressure',title:'The group chat meal',intro:'Your friends suggest a £35 meal. You have £40 left for the week. What could you do?',choices:['Go and hope it works out','Suggest a cheaper plan or explain your limit','Use a buy-now-pay-later service'],correct:1,explanation:'You can enjoy time with friends without agreeing to spending that makes the rest of the week difficult. Suggesting another plan is a practical money skill.'},
+    {id:'phone-repair',number:'04',category:'Comparing costs',title:'Cracked phone screen',intro:'Your phone screen cracks. A repair quote is £90; a replacement contract costs £28 a month for 24 months. What should you compare first?',choices:['Only the monthly payment','The full contract cost, repair cost and what you actually need','Which option looks newest'],correct:1,explanation:'£28 × 24 is £672 before any other charges. Compare the total cost, terms and whether repair is suitable before deciding.'},
+    {id:'first-payslip',number:'05',category:'First job',title:'Check your first payslip',intro:'Your first payslip is £86 lower than you expected. What is the best first step?',choices:['Assume it is correct','Check the hours, gross pay and each deduction, then ask payroll if unclear','Post your bank details online'],correct:1,explanation:'Check the payslip against your hours and contract. Tax, National Insurance, pension and other deductions can affect take-home pay. Never share private banking details.'},
+    {id:'emergency-plan',number:'06',category:'Saving',title:'Prepare for the unexpected',audience:'adult',intro:'Your boiler breaks and the repair costs £450. Which plan is most likely to protect you from expensive borrowing?',choices:['Put it on a high-interest credit card and ignore it','Use an accessible emergency fund, then rebuild it gradually','Invest the repair money in a volatile asset first','Miss essential bills to avoid touching savings'],correct:1,explanation:'An accessible emergency fund can cover unexpected costs without forcing you into expensive debt. After using it, make a realistic plan to build it back up.'},
+    {id:'credit-cost',number:'07',category:'Credit',title:'Understand the real cost',audience:'adult',intro:'A credit card has a 24% APR. You only pay the minimum each month. What is the main risk?',choices:['The debt is automatically cleared in a year','Interest can keep adding up, making the debt expensive and slow to repay','The APR only applies if you miss a payment','The minimum payment stops all interest'],correct:1,explanation:'Minimum payments can leave a large balance outstanding. Interest may continue to accrue, so paying more than the minimum when affordable usually reduces the total interest and repayment time.'},
+    {id:'investment-risk',number:'08',category:'Investing',title:'Balance risk and reward',audience:'adult',intro:'You are learning about investing for a long-term goal. Which approach generally reduces the risk of relying on one company?',choices:['Put everything into one popular share','Borrow money to buy one volatile asset','Spread investments across different assets and sectors','Choose whichever asset rose most yesterday'],correct:2,explanation:'Diversification spreads exposure across different investments. It cannot remove market risk or guarantee returns, but it reduces dependence on one holding.'},
+    {id:'scam-spotter',number:'09',category:'Staying safe',title:'Spot the warning signs',audience:'adult',intro:'A message promises guaranteed 30% monthly returns and says you must transfer money today. What is the safest response?',choices:['Send a small amount before the offer expires','Share your bank details to check eligibility','Pause, do not pay, and independently verify the firm and offer','Forward it to friends to see what they think'],correct:2,explanation:'Guaranteed high returns and pressure to act immediately are major warning signs. Do not send money or share details. Check firms independently using the FCA Firm Checker and report suspected scams.'},
+    {id:'monthly-budget',number:'10',category:'Budgeting',title:'Make payday last',audience:'adult',intro:'You take home £2,200 this month. Your rent and bills are £1,100, food is £250 and travel is £120. How much remains before other spending?',choices:['£630','£730','£830','£1,270'],correct:1,explanation:'£2,200 − £1,100 − £250 − £120 = £730. This is what remains for savings, social plans, subscriptions and other costs — it is not all automatically spare.'}
   ];
 
   const feedback = new Map();
@@ -84,17 +60,18 @@
     ensureProgress(save);
     const completed = save.missions.completed;
     const count = completed.length;
-    const next = missions.find(m => !completed.includes(m.id));
+    const available = save.mode === 'youth' ? missions.filter(m => m.audience !== 'adult') : missions;
+    const next = available.find(m => !completed.includes(m.id));
     root.innerHTML = `
       <section class="card mission-intro">
-        <div class="mission-intro-top"><span class="badge purple">Interactive learning</span><span class="muted">${count} of ${missions.length} completed</span></div>
+        <div class="mission-intro-top"><span class="badge purple">Interactive learning</span><span class="muted">${count} of ${available.length} completed</span></div>
         <h2>Put your money knowledge into practice.</h2>
         <p class="muted">Work through realistic UK money decisions. Get instant explanations, earn 30 XP for each completed mission and unlock achievement badges.</p>
-        <div class="progress-bar purple" role="progressbar" aria-label="Mission progress" aria-valuemin="0" aria-valuemax="${missions.length}" aria-valuenow="${count}"><div style="width:${count / missions.length * 100}%"></div></div>
+        <div class="progress-bar purple" role="progressbar" aria-label="Mission progress" aria-valuemin="0" aria-valuemax="${available.length}" aria-valuenow="${count}"><div style="width:${count / available.length * 100}%"></div></div>
         <div class="mission-progress-label"><strong>${count === missions.length ? 'All missions completed' : next ? 'Up next: ' + next.title : 'Keep learning'}</strong><span>${count * 30} XP earned here</span></div>
       </section>
       <div class="mission-list">
-        ${missions.map(m => {
+        ${available.map(m => {
           const done = completed.includes(m.id);
           const message = feedback.get(m.id);
           return `
