@@ -64,7 +64,7 @@
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>
         </div>`}
       <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. One vote per browser per day; no public player rankings.</p>
-    </section><p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p>`;
+    <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p></section>`;
   }
   async function loadVote(){
     try{
