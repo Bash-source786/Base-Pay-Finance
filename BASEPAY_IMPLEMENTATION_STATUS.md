@@ -1,0 +1,67 @@
+# BasePay implementation status — 16 December 2026
+
+This status file records what has actually been committed and what still needs live verification. It is not a claim that every browser journey has been manually tested.
+
+## Non-negotiable product guardrail
+
+**No live all-user leaderboard, public global ranking, public XP table or public wealth comparison.** Progress and achievements stay in the learner's own save. Sharing is opt-in and limited to the result the learner chooses. No contact importing or public player profiles.
+
+## Implemented in GitHub
+
+### Learning and retention
+- Daily Dilemma: one date-keyed question, guest voting, PIP reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
+- Private three-question friend challenge: same seeded questions for sender and recipient, local guest play, score comparison and onward sharing.
+- Lesson confidence check after the applied question, stored in the learner's save.
+- Shareable lesson-completion, achievement and Turn 18 moments.
+- Private progress card with current/personal-best streak, best simulated net worth, optional display name and avatar, plus an opt-in summary share that excludes balances.
+- Under-18 mission set is age-appropriate; adult missions are not rendered or answerable in Youth mode.
+- PIP chat is available to guests, has a short usage limit, uses mode-aware tone and seasonal expressions.
+
+### Simulator and accuracy
+- New youth saves start at £160; existing saved balances are preserved.
+- Starting scenario picker: pocket money, part-time work, working and university. Adult monthly gross is scenario-specific and remains explicitly simulated.
+- Student-loan selector supports Plans 1, 2, 4, 5 and postgraduate; 2026/27 thresholds are displayed. Plan 5 is the default for new England starters, with the option to change it.
+- 2026 minimum-wage rates are shown in the app with official guidance.
+- Under-18 overdraft simulator tab is hidden and overdraft availability is labelled unavailable in Youth mode.
+- Junior ISA copy distinguishes Cash and Stocks & Shares Junior ISAs and explains the shared £9,000 allowance.
+- Lifetime ISA guidance reflects the 29 October 2026 change: 20% charge for otherwise qualifying first-home purchases above £450,000; 25% for other unauthorised withdrawals.
+- Credit-score scale explained and free UK debt-support links added.
+- Diversified index funds are shown before individual shares; “trading desk” language replaced with “market practice area”.
+- Modal sizing, tab scroll positioning and toast SVG text handling improved.
+
+### Distribution and trust
+- Teacher one-page kit with class link, QR code and print layout.
+- Parent-to-child private challenge link and conversation prompts.
+- About, Terms, Accessibility and Changelog pages; footer and sitemap updated.
+- Cloudflare Pages build script now copies the new scripts, pages and redirects.
+
+## Supabase changes already applied
+
+- Daily Dilemma aggregate-voting table and two RPC functions are live.
+- Table RLS is enabled. The anonymous role cannot directly read or insert vote rows; it can only call the aggregate/vote RPC functions.
+- A rollback-only test confirmed that vote and aggregate RPCs work.
+- PIP Edge Function deployed with JWT verification disabled for guest access. It applies a lower guest rate limit (4 requests/minute) and a higher signed-in limit (8/minute) using an in-memory per-instance limiter. This is a basic abuse control, not a durable global rate limiter.
+
+## Automated validation
+
+- GitHub Actions run 141 completed successfully.
+- JavaScript syntax checks passed.
+- Inline application script checks passed.
+- Cloudflare Pages build output check passed, including the new scripts and trust pages.
+
+## Still required before calling the rollout complete
+
+1. Verify the latest Cloudflare Pages deployment is live. GitHub build success does not itself prove Cloudflare has published the output.
+2. Browser-test guest first run, returning guest resume, sign-in, all three save slots, reset, Under-18 and Adult mode, and all four starting scenarios.
+3. Test tab switching and dialogs at 390px, 540px and desktop widths, including keyboard-only and screen-reader checks.
+4. Test Daily Dilemma on two separate browsers/devices and confirm the aggregate split appears only after each visitor votes.
+5. Test guest PIP end-to-end against the deployed Edge Function and confirm the usage limit behaves as expected.
+6. Test Turn 18 with a real Youth save, including balances, Junior ISA transfer, full-screen dialog and sharing.
+7. Test challenge links end-to-end on a fresh browser and confirm the exact seeded questions and score comparison.
+8. Test QR scanning and printing on a real phone. The QR image currently uses an external QR image service.
+9. Add a durable server-side rate limiter for PIP if guest traffic grows; the current Edge Function map is instance-local.
+10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
+
+## Deployment note
+
+The public site snapshot has not yet been confirmed to show this latest build. If Cloudflare Pages is connected to the main branch with build command node scripts/build.mjs and output directory dist, it should publish automatically after the GitHub push. If it does not, check the latest Pages deployment log and the configured production branch/build command.
