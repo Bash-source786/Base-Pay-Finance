@@ -120,7 +120,13 @@
     const root=document.getElementById('bp-daily-dilemma');
     if(!root)return;
     const wrapper=document.createElement('div');wrapper.innerHTML=cardMarkup();
-    root.replaceWith(wrapper.firstElementChild);bind();
+    root.replaceWith(wrapper.firstElementChild);
+    const picked=new URLSearchParams(location.search).get('picked');
+    if(picked!==null&&['0','1'].includes(picked)){
+      const note=document.createElement('p');note.className='faint';note.textContent='Your friend picked '+(picked==='0'?item.a:item.b)+' — your turn.';
+      document.getElementById('bp-daily-dilemma')?.querySelector('.mission-intro')?.append(note);
+    }
+    bind();
   }
   const style=document.createElement('style');
   style.textContent='.bp-dilemma-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bp-dilemma-choices .btn{white-space:normal;min-height:46px}.bp-dilemma-result{padding:12px;border:1px solid var(--border-soft);border-radius:12px;background:var(--bg-elevated)}.bp-split-row{display:flex;justify-content:space-between;font-size:11px;margin-top:8px}.bp-split{height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden}.bp-split i{display:block;height:100%;background:var(--green);border-radius:99px}@media(max-width:380px){.bp-dilemma-choices{grid-template-columns:1fr}}';
