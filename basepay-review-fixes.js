@@ -219,18 +219,27 @@
   const originalStartGame=startGame;
   startGame=async function(mode){
     const selector=document.getElementById('bp-start-scenario');
-    const selected=selector?.value|| (mode==='youth'?'pocket-money':'working');
+    let selected=selector?.value|| (mode==='youth'?'pocket-money':'working');
+    if(mode==='youth')selected='pocket-money';
+    if(mode==='adult'&&selected==='pocket-money')selected='working';
     const result=await originalStartGame(mode);
     if(state){
       const options=window.BasePayScenarioOptions[mode]||{};
       const scenario=options[selected]||Object.values(options)[0];
       state.startScenario=selected;
       if(mode==='adult'&&scenario) state.monthlyGross=scenario.monthlyGross;
-      saveState();renderAll();
+      saveState();renderAll();routeSharedLink();
     }
     return result;
   };
   function installScenarioPicker(){
+    const params=new URLSearchParams(location.search);
+    const landing=document.getElementById('landing');
+    if(landing&&(params.has('dilemma')||params.has('challenge'))&&!landing.querySelector('.bp-shared-landing-note')){
+      const note=document.createElement('div');note.className='card bp-shared-landing-note';
+      note.textContent=params.has('challenge')?'A friend has sent you a private BasePay challenge. Start as a guest, then take the same three decisions.':'A friend has sent you today’s BasePay dilemma. Start as a guest and make your own choice.';
+      landing.querySelector('.landing-start')?.insertAdjacentElement('beforebegin',note);
+    }
     const root=document.getElementById('mode-selection');
     const cards=root?.querySelector('.mode-cards');
     if(!cards||document.getElementById('bp-start-scenario'))return;
@@ -240,9 +249,15 @@
     const select=field.querySelector('select');
     const youth=root.querySelector("[onclick=\"startGame('youth')\"]");
     const adult=root.querySelector("[onclick=\"startGame('adult')\"]");
-    function sync(){const adultMode=select.value!=='pocket-money';if(youth)youth.disabled=adultMode;if(adult)adult.disabled=!adultMode;}
-    select.addEventListener('change',sync);sync();
+    if(youth)youth.disabled=false;if(adult)adult.disabled=false;
   }
+  function routeSharedLink(){
+    const params=new URLSearchParams(location.search);
+    if(params.get('lesson')==='1')setTimeout(()=>{if(typeof goToLesson==='function')goToLesson(1);},80);
+    else if(params.has('dilemma')||params.has('challenge')){switchTab('home');document.getElementById('app-main')?.focus({preventScroll:true});}
+  }
+  const originalResumeForLink=resumeGame;
+  resumeGame=function(saved){const result=originalResumeForLink(saved);routeSharedLink();return result;};
   const originalStartBasePay=window.startBasePay;
   if(typeof originalStartBasePay==='function') window.startBasePay=function(){const r=originalStartBasePay.apply(this,arguments);installScenarioPicker();return r;};
   document.addEventListener('DOMContentLoaded',installScenarioPicker);
