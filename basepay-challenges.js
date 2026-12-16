@@ -15,7 +15,7 @@
   const senderScore=Number(params.get('score'));
   const hasSenderScore=incoming&&Number.isInteger(senderScore)&&senderScore>=0&&senderScore<=3;
   const ordered=questions.map((_,i)=>questions[(i+(seed%questions.length))%questions.length]).slice(0,3);
-  let step=0,score=0,started=false,finished=false;
+  let step=0,score=0,started=false,finished=false,openTracked=false;
   function challengeUrl(result){return location.origin+location.pathname+'?challenge=starter&seed='+seed+'&score='+result;}
   function renderCard(){
     const root=document.getElementById('bp-private-challenge');if(!root)return;
@@ -57,7 +57,7 @@
     if(dilemma)dilemma.insertAdjacentElement('afterend',root);
     else home.append(root);
     renderCard();
-    if(incoming){window.basepayTrack?.('challenge_opened',{challenge_id:'starter'});}
+    if(incoming&&!openTracked){openTracked=true;window.basepayTrack?.('challenge_opened',{challenge_id:'starter'});}
   };
   const style=document.createElement('style');
   style.textContent='.bp-challenge-answers{display:grid;gap:8px;margin-top:12px}.bp-challenge-answer{white-space:normal;text-align:left;min-height:46px}';
