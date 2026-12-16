@@ -125,11 +125,6 @@
     if(!root)return;
     const wrapper=document.createElement('div');wrapper.innerHTML=cardMarkup();
     root.replaceWith(wrapper.firstElementChild);
-    const picked=new URLSearchParams(location.search).get('picked');
-    if(picked!==null&&['0','1'].includes(picked)){
-      const note=document.createElement('p');note.className='faint';note.textContent='Your friend picked '+(picked==='0'?item.a:item.b)+' — your turn.';
-      document.getElementById('bp-daily-dilemma')?.append(note);
-    }
     bind();
   }
   const style=document.createElement('style');
