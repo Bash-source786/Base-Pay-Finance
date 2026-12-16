@@ -114,6 +114,7 @@
   const originalRenderHome = renderHome;
   renderHome = function() {
     originalRenderHome();
+    document.documentElement.dataset.basepayMode=state.mode;
     const label=document.getElementById('plan-2-label');
     if(label) label.textContent='I have a student loan';
     if(label && !document.getElementById('student-loan-plan')) {
@@ -129,7 +130,7 @@
     const select=document.getElementById('student-loan-plan');
     if(select) select.value=state.studentLoanPlan||'plan5';
     const home=document.getElementById('tab-home');
-    if(home && state.mode==='adult' && !home.querySelector('.bp-minimum-wage')) {
+    if(home && !home.querySelector('.bp-minimum-wage')) {
       const wage=document.createElement('section');wage.className='card bp-minimum-wage';
       wage.innerHTML='<strong>UK minimum wage · from April 2026</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>£8.00/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>£10.85/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>£12.71/hour</b></div><p class="faint">Apprentice rate: £8.00/hour where the apprentice rate applies. These are statutory minimums, not guaranteed pay. Checked for 2026/27.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>';
       const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentElement('afterend',wage);
@@ -167,7 +168,7 @@
   const originalBankISAs = renderBankISAs;
   renderBankISAs = function() {
     let html=originalBankISAs().replace('One combined wrapper for cash and investments — this is the only ISA type available under 18.','Cash and Stocks & Shares Junior ISAs are separate accounts. You can have one or both, and together they share the £9,000 annual allowance. The money belongs to the child and normally cannot be withdrawn before 18.');
-    if(state.mode==='adult') html += '<section class="card"><h3>Lifetime ISA eligibility and withdrawals</h3><p class="faint">You can usually open a Lifetime ISA between ages 18 and 39 and contribute up to £4,000 per tax year, with a 25% government bonus. For a first-home withdrawal, eligibility rules apply, including first-time buyer status, an eligible residential property and the account having been open for at least 12 months. Other unauthorised withdrawals before age 60 normally incur a 25% charge. Check current GOV.UK rules before relying on an allowance or withdrawal.</p><a href="https://www.gov.uk/lifetime-isa" target="_blank" rel="noopener">Official Lifetime ISA guidance</a></section>';
+    if(state.mode==='adult') html += '<section class="card"><h3>Lifetime ISA eligibility and withdrawals</h3><p class="faint">You can usually open a Lifetime ISA between ages 18 and 39 and contribute up to £4,000 per tax year, with a 25% government bonus. A qualifying first-home purchase must be in the UK, for you to live in as your main home, use a mortgage and be at least 12 months after your first payment. A purchase at £450,000 or less has no withdrawal charge; an otherwise qualifying purchase above £450,000 has a 20% charge from 29 October 2026. Other unauthorised withdrawals before age 60 normally incur a 25% charge. Check current GOV.UK rules before relying on an allowance or withdrawal.</p><a href="https://www.gov.uk/lifetime-isa" target="_blank" rel="noopener">Official Lifetime ISA guidance</a></section>';
     return html;
   };
   const originalRenderTools = renderTools;
