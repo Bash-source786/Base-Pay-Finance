@@ -119,7 +119,7 @@
         const selector=document.createElement('div');
         selector.className='field';
         selector.style.marginTop='10px';
-        selector.innerHTML='<label for="student-loan-plan">Loan plan</label><select id="student-loan-plan" onchange="setStudentLoanPlan(this.value)"><option value="plan5">Plan 5 — England courses from 1 Aug 2023 · £25,000 threshold</option><option value="plan2">Plan 2 · £29,385 threshold</option><option value="plan1">Plan 1 · £26,900 threshold</option><option value="plan4">Plan 4 — Scotland · £33,795 threshold</option><option value="postgraduate">Postgraduate loan · £21,000 threshold</option></select><p class="faint">Select the plan shown on your Student Loans Company account. This changes the illustrative payslip deduction only.</p>';
+        selector.innerHTML='<label for="student-loan-plan">Loan plan</label><select id="student-loan-plan" onchange="setStudentLoanPlan(this.value)"><option value="plan5">Plan 5 — England courses from 1 Aug 2023 · £25,000 threshold</option><option value="plan2">Plan 2 · £29,385 threshold</option><option value="plan1">Plan 1 · £26,900 threshold</option><option value="plan4">Plan 4 — Scotland · £33,795 threshold</option><option value="postgraduate">Postgraduate loan · £21,000 threshold</option></select><p class="faint">Choose the plan shown in your Student Loans Company account. Thresholds shown are for 2026/27; check your nation and course start date.</p>';
         row.insertAdjacentElement('afterend',selector);
       }
     }
@@ -128,20 +128,18 @@
     const home=document.getElementById('tab-home');
     if(home && !home.querySelector('.bp-minimum-wage')) {
       const wage=document.createElement('section');wage.className='card bp-minimum-wage';
-      wage.innerHTML='<strong>UK minimum wage · from April 2026</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>£8.00/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>£10.85/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>£12.71/hour</b></div><p class="faint">Apprentice rate: £8.00/hour where the apprentice rate applies. These are statutory minimums, not guaranteed pay. Checked for 2026/27.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>';
+      wage.innerHTML='<strong>UK minimum wage · from April 2026</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>£8.00/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>£10.85/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>£12.71/hour</b></div><p class="faint">Apprentice rate: £8.00/hour where the apprentice rate applies. From April 2027, rates rise to £8.31, £11.27 and £13.21 respectively. Check current rules.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>';
       const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentElement('afterend',wage);
     }
-    if(home && state.progression) {
-      const overview=home.querySelector('.money-overview');
-      if(overview && !home.querySelector('.bp-personal-progress')) {
-        const node=document.createElement('section');
-        node.className='card bp-personal-progress';
-        node.innerHTML='<div class="card-row"><strong>Your progress, your pace</strong><span class="badge green">Private</span></div><div class="card-row"><span class="muted">Current streak</span><strong>'+Number(state.progression.streak||0)+' days</strong></div><div class="card-row"><span class="muted">Personal best streak</span><strong>'+Number(state.progression.bestStreak||0)+' days</strong></div><div class="card-row"><span class="muted">Best simulated net worth</span><strong>'+fmt(state.progression.bestNetWorth||netWorth())+'</strong></div><p class="faint">Streak protection: '+(state.progression.freezeMonth===new Date().toISOString().slice(0,7)?'used this month':'one missed day can be protected each month')+'. Only visible in this save file. No public leaderboard.</p><div class="field"><label for="bp-display-name">Your display name (optional)</label><input id="bp-display-name" maxlength="20" value="'+String(state.displayName||'').replace(/[&<>"]/g,'')+'" placeholder="Choose a name"><label for="bp-avatar">Choose an avatar</label><select id="bp-avatar"><option value="compass">Compass</option><option value="medal">Medal</option><option value="heart">Heart</option><option value="trophy">Trophy</option></select><div class="btn-row"><button type="button" class="btn sm" id="bp-save-identity">Save identity</button><button type="button" class="btn sm" id="bp-share-progress">Share progress</button></div></div>';
-        overview.insertAdjacentElement('afterend',node);
-        const avatar=node.querySelector('#bp-avatar');if(avatar)avatar.value=state.avatar||'compass';
-        node.querySelector('#bp-save-identity')?.addEventListener('click',()=>{state.displayName=String(node.querySelector('#bp-display-name')?.value||'').trim().slice(0,20);state.avatar=avatar?.value||'compass';saveState();toast('Your private identity is saved.');});
-        node.querySelector('#bp-share-progress')?.addEventListener('click',()=>{window.basepayTrack?.('share_card_view',{share_type:'progress_summary'});window.BasePayShareCard?.share('My BasePay progress',(state.displayName?state.displayName+' · ':'')+(state.lessonsCompleted?.length||0)+' lessons completed · '+(state.xp||0)+' XP · '+(state.progression?.streak||0)+' day streak. No balances or personal details shared.',location.origin+location.pathname);});
-      }
+    const progress=home?.querySelector('[aria-label="Your progress"]');
+    if(progress && !progress.querySelector('.bp-identity')) {
+      const identity=document.createElement('div');identity.className='bp-identity';
+      identity.innerHTML='<div class="card-row"><strong>Your identity</strong><span class="badge green">Private</span></div><div class="field"><label for="bp-display-name">Display name (optional)</label><input id="bp-display-name" maxlength="20" placeholder="Choose a name"><label for="bp-avatar">Avatar</label><select id="bp-avatar"><option value="compass">Compass</option><option value="medal">Medal</option><option value="heart">Heart</option><option value="trophy">Trophy</option></select><div class="btn-row"><button type="button" class="btn sm" id="bp-save-identity">Save identity</button><button type="button" class="btn sm" id="bp-share-progress">Share progress</button></div></div><p class="faint">Streak protection: '+(state.progression.freezeMonth===new Date().toISOString().slice(0,7)?'used this month':'one missed day can be protected each month')+'. Your progress is private; there is no public leaderboard.</p>';
+      progress.append(identity);
+      const name=identity.querySelector('#bp-display-name');if(name)name.value=state.displayName||'';
+      const avatar=identity.querySelector('#bp-avatar');if(avatar)avatar.value=state.avatar||'compass';
+      identity.querySelector('#bp-save-identity')?.addEventListener('click',()=>{state.displayName=String(name?.value||'').trim().slice(0,20);state.avatar=avatar?.value||'compass';saveState();toast('Your private identity is saved.');});
+      identity.querySelector('#bp-share-progress')?.addEventListener('click',()=>{window.basepayTrack?.('share_card_view',{share_type:'progress_summary'});window.BasePayShareCard?.share('My BasePay progress',(state.displayName?state.displayName+' · ':'')+(state.lessonsCompleted?.length||0)+' lessons completed · '+(state.xp||0)+' XP · '+(state.progression?.streak||0)+' day streak. No balances or personal details shared.',location.origin+location.pathname);});
     }
   };
   window.setStudentLoanPlan=function(plan) {
