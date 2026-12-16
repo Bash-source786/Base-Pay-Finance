@@ -58,9 +58,9 @@
     if (!root || !save) return;
     activeSave = save;
     ensureProgress(save);
-    const completed = save.missions.completed;
-    const count = completed.length;
     const available = save.mode === 'youth' ? missions.filter(m => m.audience !== 'adult') : missions;
+    const completed = save.missions.completed.filter(id => available.some(m => m.id === id));
+    const count = completed.length;
     const next = available.find(m => !completed.includes(m.id));
     root.innerHTML = `
       <section class="card mission-intro">
