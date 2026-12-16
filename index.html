@@ -1505,7 +1505,9 @@ function basepayIsGuestSave(save){
   && [save.investments,save.properties,save.netWorthHistory,save.news,save.credit.bnpl,
    save.isa.innovative.loans].every(items=>items.every(record))
   && [save.savings,save.pension,save.gia,save.premiumBonds,save.isa?.cash,save.isa?.stocks,
-   save.isa?.lifetime,save.isa?.innovative,save.isa?.juniorCash,save.isa?.juniorStocks].every(account=>Number.isFinite(account?.balance));
+   save.isa?.lifetime,save.isa?.innovative].every(account=>Number.isFinite(account?.balance))
+  && (Number.isFinite(save.isa?.juniorCash?.balance)||Number.isFinite(save.isa?.junior?.balance))
+  && (save.isa?.juniorStocks==null||Number.isFinite(save.isa.juniorStocks.balance));
 }
 
 function saveState(){
