@@ -29,6 +29,7 @@
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
   let client = null;
   let voteState = null;
+  let viewTracked=false;
   function getClient(){
     if(client) return client;
     const lib=window.supabase;
@@ -120,6 +121,7 @@
   }
   function render(){
     const root=document.getElementById('bp-daily-dilemma');
+    if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}
     if(!root)return;
     const wrapper=document.createElement('div');wrapper.innerHTML=cardMarkup();
     root.replaceWith(wrapper.firstElementChild);
