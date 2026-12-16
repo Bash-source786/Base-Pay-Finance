@@ -119,7 +119,7 @@
         const selector=document.createElement('div');
         selector.className='field';
         selector.style.marginTop='10px';
-        selector.innerHTML='<label for="student-loan-plan">Loan plan</label><select id="student-loan-plan" onchange="setStudentLoanPlan(this.value)"><option value="plan5">Plan 5 — most new England starters (from 2023)</option><option value="plan2">Plan 2</option><option value="plan1">Plan 1</option><option value="plan4">Plan 4 — Scotland</option><option value="postgraduate">Postgraduate loan</option></select><p class="faint">Select the plan shown on your Student Loans Company account. This changes the illustrative payslip deduction only.</p>';
+        selector.innerHTML='<label for="student-loan-plan">Loan plan</label><select id="student-loan-plan" onchange="setStudentLoanPlan(this.value)"><option value="plan5">Plan 5 — England courses from 1 Aug 2023 · £25,000 threshold</option><option value="plan2">Plan 2 · £29,385 threshold</option><option value="plan1">Plan 1 · £26,900 threshold</option><option value="plan4">Plan 4 — Scotland · £33,795 threshold</option><option value="postgraduate">Postgraduate loan · £21,000 threshold</option></select><p class="faint">Select the plan shown on your Student Loans Company account. This changes the illustrative payslip deduction only.</p>';
         row.insertAdjacentElement('afterend',selector);
       }
     }
@@ -192,7 +192,7 @@
         state.lessonConfidence=state.lessonConfidence.slice(-100);
         trackAnalytics('confidence_check',{lesson_id:id,confidence:button.dataset.confidence});
         saveState();
-        box.innerHTML='<p class="faint">Confidence saved privately in this save file.</p>';
+        box.querySelectorAll('[data-confidence]').forEach(b=>b.disabled=true);const status=document.createElement('p');status.className='faint';status.textContent='Confidence saved privately in this save file.';box.append(status);
       }));
       if(next)area.insertBefore(box,next);else area.append(box);
       if(area.querySelector('.pos')) {
