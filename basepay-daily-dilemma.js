@@ -24,6 +24,8 @@
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
   const today=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?requestedDate:dayKey();
   const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
+  const pickedByFriend=new URLSearchParams(location.search).get('picked');
+  const yesterday=new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10);
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
   let client = null;
   let voteState = null;
@@ -49,7 +51,7 @@
     return `<section class="card bp-dilemma" id="bp-daily-dilemma" aria-labelledby="bp-dilemma-title">
       <div class="card-row"><span class="section-kicker">Today on BasePay</span><span class="badge cyan">${today}</span></div>
       <h3 id="bp-dilemma-title" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
-      <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>
+      <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
       ${selected===undefined?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
           <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>
@@ -60,8 +62,8 @@
           <p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">No right-answer shaming. This is a discussion prompt, not a test. One vote per browser per day; no public player rankings.</p>
-    </section>`;
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. One vote per browser per day; no public player rankings.</p>
+    </section><p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p>`;
   }
   async function loadVote(){
     try{
