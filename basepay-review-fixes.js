@@ -151,8 +151,8 @@
     field.innerHTML='<label for="bp-start-scenario">Starting scenario</label><select id="bp-start-scenario"><option value="pocket-money">Pocket money · Under 18</option><option value="part-time">Part-time work · 18+</option><option value="working" selected>Working · 18+</option><option value="university">University · 18+</option></select><p class="faint">Choose the scenario that best matches what you want to practise. All figures are simulated.</p>';
     cards.insertAdjacentElement('beforebegin',field);
     const select=field.querySelector('select');
-    const youth=root.querySelector('[onclick="startGame(\\'youth\\')"]');
-    const adult=root.querySelector('[onclick="startGame(\\'adult\\')"]');
+    const youth=root.querySelector("[onclick=\"startGame('youth')\"]");
+    const adult=root.querySelector("[onclick=\"startGame('adult')\"]");
     function sync(){const adultMode=select.value!=='pocket-money';if(youth)youth.disabled=adultMode;if(adult)adult.disabled=!adultMode;}
     select.addEventListener('change',sync);sync();
   }
