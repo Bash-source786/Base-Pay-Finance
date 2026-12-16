@@ -59,11 +59,15 @@
     panel.innerHTML='';
     const shell=document.createElement('section');shell.className='barnaby-chat-shell';
     const intro=document.createElement('div');intro.className='barnaby-chat-intro';
-    const pipArt=document.createElement('img');pipArt.src='/assets/pip.webp';pipArt.alt='PIP the £1 coin, curious and ready to help';pipArt.loading='eager';
+    const mode=document.documentElement.dataset.basepayMode||'guest';
+    const month=new Date().getMonth();
+    const season=month===11?'Christmas money week':month===0?'January money reset':(month>=4&&month<=5)?'Exam season':(month>=6&&month<=7)?'First-job season':'';
+    const pipArt=document.createElement('img');pipArt.src=season==='Exam season'?'/assets/pip-analysing.webp':season==='First-job season'?'/assets/pip-curious.webp':season===''?'/assets/pip.webp':'/assets/pip-encouraging.webp';pipArt.alt='PIP, your BasePay money guide';pipArt.loading='eager';
     const introCopy=document.createElement('div');
     const h=document.createElement('h2');h.textContent='Talk to PIP';
-    const p=document.createElement('p');p.textContent='Your BasePay guide for understanding the simulator, learning about money and asking questions about UK personal finance.';
-    introCopy.append(h,p);intro.append(pipArt,introCopy);shell.append(intro);
+    const p=document.createElement('p');p.textContent=mode==='youth'?'Your money guide. Ask questions, test ideas and make sense of everyday decisions — without the lecture.':'Your practical money guide for the simulator, UK financial concepts and the decisions behind them.';
+    if(season){const seasonal=document.createElement('p');seasonal.className='barnaby-chat-disclaimer';seasonal.textContent=season+' · '+(mode==='youth'?'Small choices add up.':'A fresh prompt for this time of year.');introCopy.append(h,p,seasonal);}else introCopy.append(h,p);
+    if(!season)introCopy.append(h,p);intro.append(pipArt,introCopy);shell.append(intro);
     const disclaimer=document.createElement('p');disclaimer.className='barnaby-chat-disclaimer';
     disclaimer.textContent='PIP provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
     shell.append(disclaimer);
@@ -106,7 +110,7 @@
     const typing=appendMessage(log,'assistant','PIP is thinking…');
     log.scrollTop=log.scrollHeight;
     try{
-      const {data,error}=await client.functions.invoke('barnaby-chat',{body:{messages:history.slice(-12)}});
+      const {data,error}=await client.functions.invoke('barnaby-chat',{body:{messages:history.slice(-12),mode:document.documentElement.dataset.basepayMode||'guest'}});
       if(error)throw new Error(error.message||'PIP could not reply just now.');
       const reply=typeof data?.reply==='string'?data.reply:'';
       if(!reply)throw new Error(data?.error||'PIP did not return an answer. Please try again.');
