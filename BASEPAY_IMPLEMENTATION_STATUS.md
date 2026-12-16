@@ -44,10 +44,9 @@ This status file records what has actually been committed and what still needs l
 
 ## Automated validation
 
-- GitHub Actions run 163 completed successfully (syntax, inline scripts, Cloudflare build output and completion-feature checks).
-- JavaScript syntax checks passed.
-- Inline application script checks passed.
-- Cloudflare Pages build output check passed, including the new scripts and trust pages.
+- GitHub Actions run 163 completed successfully for the earlier feature set, including syntax, inline scripts, Cloudflare build output and completion-feature checks.
+- Subsequent Junior ISA account separation, Turn 18 transfer, Contact page and copy/icon refinements passed direct JavaScript and inline-page syntax checks.
+- The production build copy list, service-worker cache list and index script references were rechecked to include the new scripts and Contact page. A later Actions run is still desirable for the final commit.
 
 ## Still required before calling the rollout complete
 
