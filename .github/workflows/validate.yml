@@ -42,7 +42,7 @@ jobs:
       - name: Build Cloudflare Pages output
         run: |
           node scripts/build.mjs
-          for file in basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html _redirects; do
+          for file in basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html _redirects; do
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
       - name: Check completion features are wired
