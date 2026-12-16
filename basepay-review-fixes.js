@@ -178,6 +178,34 @@
     if(state?.mode==='youth') document.querySelector('#tab-tools [data-overdraft-tab]')?.remove();
   };
 
+  if(typeof window.answerAppliedQuiz==='function'){
+    const originalAppliedAnswer=window.answerAppliedQuiz;
+    window.answerAppliedQuiz=function(id,index){
+      originalAppliedAnswer(id,index);
+      const lesson=LESSONS.find(item=>item.id===id),q=lesson?.quiz2;
+      const area=document.getElementById('applied-quiz-area');
+      if(!q||!area||area.querySelector('.bp-confidence-check'))return;
+      const next=area.querySelector('button.btn.primary');
+      const box=document.createElement('section');box.className='bp-confidence-check card tight';
+      box.innerHTML='<strong>How confident did you feel?</strong><p class="faint">There is no penalty. This helps you notice the difference between knowing and guessing.</p><div class="btn-row"><button type="button" class="btn sm" data-confidence="guess">Guessing</button><button type="button" class="btn sm" data-confidence="some">Fairly sure</button><button type="button" class="btn sm" data-confidence="sure">Very sure</button></div>';
+      box.querySelectorAll('[data-confidence]').forEach(button=>button.addEventListener('click',()=>{
+        state.lessonConfidence=Array.isArray(state.lessonConfidence)?state.lessonConfidence:[];
+        state.lessonConfidence.push({lessonId:id,confidence:button.dataset.confidence,at:new Date().toISOString()});
+        state.lessonConfidence=state.lessonConfidence.slice(-100);
+        trackAnalytics('confidence_check',{lesson_id:id,confidence:button.dataset.confidence});
+        saveState();
+        box.innerHTML='<p class="faint">Confidence saved privately in this save file.</p>';
+      }));
+      if(next)area.insertBefore(box,next);else area.append(box);
+      if(area.querySelector('.pos')) {
+        const share=document.createElement('button');share.type='button';share.className='btn ghost block';share.textContent='Share this learning win';
+        share.addEventListener('click',()=>window.BasePayShareCard?.share('Lesson complete',lesson.title+' — I practised a real-life money decision.',location.origin+location.pathname+'?lesson='+id));
+        box.append(share);
+        window.basepayTrack?.('share_card_view',{share_type:'lesson_complete'});
+      }
+    };
+  }
+
   const originalRenderAwards = renderAwards;
   renderAwards = function() {
     originalRenderAwards();
@@ -254,7 +282,7 @@
   }
   function routeSharedLink(){
     const params=new URLSearchParams(location.search);
-    if(params.get('lesson')==='1')setTimeout(()=>{if(typeof goToLesson==='function')goToLesson(1);},80);
+    if(/^\\d+$/.test(params.get('lesson')||''))setTimeout(()=>{if(typeof goToLesson==='function')goToLesson(Number(params.get('lesson')));},80);
     else if(params.has('dilemma')||params.has('challenge')){switchTab('home');document.getElementById('app-main')?.focus({preventScroll:true});}
   }
   const originalResumeForLink=resumeGame;
