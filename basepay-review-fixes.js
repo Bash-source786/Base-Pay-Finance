@@ -19,6 +19,11 @@
     if (saved && typeof saved === 'object') {
       if (!['plan1','plan2','plan4','plan5','postgraduate'].includes(saved.studentLoanPlan)) saved.studentLoanPlan = 'plan5';
       if (!saved.startScenario) saved.startScenario = saved.mode === 'youth' ? 'pocket-money' : 'working';
+      if(saved.isa){
+        if(!saved.isa.juniorCash) saved.isa.juniorCash={balance:Number(saved.isa.junior?.balance)||0};
+        if(!saved.isa.juniorStocks) saved.isa.juniorStocks={balance:0};
+        delete saved.isa.junior;
+      }
       if (saved.mode === 'adult' && !Number.isFinite(Number(saved.monthlyGross))) saved.monthlyGross = 2800;
     }
     return originalResumeGame(saved);
@@ -76,7 +81,7 @@
   const originalTurn18=turn18;
   turn18=function(){
     if(state?.mode!=='youth')return originalTurn18();
-    const before={cash:state.cash,junior:state.isa?.junior?.balance||0,lessons:(state.lessonsCompleted||[]).length};
+    const before={cash:state.cash,junior:(state.isa?.juniorCash?.balance||0)+(state.isa?.juniorStocks?.balance||0),lessons:(state.lessonsCompleted||[]).length};
     const result=originalTurn18();
     const dialog=document.createElement('dialog');dialog.className='bp-turn18-dialog';
     dialog.innerHTML='<div class="bp-turn18-inner"><p class="section-kicker">A new chapter</p><h2>You turned 18.</h2><p>Your simulation has moved from pocket money into adult financial life. Your learning progress and XP stay with you.</p><div class="card-row"><span>Before · Junior ISA</span><strong>'+fmt(before.junior)+'</strong></div><div class="card-row"><span>After · Stocks &amp; Shares ISA</span><strong>'+fmt(state.isa.stocks.balance)+'</strong></div><div class="card-row"><span>Lessons completed</span><strong>'+before.lessons+'</strong></div><h3>New areas unlocked</h3><p>Adult ISA options · Credit learning · Renting and property · Student finance · Workplace pensions</p><p class="faint">This is a simulated transition. No real account is opened or transferred.</p><div class="btn-row"><button class="btn primary" id="bp-turn18-share">Share this milestone</button><button class="btn" id="bp-turn18-close">Continue</button></div></div>';
