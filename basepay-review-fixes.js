@@ -20,10 +20,6 @@
       if (!['plan1','plan2','plan4','plan5','postgraduate'].includes(saved.studentLoanPlan)) saved.studentLoanPlan = 'plan5';
       if (!saved.startScenario) saved.startScenario = saved.mode === 'youth' ? 'pocket-money' : 'working';
       if (saved.mode === 'adult' && !Number.isFinite(Number(saved.monthlyGross))) saved.monthlyGross = 2800;
-      if (saved.mode === 'youth' && saved.cash === 150 && Number(saved.day) === 1 && !(saved.lessonsCompleted||[]).length) {
-        saved.cash = 160;
-        if (Array.isArray(saved.netWorthHistory) && saved.netWorthHistory.length === 1) saved.netWorthHistory[0].value = 160;
-      }
     }
     return originalResumeGame(saved);
   };
