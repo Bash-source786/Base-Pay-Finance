@@ -68,13 +68,7 @@
     disclaimer.textContent='PIP provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
     shell.append(disclaimer);
 
-    if(!signedIn()){
-      const sign=document.createElement('div');sign.className='barnaby-chat-signin';
-      const sh=document.createElement('h2');sh.textContent='Sign in to chat with PIP';
-      const sp=document.createElement('p');sp.textContent='The AI chat is currently available to signed-in BasePay users so we can protect the service and manage usage. You can still explore the simulator as a guest.';
-      const btn=document.createElement('button');btn.type='button';btn.className='btn primary';btn.textContent='Sign in to BasePay';btn.addEventListener('click',()=>window.openBasePayAuth?.());
-      sign.append(sh,sp,btn);shell.append(sign);panel.append(shell);return;
-    }
+    const guestNote=document.createElement('p');guestNote.className='barnaby-chat-disclaimer';guestNote.textContent=signedIn()?'Signed-in chat is rate-limited.':'Guest chat is available with a short usage limit. Your conversation is not saved.';shell.append(guestNote);
 
     const prompts=document.createElement('div');prompts.className='barnaby-chat-prompts';
     [['Explain APR','What does APR mean, and why does it matter when borrowing?'],['Understand ISAs','Explain the difference between a Cash ISA and a Stocks & Shares ISA.'],['Help with a simulation','How should I think through a decision in the BasePay simulator?']].forEach(([label,value])=>{
@@ -104,8 +98,8 @@
     if(busy)return;
     const text=input.value.trim();if(!text)return;
     const auth=window.BasePayAuth;
-    const client=auth?.getClient?.();
-    if(!auth?.getUser?.()||!client){appendMessage(log,'system','Please sign in to use PIP chat.');return;}
+    const client=auth?.getClient?.() || window.supabase?.createClient?.(window.BASEPAY_SUPABASE_URL,window.BASEPAY_SUPABASE_PUBLISHABLE_KEY);
+    if(!client){appendMessage(log,'system','PIP is temporarily unavailable. Please try again later.');return;}
     history.push({role:'user',content:text});
     appendMessage(log,'user',text);input.value='';busy=true;send.disabled=true;send.textContent='Thinking…';
     const status=document.getElementById('barnaby-chat-status');if(status)status.textContent='PIP is thinking…';
