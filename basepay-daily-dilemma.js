@@ -19,7 +19,14 @@
     {q:'You receive an unexpected £100. What is your first move?',a:'Check upcoming costs',b:'Spend it straight away',pip:'A pause is a money move.'},
     {q:'A subscription you barely use renews tomorrow. What do you do?',a:'Cancel or review it',b:'Leave it running',pip:'Small payments still count.'}
   ];
-  const dayKey = () => new Date().toISOString().slice(0,10);
+  const dayKey = () => {
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    const get=type=>parts.find(part=>part.type===type)?.value;
+    const year=Number(get('year')),month=Number(get('month')),day=Number(get('day')),hour=Number(get('hour'));
+    const date=new Date(Date.UTC(year,month-1,day));
+    if(hour<7)date.setUTCDate(date.getUTCDate()-1);
+    return date.toISOString().slice(0,10);
+  };
   const dayIndex = key => Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
   const today=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?requestedDate:dayKey();
