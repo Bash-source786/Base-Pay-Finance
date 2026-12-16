@@ -47,7 +47,7 @@
    ['Price charts', '#spark-idx', 'The chart shows recent price history. A holding can lose value even if you keep the same number of units.', {demo:['Example · Your fund holding starts at £20.', ['Advance one day', '£20 → £18 · A 10% fall leaves the same number of units.']]}],
    ['Locked investments', '.lock-row, #buy-idx', 'Complete Diversification Basics to lift the starting trade cap. Investment Vehicles 101 unlocks bonds, REITs and crypto.'],
    ['Guided gold trade', '#dt-gold-replay', 'Open the guided replay to make a prediction and see how a rate announcement changes the gold quote.'],
-   ['Trading wallet', '#practice-trading-desk > .card-row:nth-of-type(2), #practice-trading-desk', 'The trading desk uses its own cash and positions. Unrealised profit or loss becomes realised when you close.'],
+   ['Trading wallet', '#practice-trading-desk > .card-row:nth-of-type(2), #practice-trading-desk', 'The market practice area uses its own cash and positions. Unrealised profit or loss becomes realised when you close.'],
    ['Intraday clock', '.trade-time', 'Advance minutes or hours to update trading quotes. End session to cancel pending orders and stop the clock.'],
    ['Choose a market', '#dt-market', 'Use the watchlist or selector to switch between shares, funds, gold and fictional currency pairs.'],
    ['Bid, ask and spread', '.trade-quotes', 'Ask is the buy price. Bid is the sell price. The difference is the spread.', {demo:['Example · Ask £101 · Bid £100', ['Buy and immediately sell 1 unit', 'Pay £101 · Receive £100 · Lose £1 to the spread.']]}],
