@@ -97,7 +97,7 @@
     if (!activeSave || !Number.isInteger(choice)) return;
     ensureProgress(activeSave);
     const mission = missions.find(m => m.id === id);
-    if (!mission || activeSave.missions.completed.includes(id) || choice < 0 || choice >= mission.choices.length) return;
+    if (!mission || (activeSave.mode === 'youth' && mission.audience === 'adult') || activeSave.missions.completed.includes(id) || choice < 0 || choice >= mission.choices.length) return;
 
     if (choice !== mission.correct) {
       feedback.set(id, 'Not quite. Have another look at the options and try again — you can retry without losing XP.');
