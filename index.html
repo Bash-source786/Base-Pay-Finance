@@ -2225,7 +2225,8 @@ function checkFreePlay(){
 function turn18(){
  if(state.mode!=='youth') return;
  const cashFromJunior = state.isa.juniorCash.balance + state.isa.juniorStocks.balance;
- state.isa.stocks.balance += cashFromJunior;
+ state.isa.cash.balance += state.isa.juniorCash.balance;
+ state.isa.stocks.balance += state.isa.juniorStocks.balance;
  state.isa.juniorCash.balance = 0;
  state.isa.juniorStocks.balance = 0;
  // move junior holdings to adult S&S ISA wrapper
@@ -2234,7 +2235,7 @@ function turn18(){
  state.isaYearContributed = 0; // fresh adult allowance tracking
  state.credit.score = 640;
  buildTabBar();
- addNews('sector', "Turn 18: your Junior ISA has automatically become a Stocks & Shares ISA — that's what happens in real life too.");
+ addNews('sector', "Turn 18: your Junior Cash ISA and Junior Stocks & Shares ISA have matured into their matching adult ISA types.");
  saveState(); renderAll();
  toast('Happy 18th! Your Junior ISA is now a Stocks & Shares ISA. Adult tools are now available.','ach');
 }
