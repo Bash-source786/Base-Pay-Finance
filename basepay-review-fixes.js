@@ -168,7 +168,7 @@
   };
   const originalBankISAs = renderBankISAs;
   renderBankISAs = function() {
-    let html=originalBankISAs().replace('One combined wrapper for cash and investments — this is the only ISA type available under 18.','Cash and Stocks & Shares Junior ISAs are separate accounts. You can have one or both, and together they share the £9,000 annual allowance. The money belongs to the child and normally cannot be withdrawn before 18.');
+    let html=originalBankISAs();
     if(state.mode==='adult') html += '<section class="card"><h3>Lifetime ISA eligibility and withdrawals</h3><p class="faint">You can usually open a Lifetime ISA between ages 18 and 39 and contribute up to £4,000 per tax year, with a 25% government bonus. A qualifying first-home purchase must be in the UK, for you to live in as your main home, use a mortgage and be at least 12 months after your first payment. A purchase at £450,000 or less has no withdrawal charge; an otherwise qualifying purchase above £450,000 has a 20% charge from 29 October 2026. Other unauthorised withdrawals before age 60 normally incur a 25% charge. Check current GOV.UK rules before relying on an allowance or withdrawal.</p><a href="https://www.gov.uk/lifetime-isa" target="_blank" rel="noopener">Official Lifetime ISA guidance</a></section>';
     return html;
   };
