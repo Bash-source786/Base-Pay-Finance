@@ -103,24 +103,30 @@
     const text=input.value.trim();if(!text)return;
     const auth=window.BasePayAuth;
     const client=auth?.getClient?.() || window.supabase?.createClient?.(window.BASEPAY_SUPABASE_URL,window.BASEPAY_SUPABASE_PUBLISHABLE_KEY);
-    if(!client){appendMessage(log,'system','PIP is temporarily unavailable. Please try again later.');return;}
+    if(!client){appendMessage(log,'system','PIP cannot connect to BasePay right now. Please refresh the page and try again.');return;}
     history.push({role:'user',content:text});
     appendMessage(log,'user',text);input.value='';busy=true;send.disabled=true;send.textContent='Thinking…';
     const status=document.getElementById('barnaby-chat-status');if(status)status.textContent='PIP is thinking…';
-    const typing=appendMessage(log,'assistant','PIP is thinking…');
-    log.scrollTop=log.scrollHeight;
+    const typing=appendMessage(log,'assistant','PIP is thinking…');log.scrollTop=log.scrollHeight;
     try{
       const {data,error}=await client.functions.invoke('barnaby-chat',{body:{messages:history.slice(-12),mode:document.documentElement.dataset.basepayMode||'guest'}});
-      if(error)throw new Error(error.message||'PIP could not reply just now.');
-      const reply=typeof data?.reply==='string'?data.reply:'';
+      if(error){
+        let detail=null;try{if(error.context?.json)detail=await error.context.json();}catch{}
+        const failure=new Error(detail?.error||error.message||'PIP could not reply just now.');
+        failure.code=detail?.code||'REQUEST_FAILED';throw failure;
+      }
+      const reply=typeof data?.reply==='string'?data.reply.trim():'';
       if(!reply)throw new Error(data?.error||'PIP did not return an answer. Please try again.');
-      history.push({role:'assistant',content:reply});
-      typing.textContent=reply;
+      history.push({role:'assistant',content:reply});typing.textContent=reply;
       if(status)status.textContent='Conversation stays in this page only.';
     }catch(error){
-      typing.textContent='PIP is unavailable at the moment. Please try again shortly.';
+      history.pop();
+      typing.textContent=error?.code==='PIP_CONFIGURATION_MISSING'
+        ?'PIP is not connected yet. The BasePay administrator needs to add the OpenAI API key in Supabase before chat can work.'
+        :(error?.message||'PIP is unavailable at the moment. Please try again shortly.');
       typing.classList.add('system');
-      if(status)status.textContent='Could not send message.';
+      if(status)status.textContent=error?.code==='PIP_CONFIGURATION_MISSING'?'PIP setup is incomplete.':'Could not send message. Your question is still in the box so you can retry.';
+      input.value=text;
     }finally{
       busy=false;send.disabled=false;send.textContent='Send';log.scrollTop=log.scrollHeight;input.focus();
     }
