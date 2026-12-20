@@ -62,12 +62,12 @@
     const mode=document.documentElement.dataset.basepayMode||'guest';
     const month=new Date().getMonth();
     const season=month===11?'Christmas money week':month===0?'January money reset':(month>=4&&month<=5)?'Exam season':(month>=6&&month<=7)?'First-job season':'';
-    const pipArt=document.createElement('img');pipArt.src=season==='Exam season'?'/assets/pip-analysing.webp':season==='First-job season'?'/assets/pip-curious.webp':season===''?'/assets/pip.webp':'/assets/pip-encouraging.webp';pipArt.alt='Penny, your BasePay money guide';pipArt.loading='eager';
+    const pennyArt=document.createElement('img');pennyArt.src=season==='Exam season'?'/assets/penny-analysing.webp':season==='First-job season'?'/assets/penny-curious.webp':season===''?'/assets/penny.webp':'/assets/penny-encouraging.webp';pennyArt.alt='Penny, your BasePay money guide';pennyArt.loading='eager';
     const introCopy=document.createElement('div');
     const h=document.createElement('h2');h.textContent='Talk to Penny';
     const p=document.createElement('p');p.textContent=mode==='youth'?'Your money guide. Ask questions, test ideas and make sense of everyday decisions — without the lecture.':'Your practical money guide for the simulator, UK financial concepts and the decisions behind them.';
     if(season){const seasonal=document.createElement('p');seasonal.className='penny-chat-disclaimer';seasonal.textContent=season+' · '+(mode==='youth'?'Small choices add up.':'A fresh prompt for this time of year.');introCopy.append(h,p,seasonal);}else introCopy.append(h,p);
-    intro.append(pipArt,introCopy);shell.append(intro);
+    intro.append(pennyArt,introCopy);shell.append(intro);
     const disclaimer=document.createElement('p');disclaimer.className='penny-chat-disclaimer';
     disclaimer.textContent='Penny provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
     shell.append(disclaimer);
