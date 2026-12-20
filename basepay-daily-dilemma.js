@@ -64,7 +64,7 @@
       ${selected===undefined?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
           <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>
-          ${counts&&total?total<30?`<p class="faint" style="margin:8px 0 5px;">${total===1?'1 person has':' '+total.toLocaleString('en-GB')+' people have'} voted: ${counts[0]} ${counts[0]===1?'vote':'votes'} for ${item.a}, ${counts[1]} for ${item.b}.</p>`:`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
+          ${counts&&total?total<30?`<p class="faint" style="margin:8px 0 5px;">${total} ${total===1?'person':'people'} voted: ${counts[0]} ${item.a}, ${counts[1]} ${item.b}.</p>`:`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
             <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
             <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`:
             `<p class="faint" style="margin:8px 0 0;">Your answer is saved on this device. The shared vote split is temporarily unavailable.</p>`}
@@ -110,7 +110,7 @@
       ctx.fillStyle='#ffffff';ctx.font='700 66px Arial';ctx.fillText('I picked',76,270);
       ctx.font='700 82px Arial';ctx.fillText((voteState?.choice===0?item.a:item.b).slice(0,34),76,410);
       ctx.fillStyle='#b9c7d0';ctx.font='42px Arial';ctx.fillText(item.q.slice(0,70),76,650);
-      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else if(total>0){ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(total+' people have voted so far',76,1000);}}
+      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else if(total>0){ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(total+(total===1?' person has':' people have')+' voted so far',76,1000);}}
       ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.pip.slice(0,65),76,1160);
       ctx.fillStyle='#8ed9b5';ctx.font='30px Arial';ctx.fillText('basepay.org.uk',76,1290);
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
