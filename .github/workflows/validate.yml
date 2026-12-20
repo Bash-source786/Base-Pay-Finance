@@ -78,7 +78,12 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert 'basepay-shell-v18' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v19' in worker, 'Interface update must invalidate the previous offline shell'
+          review=Path('basepay-review-fixes.js').read_text()
+          assert 'scrollIntoView(' not in review, 'Tab navigation must not force-scroll the page'
+          assert 'document.documentElement.scrollTop=0' not in review, 'Tab navigation must preserve document scroll position'
+          assert 'document.body.scrollTop=0' not in review, 'Tab navigation must preserve document scroll position'
+          assert '/assets/pip.webp' not in html and '/assets/pip-' not in html, 'Legacy Pip artwork must not be used'
           assert 'basepay-shell-v16' not in worker, 'Previous offline shell cache is still active'
           print('Responsive layout, safe-area, dialog and offline-cache safeguards passed')
           PY
