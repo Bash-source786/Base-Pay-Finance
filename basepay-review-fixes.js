@@ -329,7 +329,7 @@
     else if(month>=6&&month<=7)prompt='Summer plans: how would you make your money last?';
     if(!prompt)return;
     const banner=document.createElement('aside');banner.className='bp-seasonal-prompt';
-    banner.innerHTML='<span class="section-kicker">This season on BasePay</span><p></p><a href="/?dilemma='+new Date().toISOString().slice(0,10)+'">Try today’s dilemma</a>';
+    banner.innerHTML='<span class="section-kicker">This season on BasePay</span><p></p><a href="/">Try today’s dilemma</a>';banner.querySelector('a').href=window.BasePayDailyDilemma?.getLink?.()||'/?dilemma='+new Date().toISOString().slice(0,10);
     banner.querySelector('p').textContent=prompt;
     const hero=landing.querySelector('.landing-hero');if(hero)hero.insertAdjacentElement('beforebegin',banner);
     const css=document.createElement('style');css.textContent='.bp-seasonal-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 18px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.bp-seasonal-prompt .section-kicker{font-size:10px}.bp-seasonal-prompt p{margin:0;flex:1;min-width:180px;font-size:13px;color:var(--text)}.bp-seasonal-prompt a{font-size:12px;font-weight:650;color:var(--accent)}';
