@@ -197,7 +197,7 @@ button{font-family:var(--font-ui);}
 
 main{flex:1; padding:12px 14px 90px 14px; overflow-x:hidden;}
 .tabpanel{display:none;}
-.tabpanel.active{display:block; animation:fadein .15s ease;}
+ .tabpanel.active{display:block;}
 @keyframes fadein{from{opacity:0; transform:translateY(3px);} to{opacity:1; transform:translateY(0);}}
 
 .tabbar{
@@ -847,7 +847,7 @@ img,svg,video,canvas,iframe{max-width:100%}
   </div>
 
   <button class="penny-home-intro" type="button" onclick="openPennyFromLanding()" aria-label="Open Penny AI chat">
-    <img src="/assets/penny.webp" alt="" width="68" height="68" fetchpriority="high">
+    <img src="/assets/penny.svg" alt="" width="68" height="68" fetchpriority="high">
     <span><span class="section-kicker">Your AI learning companion</span><h2>Meet Penny.</h2><span class="penny-home-description">Ask questions, explore money topics and get help as you learn.</span><span class="penny-home-action">Open Penny AI chat <span aria-hidden="true">→</span></span></span>
   </button>
 
@@ -2191,7 +2191,7 @@ function renderLessonStep(id, step, selectedIndex=null){
   {pose:'presenting', title:'Here is the key idea', text:'Connect the principle to the situation. Understanding the reason will help you use it elsewhere.'},
   {pose:'encouraging', title:'Your turn to put it into practice', text:'Have a go. If you get it wrong, the explanation will help you learn.'}
  ][step];
- const pennyGuide = `<aside class="penny-lesson-guide" aria-label="Penny's lesson guidance"><img src="${window.PennyArtwork?.[pennyStep.pose] || '/assets/penny.webp'}" alt="Penny the £1 coin, ${pennyStep.pose==='analysing'?'analysing':pennyStep.pose==='encouraging'?'encouraging you':pennyStep.pose==='presenting'?'explaining an idea':'thinking with you'}" loading="lazy"><div><strong>Penny’s guide</strong><p>${pennyStep.text}</p></div></aside>`;
+ const pennyGuide = `<aside class="penny-lesson-guide" aria-label="Penny's lesson guidance"><img src="${window.PennyArtwork?.[pennyStep.pose] || '/assets/penny.svg'}" alt="Penny the £1 coin, ${pennyStep.pose==='analysing'?'analysing':pennyStep.pose==='encouraging'?'encouraging you':pennyStep.pose==='presenting'?'explaining an idea':'thinking with you'}" loading="lazy"><div><strong>Penny’s guide</strong><p>${pennyStep.text}</p></div></aside>`;
  const choice=step===2 ? selectedIndex : (state.lessonCheckpoints ?? []).find(item=>item.id===id)?.selectedIndex;
  const previousStep=step===3 && !Number.isInteger(choice) ? 1 : step-1;
  const footer=`<div class="lesson-footer">${step>0?`<button type="button" class="btn ghost" onclick="renderLessonStep(${id},${previousStep},${choice ?? 'null'})">← Back</button>`:''}<button type="button" class="btn ghost" onclick="closeModal()">${done?'Close lesson':'Save & leave'}</button></div>`;
@@ -2405,7 +2405,7 @@ function switchTab(id){
  updateMoreNavigation();
  renderTab(id);
  // The document, not the main element, owns vertical scrolling on many devices.
- window.scrollTo({top:0,left:0,behavior:'instant'});
+ // Preserve the user's scroll position when switching sections.
  const appMain=document.getElementById('app-main');
  if(appMain) appMain.scrollTop=0;
 }
