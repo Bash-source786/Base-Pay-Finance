@@ -111,6 +111,12 @@ jobs:
           assert "functions.invoke('penny-chat'" in chat, 'Penny frontend endpoint is not wired'
           assert Path('supabase/functions/penny-chat/index.ts').exists() and not Path('supabase/functions/barnaby-chat/index.ts').exists(), 'Legacy backend function path remains'
           assert not Path('barnaby.js').exists() and not Path('barnaby-chat.js').exists(), 'Legacy mascot scripts remain in the build source'
+          for asset in ['penny.webp','penny-analysing.webp','penny-encouraging.webp','penny-curious.webp']:
+              assert Path('dist/assets/'+asset).is_file(), f'Missing built Penny asset: {asset}'
+          for asset in ['/assets/penny.webp','/assets/penny-analysing.webp','/assets/penny-encouraging.webp','/assets/penny-curious.webp']:
+              assert asset in html and asset in mascot or asset in chat, f'Penny artwork path is not referenced: {asset}'
+          assert all(asset in Path('service-worker.js').read_text() for asset in ['/assets/penny.webp','/assets/penny-analysing.webp','/assets/penny-encouraging.webp','/assets/penny-curious.webp']), 'Offline cache is missing Penny artwork'
+          print('Penny build assets and offline cache checks passed')
           print('Penny mascot rename checks passed')
           print('Reach review checks passed')
           print('Completion wiring and feature checks passed')
