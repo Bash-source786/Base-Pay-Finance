@@ -115,12 +115,12 @@ button{font-family:var(--font-ui);}
 .landing-actions{position:absolute;top:18px;right:18px;z-index:5;display:flex;gap:8px;align-items:center}
 .landing-actions .btn{display:inline-flex;align-items:center;gap:7px;min-height:36px}
 .ui-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.outline-icon{display:inline-block;vertical-align:-3px;flex:0 0 auto}
-.barnaby-home-intro{width:calc(100% - 44px);max-width:624px;margin:0 auto 34px;padding:16px 22px;display:flex;align-items:center;gap:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);font:inherit;color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}.barnaby-home-intro:hover{border-color:var(--green)}.barnaby-home-intro:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.barnaby-home-action{display:flex;align-items:center;gap:7px;margin-top:10px;color:var(--green);font-size:12px;font-weight:600}
-.barnaby-home-intro img{display:block;width:68px;height:68px;object-fit:contain;flex:0 0 68px}
-#landing .barnaby-home-intro img{width:54px;height:54px;flex:0 0 54px;object-fit:contain}.barnaby-home-intro>span{display:block;flex:1;min-width:0}
-.barnaby-home-intro h2{font-size:19px;margin:3px 0 5px}
-.barnaby-home-intro p{font-size:12.5px;line-height:1.6;color:var(--text-dim);margin:0}
-@media(max-width:520px){.barnaby-home-intro{width:calc(100% - 32px);max-width:624px;margin:0 16px 28px;padding:12px 14px;gap:10px;box-sizing:border-box}.barnaby-home-intro img{width:44px;height:44px;flex:0 0 44px}#landing .barnaby-home-intro img{width:40px;height:40px;flex:0 0 40px}.barnaby-home-intro>span{min-width:0}.barnaby-home-intro h2{font-size:17px;margin:2px 0 4px}.barnaby-home-description{display:block;font-size:12px;line-height:1.45;overflow-wrap:break-word}.barnaby-home-action{margin-top:8px;font-size:11.5px}}
+.penny-home-intro{width:calc(100% - 44px);max-width:624px;margin:0 auto 34px;padding:16px 22px;display:flex;align-items:center;gap:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);font:inherit;color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}.penny-home-intro:hover{border-color:var(--green)}.penny-home-intro:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.penny-home-action{display:flex;align-items:center;gap:7px;margin-top:10px;color:var(--green);font-size:12px;font-weight:600}
+.penny-home-intro img{display:block;width:68px;height:68px;object-fit:contain;flex:0 0 68px}
+#landing .penny-home-intro img{width:54px;height:54px;flex:0 0 54px;object-fit:contain}.penny-home-intro>span{display:block;flex:1;min-width:0}
+.penny-home-intro h2{font-size:19px;margin:3px 0 5px}
+.penny-home-intro p{font-size:12.5px;line-height:1.6;color:var(--text-dim);margin:0}
+@media(max-width:520px){.penny-home-intro{width:calc(100% - 32px);max-width:624px;margin:0 16px 28px;padding:12px 14px;gap:10px;box-sizing:border-box}.penny-home-intro img{width:44px;height:44px;flex:0 0 44px}#landing .penny-home-intro img{width:40px;height:40px;flex:0 0 40px}.penny-home-intro>span{min-width:0}.penny-home-intro h2{font-size:17px;margin:2px 0 4px}.penny-home-description{display:block;font-size:12px;line-height:1.45;overflow-wrap:break-word}.penny-home-action{margin-top:8px;font-size:11.5px}}
 .landing-guide,.landing-topics{max-width:680px;margin:0 auto;padding:0 28px 34px}
 .landing-section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:14px}
 .landing-section-heading h2{font-size:20px;letter-spacing:-.5px;margin:5px 0 0}
@@ -827,9 +827,9 @@ input,select,textarea{font-size:16px}
     </aside>
   </div>
 
-  <button class="barnaby-home-intro" type="button" onclick="openBarnabyFromLanding()" aria-label="Open PIP AI chat">
+  <button class="penny-home-intro" type="button" onclick="openPennyFromLanding()" aria-label="Open Penny AI chat">
     <img src="/assets/pip.webp" alt="" width="68" height="68" fetchpriority="high">
-    <span><span class="section-kicker">Your AI learning companion</span><h2>Meet PIP.</h2><span class="barnaby-home-description">Ask questions, explore money topics and get help as you learn.</span><span class="barnaby-home-action">Open PIP AI chat <span aria-hidden="true">→</span></span></span>
+    <span><span class="section-kicker">Your AI learning companion</span><h2>Meet Penny.</h2><span class="penny-home-description">Ask questions, explore money topics and get help as you learn.</span><span class="penny-home-action">Open Penny AI chat <span aria-hidden="true">→</span></span></span>
   </button>
 
   <section class="landing-guide" aria-labelledby="guide-title">
@@ -922,7 +922,7 @@ input,select,textarea{font-size:16px}
     <div class="tabpanel" id="tab-tools"></div>
     <div class="tabpanel" id="tab-news"></div>
     <div class="tabpanel" id="tab-awards"></div>
-    <div class="tabpanel" id="tab-barnaby"></div>
+    <div class="tabpanel" id="tab-penny"></div>
   </main>
   <footer class="footer-note">
     <p>BasePay is an educational simulation. It is not financial advice.</p>
@@ -2165,18 +2165,18 @@ function renderLessonStep(id, step, selectedIndex=null){
  } else {
   content=`<div class="badge purple">${l.cat} · Practice challenge</div><h3 style="margin-top:10px;">Can you apply what you learned?</h3>${lessonStepHeader(4)}<div id="quiz-area"><p style="font-size:12.5px;font-weight:600;line-height:1.65;">${l.quiz.q}</p>${l.quiz.options.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${id},${i})">${o}</button>`).join('')}</div>`;
  }
- const barnabyStep = [
+ const pennyStep = [
   {pose:'curious', title:'Let’s understand the situation', text:'Start by noticing what is happening. You do not need to rush into a decision.'},
   {pose:'curious', title:'Think through your options', text:'Consider what each choice could mean before you select one.'},
   {pose:'analysing', title:'Let’s examine the consequences', text:'Look at the trade-offs. A choice can have benefits and drawbacks at the same time.'},
   {pose:'presenting', title:'Here is the key idea', text:'Connect the principle to the situation. Understanding the reason will help you use it elsewhere.'},
   {pose:'encouraging', title:'Your turn to put it into practice', text:'Have a go. If you get it wrong, the explanation will help you learn.'}
  ][step];
- const barnabyGuide = `<aside class="barnaby-lesson-guide" aria-label="PIP's lesson guidance"><img src="${window.BarnabyArtwork?.[barnabyStep.pose] || '/assets/pip.webp'}" alt="PIP the £1 coin, ${barnabyStep.pose==='analysing'?'analysing':barnabyStep.pose==='encouraging'?'encouraging you':barnabyStep.pose==='presenting'?'explaining an idea':'thinking with you'}" loading="lazy"><div><strong>PIP’s guide</strong><p>${barnabyStep.text}</p></div></aside>`;
+ const pennyGuide = `<aside class="penny-lesson-guide" aria-label="Penny's lesson guidance"><img src="${window.PennyArtwork?.[pennyStep.pose] || '/assets/pip.webp'}" alt="Penny the £1 coin, ${pennyStep.pose==='analysing'?'analysing':pennyStep.pose==='encouraging'?'encouraging you':pennyStep.pose==='presenting'?'explaining an idea':'thinking with you'}" loading="lazy"><div><strong>Penny’s guide</strong><p>${pennyStep.text}</p></div></aside>`;
  const choice=step===2 ? selectedIndex : (state.lessonCheckpoints ?? []).find(item=>item.id===id)?.selectedIndex;
  const previousStep=step===3 && !Number.isInteger(choice) ? 1 : step-1;
  const footer=`<div class="lesson-footer">${step>0?`<button type="button" class="btn ghost" onclick="renderLessonStep(${id},${previousStep},${choice ?? 'null'})">← Back</button>`:''}<button type="button" class="btn ghost" onclick="closeModal()">${done?'Close lesson':'Save & leave'}</button></div>`;
- openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>${done?`<div class="badge green" style="margin-bottom:8px;">${iconSVG('check',13)} Previously completed · Practise again</div>`:''}${content}${barnabyGuide}${footer}`);
+ openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>${done?`<div class="badge green" style="margin-bottom:8px;">${iconSVG('check',13)} Previously completed · Practise again</div>`:''}${content}${pennyGuide}${footer}`);
 }
 function chooseLessonScenario(id, index){ renderLessonStep(id,2,index); }
 function answerQuiz(lessonId, idx){
@@ -2349,7 +2349,7 @@ function svgGauge(value,max,color,size,sub){
 const TABS = [
  {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'missions', label:'Missions', ic:'compass'}, {id:'bank', label:'Bank', ic:'bank'}, 
  {id:'invest', label:'Invest', ic:'chart'}, {id:'property', label:'Property', ic:'house'}, {id:'credit', label:'Credit', ic:'credit'},
- {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'}, {id:'barnaby', label:'PIP', ic:'sparkles'}, 
+ {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'}, {id:'penny', label:'Penny', ic:'sparkles'}, 
 ];
 const MOBILE_PRIMARY_TABS = ['home','learn','missions','tools'];
 let currentTab='home';
@@ -2411,11 +2411,11 @@ function renderTab(id){
  else if(id==='tools') renderTools();
  else if(id==='news') renderNews();
  else if(id==='awards') renderAwards();
- else if(id==='barnaby') window.renderBarnabyChat?.();
+ else if(id==='penny') window.renderPennyChat?.();
  const panel=document.getElementById('tab-'+id);
  const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
  panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Under 18':'18+'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
- if(id!=='barnaby') window.BasePayTutorial?.render(id);
+ if(id!=='penny') window.BasePayTutorial?.render(id);
 }
 
 /* ---------------- NEXT-STEP GUIDE (Youth + Adult) ---------------- */
@@ -4019,15 +4019,15 @@ function finishLandingDestination(){
   document.getElementById('app-main')?.focus({preventScroll:true});
  }
 }
-function openBarnabyFromLanding(){
+function openPennyFromLanding(){
  landingStartMode = 'youth';
  if(state){
-  switchTab('barnaby');
+  switchTab('penny');
   document.getElementById('app-main')?.focus({preventScroll:true});
   return;
  }
  if(landingStartPromise){
-  landingDestination = 'barnaby';
+  landingDestination = 'penny';
   landingStartPromise.then(finishLandingDestination);
   return;
  }
@@ -4035,12 +4035,12 @@ function openBarnabyFromLanding(){
   // Do not bypass the explicit recovery screen for a damaged guest save.
   const modeSelection = document.getElementById('mode-selection');
   if(modeSelection && !modeSelection.classList.contains('hide')) return;
-  landingDestination = 'barnaby';
+  landingDestination = 'penny';
   landingStartPromise = startGame('youth');
   landingStartPromise.then(()=>{ landingStartPromise = null; finishLandingDestination(); });
   return;
  }
- landingDestination = 'barnaby';
+ landingDestination = 'penny';
  window.startBasePay();
 }
 async function startGame(mode){
@@ -4180,8 +4180,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <script src="/basepay-daily-dilemma.js" defer></script>
 <script src="/basepay-review-fixes.js" defer></script>
 <script src="/basepay-challenges.js" defer></script>
-<script src="/barnaby.js" defer></script>
-<script src="/barnaby-chat.js" defer></script>
+<script src="/penny.js" defer></script>
+<script src="/penny-chat.js" defer></script>
 </body>
 </html>
 
