@@ -780,6 +780,51 @@ input,select,textarea{font-size:16px}
   .landing-copy .landing-start{align-items:flex-start;flex-direction:column}
   .landing-copy .landing-start p{max-width:34ch}
 }
+
+/* Interface stability patch: prevent flex/grid overflow, clipped controls and
+   viewport-height issues across narrow phones, tablets and desktop browsers. */
+html,body{width:100%;min-width:320px;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh}
+img,svg,video,canvas,iframe{max-width:100%}
+button,input,select,textarea{max-width:100%;min-width:0}
+.wrap,#app,#app-main,main,.tabpanel,.card,.page-heading,.section-title,.card-row{min-width:0}
+.wrap{width:100%;overflow-x:clip}
+#app-main{width:100%;max-width:100%;box-sizing:border-box}
+:where(.card,.tabpanel,.field,.page-heading,.section-title,.card-row)>*{min-width:0}
+:where(.card,p,li,dd,dt,label,small,strong,span){overflow-wrap:anywhere}
+:where(input,select,textarea){box-sizing:border-box;width:100%}
+:where(.btn,.tabbtn,.subtab){white-space:normal;overflow-wrap:anywhere}
+:where(dialog,[role="dialog"]){box-sizing:border-box;max-width:calc(100vw - 24px);max-height:min(88dvh,760px);overflow:auto;overscroll-behavior:contain}
+.modal-backdrop,.bp-auth-backdrop{padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+:where(.table-wrap,.table-scroll,.responsive-table){max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+:where(.grid,.form-grid,.field-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+@media(max-width:699px){
+  html,body{min-width:320px}
+  #app-main,main{padding-left:12px;padding-right:12px}
+  .topbar{padding-left:12px;padding-right:12px}
+  .account-controls{max-width:100%;flex-wrap:wrap}
+  .stat-pills{min-width:0;max-width:100%}
+  .tabbar{left:0;right:0;width:100%;padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar-inner{width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+  .tabbtn{min-width:0;flex:1 1 0;padding-left:5px;padding-right:5px}
+  .card{padding:15px}
+  .money-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .navigation-grid{grid-template-columns:1fr}
+  .bp-auth-panel{width:100%;max-width:480px;overflow-y:auto}
+}
+@media(max-width:360px){
+  .money-overview{grid-template-columns:1fr}
+  .card{padding:12px}
+  .account-controls .btn{padding:7px;font-size:10px}
+}
+@media(min-width:700px) and (max-width:999px){
+  .tabbar-inner{justify-content:flex-start;overflow-x:auto}
+  .tabbtn{flex:0 0 auto;min-width:68px}
+}
+@media(prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+}
+
 </style>
 <script defer src="analytics-config.js"></script>
 <script defer src="analytics.js"></script>
