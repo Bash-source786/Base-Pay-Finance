@@ -110,7 +110,7 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert 'basepay-shell-v20' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v21' in worker, 'Interface update must invalidate the previous offline shell'
           assert "fetch(request, { cache: 'no-cache' })" in worker, 'Static assets must refresh before using offline cache'
           assert "Cache-Control: no-cache, no-store, must-revalidate" in Path('_headers').read_text(), 'App shell must not be cached as stale HTML'
           assert 'savedTheme' in html and "setAttribute('data-theme', theme)" in html, 'Theme must be applied before first paint'
