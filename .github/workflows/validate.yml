@@ -99,13 +99,17 @@ jobs:
           assert 'Penny is unavailable right now' in chat, 'Penny fallback must not expose setup details'
           mascot=Path('penny.js').read_text()
           chat=Path('penny-chat.js').read_text()
-          edge=Path('supabase/functions/barnaby-chat/index.ts').read_text()
+          edge=Path('supabase/functions/penny-chat/index.ts').read_text()
           assert 'Meet Penny.' in html and 'id="tab-penny"' in html, 'Penny landing identity or chat tab missing'
           assert 'renderPennyChat' in html and 'PennyArtwork' in html, 'Penny chat or artwork wiring missing'
           assert 'PIP' not in html and 'Barnaby' not in html and 'barnaby' not in html, 'Legacy mascot name remains in the app shell'
           assert 'I’m Penny.' in mascot and 'PIP' not in mascot and 'Barnaby' not in mascot, 'Mascot guide identity is inconsistent'
           assert 'Hello, I\'m Penny.' in chat and 'PIP' not in chat and 'Barnaby' not in chat, 'Chat identity is inconsistent'
           assert 'You are Penny' in edge and 'PIP' not in edge, 'AI assistant instructions still use the old name'
+          assert 'PENNY_CONFIGURATION_MISSING' in edge and 'Penny_CONFIGURATION_MISSING' not in edge, 'Penny configuration error code is inconsistent'
+          assert "Deno.env.get('PENNY_MODEL')" in edge or 'Deno.env.get("PENNY_MODEL")' in edge, 'Penny model configuration is missing'
+          assert "functions.invoke('penny-chat'" in chat, 'Penny frontend endpoint is not wired'
+          assert Path('supabase/functions/penny-chat/index.ts').exists() and not Path('supabase/functions/barnaby-chat/index.ts').exists(), 'Legacy backend function path remains'
           assert not Path('barnaby.js').exists() and not Path('barnaby-chat.js').exists(), 'Legacy mascot scripts remain in the build source'
           print('Penny mascot rename checks passed')
           print('Reach review checks passed')
