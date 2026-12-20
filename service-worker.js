@@ -1,4 +1,4 @@
-const CACHE_NAME = 'basepay-shell-v19';
+const CACHE_NAME = 'basepay-shell-v20';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
@@ -22,8 +22,10 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match(request).then(cached => cached || caches.match('/index.html'))));
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+  // Network-first keeps updated scripts, artwork and styles from being hidden by an old cache.
+  // A cached copy is used only when the device is offline or the request fails.
+  event.respondWith(fetch(request, { cache: 'no-cache' }).then(response => {
     if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
     return response;
-  })));
+  }).catch(() => caches.match(request)));
 });
