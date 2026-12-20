@@ -13,10 +13,10 @@
 <script>
   // Apply the saved palette before the first paint to prevent a dark/light flash.
   (() => {
-    let theme = 'dark';
-    try { theme = localStorage.getItem('capitolRiseTheme') || 'dark'; } catch (_) {}
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('capitolRiseTheme'); } catch (_) {}
+    let theme = savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     if (!['dark','light','pink','sage','lavender'].includes(theme)) theme = 'dark';
-    if (!localStorage.getItem('capitolRiseTheme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
     document.documentElement.setAttribute('data-theme', theme);
   })();
 </script>
