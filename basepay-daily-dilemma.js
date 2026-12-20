@@ -29,7 +29,8 @@
   };
   const dayIndex = key => Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
-  const today=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?requestedDate:dayKey();
+  const dateCandidate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?new Date(requestedDate+'T00:00:00Z'):null;
+  const today=dateCandidate && !Number.isNaN(dateCandidate.getTime()) && dateCandidate.toISOString().slice(0,10)===requestedDate ? requestedDate : dayKey();
   const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
   const pickedByFriend=new URLSearchParams(location.search).get('picked');
   const yesterday=new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10);
@@ -63,7 +64,7 @@
       ${selected===undefined?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
           <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>
-          ${counts&&total?`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
+          ${counts&&total?total<30?`<p class="faint" style="margin:8px 0 5px;">${total===1?'1 person has':' '+total.toLocaleString('en-GB')+' people have'} voted: ${counts[0]} ${counts[0]===1?'vote':'votes'} for ${item.a}, ${counts[1]} for ${item.b}.</p>`:`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
             <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
             <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`:
             `<p class="faint" style="margin:8px 0 0;">Your answer is saved on this device. The shared vote split is temporarily unavailable.</p>`}
@@ -109,7 +110,7 @@
       ctx.fillStyle='#ffffff';ctx.font='700 66px Arial';ctx.fillText('I picked',76,270);
       ctx.font='700 82px Arial';ctx.fillText((voteState?.choice===0?item.a:item.b).slice(0,34),76,410);
       ctx.fillStyle='#b9c7d0';ctx.font='42px Arial';ctx.fillText(item.q.slice(0,70),76,650);
-      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}}
+      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else if(total>0){ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(total+' people have voted so far',76,1000);}}
       ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.pip.slice(0,65),76,1160);
       ctx.fillStyle='#8ed9b5';ctx.font='30px Arial';ctx.fillText('basepay.org.uk',76,1290);
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
@@ -142,7 +143,18 @@
     window.renderHome=function(){oldRenderHome();const home=document.getElementById('tab-home');if(!home||home.querySelector('#bp-daily-dilemma'))return;const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentHTML('afterend','<div id="bp-daily-dilemma"></div>');else home.insertAdjacentHTML('afterbegin','<div id="bp-daily-dilemma"></div>');loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}host.innerHTML=cardMarkup();bind();}});};
   }
   window.BasePayDailyDilemma={getLink:deepLink};
-  window.addEventListener('DOMContentLoaded',()=>{
-    if(new URLSearchParams(location.search).has('dilemma')) window.basepayTrack?.('dilemma_link_open',{dilemma_date:today});
-  });
+  function openStandaloneDilemma(){
+    const params=new URLSearchParams(location.search);
+    if(!params.has('dilemma')||document.getElementById('bp-dilemma-standalone'))return;
+    document.getElementById('landing')?.classList.add('hide');
+    document.getElementById('app')?.classList.add('hide');
+    const page=document.createElement('main');page.id='bp-dilemma-standalone';
+    page.innerHTML='<header><a href="/" aria-label="BasePay home">BASEPAY</a><span>DAILY MONEY DILEMMA</span></header><section class="bp-dilemma-intro"><p class="section-kicker">A small decision. A useful conversation.</p><h1>What would you do?</h1><p>Vote as a guest. No account, real money or public ranking.</p></section><div id="bp-daily-dilemma"></div><p class="bp-dilemma-back"><a href="/">Explore the BasePay simulator</a></p>';
+    const style=document.createElement('style');style.textContent='#bp-dilemma-standalone{max-width:760px;margin:0 auto;padding:24px 18px 48px;min-height:100vh;color:var(--text,#18231f)}#bp-dilemma-standalone header{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0 30px;border-bottom:1px solid var(--border,#dce3df);font-size:11px;letter-spacing:.12em}#bp-dilemma-standalone header a{font-weight:800;color:inherit;text-decoration:none}#bp-dilemma-standalone header span{color:var(--text-dim,#65716b)}.bp-dilemma-intro{padding:34px 0 14px}.bp-dilemma-intro h1{font-size:clamp(30px,7vw,48px);letter-spacing:-.04em;margin:8px 0}.bp-dilemma-intro p:last-child{color:var(--text-dim,#65716b)}.bp-dilemma-back{margin-top:20px;font-size:13px}#bp-dilemma-standalone .bp-dilemma{margin:0}';document.head.append(style);document.querySelector('.wrap')?.prepend(page);
+    document.title='Daily Money Dilemma | BasePay';
+    const description=document.querySelector('meta[name="description"]');if(description)description.content='Vote on a real-life money decision with BasePay. Free financial learning for ages 13–20, using simulated money.';
+    window.basepayTrack?.('dilemma_link_open',{dilemma_date:today});
+    loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){host.innerHTML=cardMarkup();bind();}});
+  }
+  window.addEventListener('DOMContentLoaded',openStandaloneDilemma);
 })();
