@@ -58,9 +58,9 @@
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(!blob)return;
       const file=new File([blob],'basepay-progress.png',{type:'image/png'});
-      if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'My BasePay progress',text:subtitle,url,files:[file]});return;}catch(e){if(e?.name==='AbortError')return;}}
+      if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'My BasePay progress',text:subtitle,url,files:[file]});window.toast?.('Share sheet opened.','success');return;}catch(e){if(e?.name==='AbortError')return;}}
       const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-progress.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-      try{await navigator.clipboard.writeText(url);}catch(_){}
+      try{await navigator.clipboard.writeText(url);window.toast?.('Share card saved and link copied.','success');}catch(_){window.toast?.('Share card saved. You can share the downloaded image.','info');}
     }
   };
   const originalToast = toast;
@@ -316,4 +316,23 @@
     @media(max-width:540px){.modal-backdrop{align-items:flex-end}.modal-sheet{width:100%;max-height:88dvh;border-radius:18px 18px 0 0}}
   `;
   document.head.appendChild(style);
+
+  // A restrained, date-aware seasonal prompt on the public landing page.
+  window.addEventListener('DOMContentLoaded',()=>{
+    const landing=document.getElementById('landing');
+    if(!landing||landing.querySelector('.bp-seasonal-prompt'))return;
+    const now=new Date(),month=now.getMonth(),day=now.getDate();
+    let prompt='';
+    if(month===11&&day>=1)prompt='Christmas money: gifts now or save some for January?';
+    else if(month===0)prompt='A new year, a fresh budget: what is one money habit to practise?';
+    else if(month>=3&&month<=4)prompt='Exam season: how would you balance revision, work and spending?';
+    else if(month>=6&&month<=7)prompt='Summer plans: how would you make your money last?';
+    if(!prompt)return;
+    const banner=document.createElement('aside');banner.className='bp-seasonal-prompt';
+    banner.innerHTML='<span class="section-kicker">This season on BasePay</span><p></p><a href="/?dilemma='+new Date().toISOString().slice(0,10)+'">Try today’s dilemma</a>';
+    banner.querySelector('p').textContent=prompt;
+    const hero=landing.querySelector('.landing-hero');if(hero)hero.insertAdjacentElement('beforebegin',banner);
+    const css=document.createElement('style');css.textContent='.bp-seasonal-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 18px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.bp-seasonal-prompt .section-kicker{font-size:10px}.bp-seasonal-prompt p{margin:0;flex:1;min-width:180px;font-size:13px;color:var(--text)}.bp-seasonal-prompt a{font-size:12px;font-weight:650;color:var(--accent)}';
+    document.head.append(css);
+  });
 })();
