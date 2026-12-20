@@ -110,12 +110,20 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert 'basepay-shell-v19' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v20' in worker, 'Interface update must invalidate the previous offline shell'
+          assert "fetch(request, { cache: 'no-cache' })" in worker, 'Static assets must refresh before using offline cache'
+          assert "Cache-Control: no-cache, no-store, must-revalidate" in Path('_headers').read_text(), 'App shell must not be cached as stale HTML'
+          assert 'savedTheme' in html and "setAttribute('data-theme', theme)" in html, 'Theme must be applied before first paint'
+          assert html.index('setAttribute(\'data-theme\', theme)') < html.index('<style>'), 'Theme prepaint script must run before styles'
           review=Path('basepay-review-fixes.js').read_text()
           assert 'scrollIntoView(' not in review, 'Tab navigation must not force-scroll the page'
           assert 'document.documentElement.scrollTop=0' not in review, 'Tab navigation must preserve document scroll position'
           assert 'document.body.scrollTop=0' not in review, 'Tab navigation must preserve document scroll position'
-          assert '/assets/pip.webp' not in html and '/assets/pip-' not in html, 'Legacy Pip artwork must not be used'
+          assert '/assets/pip.webp' not in html.lower() and '/assets/pip-' not in html.lower(), 'Legacy Pip artwork must not be used'
+          for stale_label in ['Meet PIP.', 'Open PIP AI chat', 'Your AI learning companion']:
+              assert stale_label not in html, f'Legacy landing copy remains: {stale_label}'
+          for asset in ['/assets/penny.svg']:
+              assert html.count(asset) >= 1 and asset in worker, f'Penny artwork is not consistently referenced: {asset}'
           assert 'basepay-shell-v16' not in worker, 'Previous offline shell cache is still active'
           print('Responsive layout, safe-area, dialog and offline-cache safeguards passed')
           PY
