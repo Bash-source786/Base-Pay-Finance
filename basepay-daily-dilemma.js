@@ -116,11 +116,11 @@
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(blob){
         const file=new File([blob],'basepay-daily-dilemma.png',{type:'image/png'});
-        if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'BasePay Daily Dilemma',text,url,files:[file]});return;}catch(e){if(e?.name==='AbortError')return;}}
+        if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'BasePay Daily Dilemma',text,url,files:[file]});window.toast?.('Dilemma shared.','success');return;}catch(e){if(e?.name==='AbortError')return;}}
         const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-daily-dilemma.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
       }
     }
-    try{await navigator.clipboard.writeText(text+' '+url);window.toast?.('Share card saved and link copied.','success');}catch(_){window.toast?.('Share card saved. Link: '+url,'info');}
+    try{await navigator.clipboard.writeText(text+' '+url);window.toast?.('Share card saved and link copied.','success');}catch(_){window.toast?.('Share card saved. Copy this link to share: '+url,'info');}
   }
   function bind(){
     document.querySelectorAll('#bp-daily-dilemma [data-choice]').forEach(b=>b.addEventListener('click',()=>vote(Number(b.dataset.choice))));
