@@ -91,12 +91,12 @@ jobs:
               assert feature in completion, f'Missing feature: {feature}'
           assert 'LESSON_STEPS.splice' in completion, 'Applied learning stages missing'
           dilemma=Path('basepay-daily-dilemma.js').read_text()
-          chat=Path('barnaby-chat.js').read_text()
+          chat=Path('penny-chat.js').read_text()
           assert 'total<30' in dilemma and 'total>=30' in dilemma, 'Daily Dilemma low-vote display rules missing'
           assert 'bp-dilemma-standalone' in dilemma, 'Direct guest dilemma landing missing'
           assert 'bp-challenge-standalone' in Path('basepay-challenges.js').read_text(), 'Direct guest challenge landing missing'
-          assert 'if(!signedIn())' in chat, 'Guest PIP chat must be hidden until available'
-          assert 'PIP is unavailable right now' in chat, 'PIP fallback must not expose setup details'
+          assert 'if(!signedIn())' in chat, 'Guest Penny chat must be hidden until available'
+          assert 'Penny is unavailable right now' in chat, 'Penny fallback must not expose setup details'
           print('Reach review checks passed')
           print('Completion wiring and feature checks passed')
           PY
