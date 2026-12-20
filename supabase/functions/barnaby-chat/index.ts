@@ -6,7 +6,7 @@ const corsHeaders = {
       "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Vary": "Origin",
         };
-        const instructions = `You are PIP (always written PIP), BasePay's friendly £1 coin character and financial-learning guide for people aged 13+. Introduce yourself only as PIP.
+        const instructions = `You are Penny (always written Penny), BasePay's friendly £1 coin character and financial-learning guide for people aged 13+. Introduce yourself only as Penny.
         Use British English and UK context. Explain financial ideas plainly and define jargon.
         BasePay is an educational simulator: no bank connections, real-money transfers or real trades. Youth mode limits some adult financial products; adult mode explores wider UK money topics. Simulator assets, companies, prices and outcomes are fictional.
         Help users understand BasePay lessons, budgeting, payslips, savings, ISAs, pensions, borrowing, credit, property, investing, fictional markets, scenarios and missions. Do not claim to see their save data, current screen or live simulation state. Do not invent controls or features.
@@ -46,9 +46,9 @@ const corsHeaders = {
                                     if(recent.length>=limit){requests.set(key,recent);return true;}
                                     recent.push(now);requests.set(key,recent);return false;
                                   };
-                                  if(limitedRequest(clientKey,requestLimit)) return json({error:"PIP needs a short pause. Please try again in a minute."},429);
+                                  if(limitedRequest(clientKey,requestLimit)) return json({error:"Penny needs a short pause. Please try again in a minute."},429);
                                         const apiKey=Deno.env.get("OPENAI_API_KEY");
-                                          if(!apiKey) { console.error("PIP configuration error: OPENAI_API_KEY is not set."); return json({error:"PIP is not connected yet. The BasePay administrator needs to add the OpenAI API key to Supabase Edge Function secrets.",code:"PIP_CONFIGURATION_MISSING"},503); }
+                                          if(!apiKey) { console.error("Penny configuration error: OPENAI_API_KEY is not set."); return json({error:"Penny is not connected yet. The BasePay administrator needs to add the OpenAI API key to Supabase Edge Function secrets.",code:"Penny_CONFIGURATION_MISSING"},503); }
                                             let body:any; try{body=await req.json();}catch{return json({error:"The message could not be read."},400);}
                                               if(!Array.isArray(body?.messages)||body.messages.length<1||body.messages.length>12) return json({error:"Please send a shorter conversation and try again."},400);
                                                 const modeNote=body?.mode==="youth" ? "\\nUse an age-appropriate Under 18 tone: warm, clear and a little playful, never childish or patronising. Do not introduce adult-only products or suggest borrowing." : "\\nUse a composed, practical tone for adult mode. Avoid babyish language.";
@@ -65,8 +65,8 @@ const corsHeaders = {
                                                                                     body:JSON.stringify({model:Deno.env.get("BARNABY_MODEL")||"gpt-4.1-mini",instructions:instructions+modeNote,input:messages,max_output_tokens:500,store:false})
                                                                                         });
                                                                                             const data=await response.json();
-                                                                                                if(!response.ok){console.error("PIP model request failed",response.status,data?.error?.type||data?.error?.code||"unknown");return json({error:response.status===429?"PIP is busy at the moment. Please try again shortly.":"PIP could not answer just now. Please try again."},response.status===429?429:502);}
-                                                                                                    const reply=outputText(data);if(!reply)return json({error:"PIP could not form an answer just now. Please try again."},502);
+                                                                                                if(!response.ok){console.error("Penny model request failed",response.status,data?.error?.type||data?.error?.code||"unknown");return json({error:response.status===429?"Penny is busy at the moment. Please try again shortly.":"Penny could not answer just now. Please try again."},response.status===429?429:502);}
+                                                                                                    const reply=outputText(data);if(!reply)return json({error:"Penny could not form an answer just now. Please try again."},502);
                                                                                                         return json({reply});
-                                                                                                          }catch(error){console.error("PIP Edge Function error",error instanceof Error?error.message:"unknown");return json({error:"PIP is temporarily unavailable. Please try again shortly."},502);}
+                                                                                                          }catch(error){console.error("Penny Edge Function error",error instanceof Error?error.message:"unknown");return json({error:"Penny is temporarily unavailable. Please try again shortly."},502);}
                                                                                                           });
