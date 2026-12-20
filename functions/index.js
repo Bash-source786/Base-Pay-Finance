@@ -35,6 +35,8 @@ export async function onRequest(context) {
   html = html.replace(/<meta property="og:description"[^>]*>/i, meta('property="og:description"', description));
   html = html.replace(/<meta name="twitter:title"[^>]*>/i, meta('name="twitter:title"', title));
   html = html.replace(/<meta name="twitter:description"[^>]*>/i, meta('name="twitter:description"', description));
+  html = html.replace(/<meta property="og:image:alt"[^>]*>/i, meta('property="og:image:alt"', 'Daily Dilemma: ' + item.q));
+  html = html.replace(/<meta name="twitter:image:alt"[^>]*>/i, meta('name="twitter:image:alt"', 'Daily Dilemma: ' + item.q));
   const canonical = url.origin + '/?dilemma=' + encodeURIComponent(requested);
   html = html.replace(/<meta property="og:url"[^>]*>/i, meta('property="og:url"', canonical));
   html = html.replace(/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '">');
