@@ -70,6 +70,38 @@ jobs:
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
           test -f functions/index.js || { echo 'Missing dynamic dilemma metadata function'; exit 1; }
+      - name: Check HTML structure and local assets
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.ids=set(); self.duplicates=[]; self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  ident=attrs.get('id')
+                  if ident:
+                      if ident in self.ids: self.duplicates.append(ident)
+                      self.ids.add(ident)
+                  for key in ('src','href'):
+                      value=attrs.get(key,'').strip()
+                      if value and not value.startswith(('#','data:','mailto:','tel:','javascript:')):
+                          url=urlsplit(value)
+                          if not url.scheme and not url.netloc:
+                              self.refs.append(url.path.lstrip('/'))
+          source=Path('index.html').read_text()
+          audit=Audit(); audit.feed(source)
+          if audit.duplicates:
+              raise SystemExit('Duplicate HTML IDs: '+', '.join(sorted(set(audit.duplicates))))
+          missing=sorted({ref for ref in audit.refs if ref and ref not in ('.','/') and not Path(ref).is_file()})
+          if missing:
+              raise SystemExit('Missing local landing-page assets/links: '+', '.join(missing))
+          for old in ['assets/pip.webp','assets/pip-analysing.webp','assets/pip-curious.webp','assets/pip-encouraging.webp']:
+              if Path(old).exists(): raise SystemExit('Unused legacy artwork remains: '+old)
+          print(f'Landing page has {len(audit.ids)} unique IDs and all local references resolve.')
+          PY
       - name: Check responsive interface safeguards
         run: |
           python3 - <<'PY'
