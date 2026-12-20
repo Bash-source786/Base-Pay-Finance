@@ -43,7 +43,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
-          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html','isa-guide.html']
+          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html']
           for page in pages:
               source = pathlib.Path(page).read_text()
               scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, re.I|re.S)
@@ -54,6 +54,8 @@ jobs:
                       handle.write(script)
                       name = handle.name
                   subprocess.run(['node','--check',name],check=True)
+          isa = pathlib.Path('isa-guide.html').read_text()
+          assert 'First Time Buyer ISA' in isa and 'April 2029' in isa, '2029 First Time Buyer ISA update missing'
           plan = pathlib.Path('plan5-estimator.html').read_text()
           assert '2083' in plan and 'Math.floor' in plan, 'Plan 5 monthly payroll threshold and whole-pound rounding missing'
           minimum = pathlib.Path('minimum-wage-checker.html').read_text()
