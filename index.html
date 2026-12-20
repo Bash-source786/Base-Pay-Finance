@@ -792,7 +792,7 @@ button,input,select,textarea{max-width:100%;min-width:0}
 #app-main{width:100%;max-width:100%;box-sizing:border-box}
 :where(.card,.tabpanel,.field,.page-heading,.section-title,.card-row)>*{min-width:0}
 :where(.card,p,li,dd,dt,label,small,strong,span){overflow-wrap:anywhere}
-:where(input,select,textarea){box-sizing:border-box;width:100%}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]),select,textarea){box-sizing:border-box;width:100%}
 :where(.btn,.tabbtn,.subtab){white-space:normal;overflow-wrap:anywhere}
 :where(dialog,[role="dialog"]){box-sizing:border-box;max-width:calc(100vw - 24px);max-height:min(88dvh,760px);overflow:auto;overscroll-behavior:contain}
 .modal-backdrop,.bp-auth-backdrop{padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
