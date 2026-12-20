@@ -82,8 +82,7 @@
     if(voteState){
       const db=getClient(),id=voterId();
       if(db&&id){
-        const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});
-        if(!error&&data) voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+        try{const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
       }
     }
   }
@@ -94,8 +93,7 @@
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
     const db=getClient(),id=voterId();
     if(db&&id){
-      const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});
-      if(!error&&data) voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+      try{const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
     }
     render();
   }
@@ -154,7 +152,7 @@
     document.title='Daily Money Dilemma | BasePay';
     const description=document.querySelector('meta[name="description"]');if(description)description.content='Vote on a real-life money decision with BasePay. Free financial learning for ages 13–20, using simulated money.';
     window.basepayTrack?.('dilemma_link_open',{dilemma_date:today});
-    loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){host.innerHTML=cardMarkup();bind();}});
+    loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){host.outerHTML=cardMarkup();bind();}});
   }
   window.addEventListener('DOMContentLoaded',openStandaloneDilemma);
 })();
