@@ -61,6 +61,11 @@ This status file records what has actually been committed and what still needs l
 9. Add a durable server-side rate limiter for PIP if guest traffic grows; the current Edge Function map is instance-local.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
-## Deployment note
+## Deployment note — 20 December 2026
 
-The public site snapshot has not yet been confirmed to show this latest build. If Cloudflare Pages is connected to the main branch with build command node scripts/build.mjs and output directory dist, it should publish automatically after the GitHub push. If it does not, check the latest Pages deployment log and the configured production branch/build command.
+- The GitHub repository's automatic Pages workflow successfully published commit `4cc4fc9c9623b7dae26450a13c024d0966926a7f` to `https://bash-source786.github.io/Base-Pay-Finance/`. This is a separate GitHub Pages address, not proof that the custom production domain has updated.
+- The intended production host for `https://basepay.org.uk` is Cloudflare Pages. The expected build command is `node scripts/build.mjs` and the output directory is `dist`; the Cloudflare Pages Functions handler is in `functions/index.js`.
+- The custom domain was still returning an older indexed snapshot during the 20 December review, and the newly added calculator URLs could not be independently opened there. Cloudflare deployment status and custom-domain routing therefore remain unverified.
+- Do not change DNS or add a GitHub Pages CNAME as a workaround: that could take the production domain away from its intended Cloudflare host.
+- Before announcing the release, inspect the Cloudflare Pages production deployment for the latest `main` commit, confirm the build command/output directory, then test `/`, `/plan5-estimator.html`, `/payslip-checker.html`, `/minimum-wage-checker.html`, `/isa-guide.html` and a dated `/?dilemma=YYYY-MM-DD` link on a real phone and desktop.
+- GitHub automated validation is being extended to syntax-check each standalone calculator/guide and assert the current Plan 5 and minimum-wage figures.
