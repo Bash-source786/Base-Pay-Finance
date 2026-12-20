@@ -46,7 +46,7 @@ jobs:
           pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html','isa-guide.html']
           for page in pages:
               source = pathlib.Path(page).read_text()
-              scripts = re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>', source, re.I)
+              scripts = re.findall(r'<script\b[^>]*>([\s\S]*?)</script>', source, re.I)
               if not scripts:
                   raise SystemExit(f'No inline script found in {page}')
               for script in scripts:
