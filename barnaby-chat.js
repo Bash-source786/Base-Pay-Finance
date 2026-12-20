@@ -72,7 +72,12 @@
     disclaimer.textContent='PIP provides educational explanations, not personal financial advice. He may not have the latest rates or rules. Do not share passwords, bank details or other private information. This chat is kept in this page only and is not saved to your BasePay account.';
     shell.append(disclaimer);
 
-    const guestNote=document.createElement('p');guestNote.className='barnaby-chat-disclaimer';guestNote.textContent=signedIn()?'Signed-in chat is rate-limited.':'Guest chat is available with a short usage limit. Your conversation is not saved.';shell.append(guestNote);
+    const guestNote=document.createElement('p');guestNote.className='barnaby-chat-disclaimer';guestNote.textContent=signedIn()?'Signed-in chat is rate-limited.':'PIP chat is available when you sign in. You can still explore BasePay without an account.';shell.append(guestNote);
+    if(!signedIn()){
+      const signIn=document.createElement('section');signIn.className='barnaby-chat-signin';
+      signIn.innerHTML='<h2>Sign in to chat with PIP</h2><p>Guest access to the chat is paused. You can continue using the simulator, lessons and Daily Dilemma without signing in.</p><button type="button" class="btn primary">Sign in</button>';
+      signIn.querySelector('button').addEventListener('click',()=>window.openBasePayAuth?.());shell.append(signIn);panel.append(shell);return;
+    }
 
     const prompts=document.createElement('div');prompts.className='barnaby-chat-prompts';
     [['Explain APR','What does APR mean, and why does it matter when borrowing?'],['Understand ISAs','Explain the difference between a Cash ISA and a Stocks & Shares ISA.'],['Help with a simulation','How should I think through a decision in the BasePay simulator?']].forEach(([label,value])=>{
@@ -122,10 +127,10 @@
     }catch(error){
       history.pop();
       typing.textContent=error?.code==='PIP_CONFIGURATION_MISSING'
-        ?'PIP is not connected yet. The BasePay administrator needs to add the OpenAI API key in Supabase before chat can work.'
+        ?'PIP is unavailable right now. Please try again later.'
         :(error?.message||'PIP is unavailable at the moment. Please try again shortly.');
       typing.classList.add('system');
-      if(status)status.textContent=error?.code==='PIP_CONFIGURATION_MISSING'?'PIP setup is incomplete.':'Could not send message. Your question is still in the box so you can retry.';
+      if(status)status.textContent='PIP could not reply just now. Please try again later.';
       input.value=text;
     }finally{
       busy=false;send.disabled=false;send.textContent='Send';log.scrollTop=log.scrollHeight;input.focus();
