@@ -2,10 +2,10 @@
 (() => {
   'use strict';
   const art = {
-    presenting: '/assets/pip.webp',
-    analysing: '/assets/pip-analysing.webp',
-    encouraging: '/assets/pip-encouraging.webp',
-    curious: '/assets/pip-curious.webp'
+    presenting: '/assets/penny.webp',
+    analysing: '/assets/penny-analysing.webp',
+    encouraging: '/assets/penny-encouraging.webp',
+    curious: '/assets/penny-curious.webp'
   };
   const lessons = {
     'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m Penny. Explore BasePay at your own pace, learn how everyday money decisions work and ask questions whenever you need a hand.'},
