@@ -100,15 +100,6 @@
     panel.querySelectorAll(':scope > .page-heading').forEach(node=>node.remove());
     const result = originalRenderTab(id);
     panel.querySelectorAll(':scope > .page-heading').forEach((node,index)=>{if(index>0)node.remove();});
-    requestAnimationFrame(()=>{
-      const active=document.querySelector('.tabpanel.active');
-      if(active!==panel) return;
-      document.documentElement.scrollTop=0;
-      document.body.scrollTop=0;
-      const main=document.getElementById('app-main');
-      if(main) main.scrollTop=0;
-      panel.scrollIntoView({block:'start',behavior:'instant'});
-    });
     return result;
   };
 
