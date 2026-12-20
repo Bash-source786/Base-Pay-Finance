@@ -70,6 +70,18 @@ jobs:
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
           test -f functions/index.js || { echo 'Missing dynamic dilemma metadata function'; exit 1; }
+      - name: Check responsive interface safeguards
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          worker=Path('service-worker.js').read_text()
+          for rule in ['overflow-x:clip','min-height:100dvh','max-height:min(88dvh,760px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(min-width:700px) and (max-width:999px)']:
+              assert rule in html, f'Missing interface safeguard: {rule}'
+          assert 'basepay-shell-v17' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v16' not in worker, 'Previous offline shell cache is still active'
+          print('Responsive layout, safe-area, dialog and offline-cache safeguards passed')
+          PY
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
