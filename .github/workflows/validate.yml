@@ -42,9 +42,10 @@ jobs:
       - name: Build Cloudflare Pages output
         run: |
           node scripts/build.mjs
-          for file in basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html _redirects; do
+          for file in basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html plan5-estimator.html payslip-checker.html minimum-wage-checker.html isa-guide.html _redirects; do
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
+          test -f functions/index.js || { echo 'Missing dynamic dilemma metadata function'; exit 1; }
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
@@ -65,5 +66,13 @@ jobs:
           for feature in ['Understanding Student Finance','Renting Your First Home','Overdraft cost simulator','answerAppliedQuiz','Choosing your first account']:
               assert feature in completion, f'Missing feature: {feature}'
           assert 'LESSON_STEPS.splice' in completion, 'Applied learning stages missing'
+          dilemma=Path('basepay-daily-dilemma.js').read_text()
+          chat=Path('barnaby-chat.js').read_text()
+          assert 'total<30' in dilemma and 'total>=30' in dilemma, 'Daily Dilemma low-vote display rules missing'
+          assert 'bp-dilemma-standalone' in dilemma, 'Direct guest dilemma landing missing'
+          assert 'bp-challenge-standalone' in Path('basepay-challenges.js').read_text(), 'Direct guest challenge landing missing'
+          assert 'if(!signedIn())' in chat, 'Guest PIP chat must be hidden until available'
+          assert 'PIP is unavailable right now' in chat, 'PIP fallback must not expose setup details'
+          print('Reach review checks passed')
           print('Completion wiring and feature checks passed')
           PY

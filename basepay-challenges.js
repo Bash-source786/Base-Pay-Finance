@@ -44,7 +44,7 @@
     const url=challengeUrl(score);
     window.basepayTrack?.(incoming?'challenge_reshared':'challenge_created',{challenge_id:'starter',score});
     const text='I scored '+score+'/3 on this BasePay money challenge. Can you beat it?';
-    if(navigator.share){try{await navigator.share({title:'BasePay friend challenge',text,url});return;}catch(e){if(e?.name==='AbortError')return;}}
+    if(navigator.share){try{await navigator.share({title:'BasePay friend challenge',text,url});window.toast?.('Challenge shared.','success');return;}catch(e){if(e?.name==='AbortError')return;}}
     try{await navigator.clipboard.writeText(text+' '+url);window.toast?.('Challenge link copied.','success');}catch(_){window.toast?.(url,'info');}
   }
   const oldRenderHome=renderHome;
@@ -60,7 +60,14 @@
     if(incoming&&!openTracked){openTracked=true;window.basepayTrack?.('challenge_opened',{challenge_id:'starter'});}
   };
   const style=document.createElement('style');
-  style.textContent='.bp-challenge-answers{display:grid;gap:8px;margin-top:12px}.bp-challenge-answer{white-space:normal;text-align:left;min-height:46px}';
+  style.textContent='.bp-challenge-answers{display:grid;gap:8px;margin-top:12px}.bp-challenge-answer{white-space:normal;text-align:left;min-height:46px}#bp-challenge-standalone{max-width:760px;margin:0 auto;padding:24px 18px 48px;min-height:100vh}#bp-challenge-standalone header{display:flex;justify-content:space-between;gap:12px;padding:8px 0 28px;border-bottom:1px solid var(--border)}#bp-challenge-standalone header a{font-weight:800;color:inherit;text-decoration:none}';
   document.head.appendChild(style);
-  if(params.get('challenge')==='starter')window.basepayTrack?.('share_link_open',{source:'challenge'});
+  if(incoming){
+    window.basepayTrack?.('share_link_open',{source:'challenge'});
+    window.addEventListener('DOMContentLoaded',()=>{
+      document.getElementById('landing')?.classList.add('hide');document.getElementById('app')?.classList.add('hide');
+      const page=document.createElement('main');page.id='bp-challenge-standalone';page.innerHTML='<header><a href="/">BASEPAY</a><span>PRIVATE FRIEND CHALLENGE</span></header><p class="section-kicker" style="margin-top:32px">A quick money decision challenge</p><h1>Same questions. Your turn.</h1><p class="muted">Play as a guest. Your result stays on this device unless you choose to share it.</p><div id="bp-private-challenge"></div><p class="faint" style="font-size:12px;margin-top:20px"><a href="/">Explore BasePay</a></p>';
+      document.querySelector('.wrap')?.prepend(page);renderCard();
+    });
+  }
 })();
