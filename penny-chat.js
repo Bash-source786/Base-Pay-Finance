@@ -126,7 +126,7 @@
       if(status)status.textContent='Conversation stays in this page only.';
     }catch(error){
       history.pop();
-      typing.textContent=error?.code==='PIP_CONFIGURATION_MISSING'
+      typing.textContent=error?.code==='PENNY_CONFIGURATION_MISSING'
         ?'Penny is unavailable right now. Please try again later.'
         :(error?.message||'Penny is unavailable at the moment. Please try again shortly.');
       typing.classList.add('system');
