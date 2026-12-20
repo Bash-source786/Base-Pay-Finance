@@ -62,7 +62,7 @@
     const mode=document.documentElement.dataset.basepayMode||'guest';
     const month=new Date().getMonth();
     const season=month===11?'Christmas money week':month===0?'January money reset':(month>=4&&month<=5)?'Exam season':(month>=6&&month<=7)?'First-job season':'';
-    const pennyArt=document.createElement('img');pennyArt.src=season==='Exam season'?'/assets/penny-analysing.webp':season==='First-job season'?'/assets/penny-curious.webp':season===''?'/assets/penny.webp':'/assets/penny-encouraging.webp';pennyArt.alt='Penny, your BasePay money guide';pennyArt.loading='eager';
+    const pennyArt=document.createElement('img');pennyArt.src='/assets/penny.svg';pennyArt.alt='Penny, your BasePay money guide';pennyArt.loading='eager';
     const introCopy=document.createElement('div');
     const h=document.createElement('h2');h.textContent='Talk to Penny';
     const p=document.createElement('p');p.textContent=mode==='youth'?'Your money guide. Ask questions, test ideas and make sense of everyday decisions — without the lecture.':'Your practical money guide for the simulator, UK financial concepts and the decisions behind them.';
