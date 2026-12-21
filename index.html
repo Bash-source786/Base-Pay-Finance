@@ -1570,12 +1570,13 @@ function totalLiquid(){
  return state.savings.balance + state.premiumBonds.balance + state.isa.cash.balance + state.isa.stocks.balance + state.isa.juniorCash.balance + state.isa.juniorStocks.balance + (state.fixedTerm? state.fixedTerm.amount:0);
 }
 function emergencyFundBalance(){
- // Count only readily accessible cash; exclude Junior ISAs, investments, Premium Bonds,
- // Lifetime ISA and fixed-term money that may be locked, volatile or slow to access.
- return Math.max(0,Number(state.cash)||0)
-  + Math.max(0,Number(state.savings.balance)||0)
-  + Math.max(0,Number(state.isa.cash.balance)||0)
-  + Math.max(0,Number(state.isa.stocks.balance)||0);
+ // Count readily accessible cash and easy-access savings. Adult ISA cash is included
+ // only in adult mode; Junior ISAs, investments, Premium Bonds, LISA and fixed-term
+ // money are excluded because they may be locked, volatile or slow to access.
+ const adultIsaCash=state.mode==='adult'
+  ? Math.max(0,Number(state.isa.cash.balance)||0)+Math.max(0,Number(state.isa.stocks.balance)||0)
+  : 0;
+ return Math.max(0,Number(state.cash)||0)+Math.max(0,Number(state.savings.balance)||0)+adultIsaCash;
 }
 function netWorth(){
  const debt = totalDebt();
@@ -2502,7 +2503,7 @@ function adultNextStep(){
  }
  if(emergencyMonths<3 && !done(3)){
   return {title:"Learn why an emergency fund comes first",
-   text:`You currently have about ${emergencyMonths.toFixed(1)} month${emergencyMonths.toFixed(1)==='1.0'?'':'s'} of expenses in easy-access savings. This estimate counts accessible cash and easy-access savings, not investments, Premium Bonds, fixed-term accounts, Lifetime ISA or Junior ISA money.`,
+   text:`You currently have about ${emergencyMonths.toFixed(1)} month${emergencyMonths.toFixed(1)==='1.0'?'':'s'} against BasePay’s illustrative ${fmt(estimateMonthlyExpenses())}/month expense benchmark. This is not a personal spending estimate; your real bills may be higher or lower. The buffer counts accessible cash and savings, not investments, Premium Bonds, fixed-term accounts, Lifetime ISA or Junior ISA money.`,
    cta:"Do 'Why the Emergency Fund Comes First'", action:'goToLesson(3)'};
  }
  if(emergencyMonths<3){
