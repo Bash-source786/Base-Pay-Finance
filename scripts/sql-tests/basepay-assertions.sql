@@ -8,14 +8,14 @@ declare
   save_count integer;
   other_count integer;
 begin
-  result := public.basepay_dilemma_vote((now() at time zone 'utc')::date, 0, auth.uid());
+  result := public.basepay_dilemma_vote((now() at time zone 'utc')::date, 0::smallint, auth.uid());
   save_count := (result->>'save_votes')::integer;
   other_count := (result->>'other_votes')::integer;
   if save_count <> 2 or other_count <> 1 then
     raise exception 'First authenticated vote expected aggregate 2/1, received %/%', save_count, other_count;
   end if;
 
-  result := public.basepay_dilemma_vote((now() at time zone 'utc')::date, 1, auth.uid());
+  result := public.basepay_dilemma_vote((now() at time zone 'utc')::date, 1::smallint, auth.uid());
   save_count := (result->>'save_votes')::integer;
   other_count := (result->>'other_votes')::integer;
   if save_count <> 1 or other_count <> 2 then
@@ -29,7 +29,7 @@ begin
   begin
     perform public.basepay_dilemma_vote(
       (now() at time zone 'utc')::date,
-      0,
+      0::smallint,
       '44444444-4444-4444-8444-444444444444'
     );
     raise exception 'Expected a mismatched voter identity to be rejected';
