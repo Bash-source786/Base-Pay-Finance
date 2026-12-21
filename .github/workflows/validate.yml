@@ -18,6 +18,8 @@ jobs:
         run: deno check --no-lock supabase/functions/penny-chat/index.ts
       - name: Test financial calculation invariants
         run: node scripts/test-finance-calculations.mjs
+      - name: Test Penny chat security and history
+        run: node scripts/test-penny-chat-security.mjs
       - name: Test property and Lifetime ISA rules
         run: node scripts/test-property-lisa.mjs
       - name: Test Daily Dilemma voting security
