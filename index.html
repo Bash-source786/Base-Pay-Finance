@@ -1919,7 +1919,7 @@ function cancelLISAFirstHomePurchase(){
  saveState();renderAll();
  toast('Planned purchase cancelled. The full amount has been returned to your LISA; no withdrawal charge was retained.');
 }
-function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainResidence,hasConveyancer){
+function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainResidence,hasConveyancer,age60Plus){
  expireLISAPendingPurchase();
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn');return;}
@@ -1954,10 +1954,15 @@ function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainRes
    : `Eligible first-home withdrawal. £${netAmount.toLocaleString('en-GB',{maximumFractionDigits:2})} is held for the matching purchase; complete within 90 days.`);
  }else{
   if(state.lisaFirstHomePending){toast('Complete or cancel your planned first-home purchase before making another LISA withdrawal.','warn');return;}
-  const penalty=amount*0.25;
   state.isa.lifetime.balance-=amount;
-  state.cash+=(amount-penalty);
-  toast(`25% withdrawal charge applied: you received £${(amount-penalty).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn');
+  if(age60Plus===true){
+   state.cash+=amount;
+   toast('No withdrawal charge applies because you are aged 60 or over.');
+  }else{
+   const penalty=amount*0.25;
+   state.cash+=(amount-penalty);
+   toast(`25% withdrawal charge applied: you received £${(amount-penalty).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn');
+  }
  }
  saveState();renderAll();
 }
@@ -3018,11 +3023,11 @@ function renderBankISAs(){
    <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-main"> I intend to live there as my main residence</label>
    <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-mortgage"> I am buying the property with a mortgage</label>
    <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-conveyancer"> A solicitor or conveyancer will handle the purchase</label>
+   <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-age-60"> I am aged 60 or over</label>
    <div class="btn-row" style="margin-top:8px;">
-    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value,document.getElementById('lisa-home-mortgage').checked,document.getElementById('lisa-first-time-buyer').checked,document.getElementById('lisa-home-main').checked,document.getElementById('lisa-home-conveyancer').checked)">Reserve first-home withdrawal</button>
-    <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'other')">Other withdrawal (25% charge)</button>
-   </div>
-   <p class="faint" style="margin-top:6px;">A qualifying purchase requires a first-time buyer, a LISA held for at least 12 months, a mortgage, a main residence and a conveyancer. Multiple withdrawals are allowed for one purchase, but it must complete within 90 days. Homes up to £450,000 have no charge; homes above £450,000 incur a 20% charge. Funds stay reserved here until you buy a property at the same price; in real life the provider pays your conveyancer directly.</p>`}
+    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value,document.getElementById('lisa-home-mortgage').checked,document.getElementById('lisa-first-time-buyer').checked,document.getElementById('lisa-home-main').checked,document.getElementById('lisa-home-conveyancer').checked,document.getElementById('lisa-age-60').checked)">Reserve first-home withdrawal</button>
+    <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'other',null,false,false,false,false,document.getElementById('lisa-age-60').checked)">Other withdrawal (25% before age 60)</button>
+   </div>   <p class="faint" style="margin-top:6px;">A qualifying purchase requires a first-time buyer, a LISA held for at least 12 months, a mortgage, a main residence and a conveyancer. Multiple withdrawals are allowed for one purchase, but it must complete within 90 days. Homes up to £450,000 have no charge; homes above £450,000 incur a 20% charge. Funds stay reserved here until you buy a property at the same price; in real life the provider pays your conveyancer directly.</p>`}
   </div>
 
   <div class="section-title"><h2>Innovative Finance ISA</h2></div>
