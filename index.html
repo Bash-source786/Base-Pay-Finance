@@ -1593,7 +1593,7 @@ function computeFinancialHealthScore(){
  const efScore = Math.min(30, (monthsCovered/3)*30);
  const debt = totalDebt(); const income = currentAnnualGross();
  const dti = income>0 ? debt/income : (debt>0?1:0);
- const debtScore = state.mode==='adult'&&state.startScenario==='student' ? 10 : Math.max(0,20-dti*40);
+ const debtScore = state.mode==='adult'&&['student','university'].includes(state.startScenario) ? 10 : Math.max(0,20-dti*40);
  const hasHabit = (state.savings.balance>0 || totalLiquid()>0 || totalInvestmentsValue()>0 || state.isa.lifetime.balance>0) ? 20 : 0;
  const divScore = Math.min(15, distinctHoldingClasses()*3.75);
  const creditProxy = state.mode==='adult' ? Math.min(15, (state.credit.score/999)*15) : 0;
