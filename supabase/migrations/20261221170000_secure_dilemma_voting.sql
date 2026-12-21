@@ -33,7 +33,7 @@ set save_votes = excluded.save_votes,
 -- voter. No anonymous role can write directly or call the vote RPC.
 revoke all on table public.basepay_dilemma_votes from public, anon, authenticated;
 grant select, insert on table public.basepay_dilemma_votes to authenticated;
-grant update (choice) on table public.basepay_dilemma_votes to authenticated;
+grant update (choice, updated_at) on table public.basepay_dilemma_votes to authenticated;
 drop policy if exists "Dilemma users read own vote" on public.basepay_dilemma_votes;
 drop policy if exists "Dilemma users insert own vote" on public.basepay_dilemma_votes;
 drop policy if exists "Dilemma users update own vote" on public.basepay_dilemma_votes;
