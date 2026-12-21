@@ -52,6 +52,11 @@
     const auth=window.BasePayAuth;
     return !!(auth?.getUser?.() && auth?.getClient?.());
   }
+  function requestHistoryForApi(){
+    const messages=history.slice(-12);
+    if(messages[0]?.role==='assistant')messages.shift();
+    return messages;
+  }
   function renderPennyChat(){
     addStyle();
     const panel=document.getElementById('tab-penny');
@@ -114,7 +119,7 @@
     const status=document.getElementById('penny-chat-status');if(status)status.textContent='Penny is thinking…';
     const typing=appendMessage(log,'assistant','Penny is thinking…');log.scrollTop=log.scrollHeight;
     try{
-      const {data,error}=await client.functions.invoke('penny-chat',{body:{messages:history.slice(-12),mode:document.documentElement.dataset.basepayMode||'guest'}});
+      const {data,error}=await client.functions.invoke('penny-chat',{body:{messages:requestHistoryForApi(),mode:document.documentElement.dataset.basepayMode||'guest'}});
       if(error){
         let detail=null;try{if(error.context?.json)detail=await error.context.json();}catch{}
         const failure=new Error(detail?.error||error.message||'Penny could not reply just now.');
