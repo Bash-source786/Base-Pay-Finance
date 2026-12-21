@@ -44,6 +44,22 @@ close(payslip.personalAllowance, 0, "Personal Allowance at £125,140");
 payslip = computePAYE(135_140, false);
 close(payslip.incomeTax, 47_016, "£135,140 additional-rate income tax");
 
+const loanWrapperMatch = reviewFixes.match(/computePAYE = function\\(annualGross, hasStudentLoan\\) \\{[\\s\\S]*?\\n  \\};/);
+if (!loanWrapperMatch) throw new Error("Missing student-loan plan wrapper");
+const loanWrapperSource = loanWrapperMatch[0].replace(/^computePAYE = /, "").replace(/;$/, "");
+const loanState = { studentLoanPlan: "plan2" };
+const computePAYEWithPlan = runInNewContext("(" + loanWrapperSource + ")", {
+  state: loanState,
+  originalComputePAYE: (gross) => ({ incomeTax: 0, ni: 0, studentLoan: 0 }),
+});
+close(computePAYEWithPlan(33_600, true).studentLoan, 379.35, "Plan 2 repayment threshold");
+loanState.studentLoanPlan = "plan5";
+close(computePAYEWithPlan(33_600, true).studentLoan, 774, "Plan 5 repayment threshold");
+loanState.studentLoanPlan = "postgraduate";
+close(computePAYEWithPlan(33_600, true).studentLoan, 756, "postgraduate loan repayment rate");
+loanState.studentLoanPlan = "plan4";
+close(computePAYEWithPlan(33_600, true).studentLoan, 0, "Plan 4 repayment below threshold");
+
 const emergencyState = {
   mode: "adult",
   cash: 100,
