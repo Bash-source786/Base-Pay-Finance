@@ -68,7 +68,7 @@ emergencyState.mode = "youth";
 close(emergencyFundBalance(), 300, "youth emergency fund excludes adult ISA and Junior ISA money");
 
 const currentAnnualGross = runInNewContext(
-  "(" + extractFunction(html, "currentAnnualGross", "\\nfunction") + ")",
+  "(" + extractFunction(html, "currentAnnualGross", "\nfunction") + ")",
   {
     state: { mode: "youth", startScenario: "youth-part-time", monthlyGross: 0 },
     window: { BasePayScenarioOptions: { youth: { "youth-part-time": { income: 420 } } } },
