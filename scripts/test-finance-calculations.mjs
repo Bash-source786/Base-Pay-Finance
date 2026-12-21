@@ -58,6 +58,23 @@ close(noPension.taxRelief, 0, "zero contribution receives no relief");
 const invalidPension = reliefAtSourceContribution(2_800, 16);
 close(invalidPension.employeeGross, 0, "invalid contribution rate is rejected");
 
+const applyLoanRepayment = runInNewContext(
+  "(" + extractFunction(html, "applyLoanRepayment", "\nfunction payday") + ")",
+);
+const missedLoan = applyLoanRepayment(1_000, 12, 100, 50);
+close(missedLoan.balance, 1_010, "loan interest accrues after a missed repayment");
+close(missedLoan.payment, 0, "missed repayment does not reduce principal");
+assert.equal(missedLoan.missed, true);
+const paidLoan = applyLoanRepayment(1_000, 12, 100, 100);
+close(paidLoan.balance, 910, "paid instalment covers interest then principal");
+close(paidLoan.payment, 100, "scheduled instalment is collected");
+assert.equal(paidLoan.missed, false);
+const finalLoanPayment = applyLoanRepayment(1_000, 12, 2_000, 2_000);
+close(finalLoanPayment.balance, 0, "final loan instalment is capped at amount owed");
+close(finalLoanPayment.payment, 1_010, "final loan payment does not overcharge");
+const invalidLoanRate = applyLoanRepayment(1_000, -1, 100, 100);
+assert.equal(invalidLoanRate.missed, true, "invalid loan APR is rejected");
+
 const loanWrapperMatch = reviewFixes.match(/computePAYE = function\(annualGross, hasStudentLoan\) \{[\s\S]*?\n  \};/);
 if (!loanWrapperMatch) throw new Error("Missing student-loan plan wrapper");
 const loanWrapperSource = loanWrapperMatch[0].replace(/^computePAYE = /, "").replace(/;$/, "");
