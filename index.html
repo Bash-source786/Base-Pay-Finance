@@ -1830,6 +1830,7 @@ function recordCreditPaymentMonth(paidCount,missedCount){
   state.credit.onTimeStreak=0;
  }else if(paid>0){
   state.credit.onTimeStreak=(state.credit.onTimeStreak||0)+1;
+  state.credit.score=Math.min(999,state.credit.score+0.4);
  }
 }
 function recalcCreditScore(){
@@ -1839,7 +1840,6 @@ function recalcCreditScore(){
   const util=state.credit.card.balance/state.credit.card.limit;
   s+=util<0.3?0.6:(util<0.7?0:-1.2);
  }
- s+=state.credit.onTimeStreak?0.4:0;
  const recentApps=(state.applications||[]).filter(d=>state.day-Number(d)<=30).length;
  s-=recentApps>1?(recentApps-1)*1.5:0;
  if(state.credit.firstProductDay)s+=Math.min(0.5,(state.day-state.credit.firstProductDay)/365*8);
