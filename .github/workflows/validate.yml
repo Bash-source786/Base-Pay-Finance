@@ -177,6 +177,8 @@ jobs:
           assert 'penny_chat_consume_limit' in edge and 'SUPABASE_SERVICE_ROLE_KEY' in edge and 'new Map' not in edge, 'Penny must use the durable database-backed rate limiter'
           assert 'SUPABASE_SECRET_KEYS' in edge and 'SUPABASE_PUBLISHABLE_KEYS' in edge, 'Penny must prefer current Supabase API key dictionaries'
           assert '[functions.penny-chat]' in Path('supabase/config.toml').read_text() and 'verify_jwt = true' in Path('supabase/config.toml').read_text(), 'Penny must require a valid Supabase JWT at the gateway'
+          rate_limit_sql = Path('supabase/migrations/20261221161912_penny_chat_durable_rate_limits.sql').read_text().lower()
+          assert 'security invoker' in rate_limit_sql and 'security definer' not in rate_limit_sql and 'to service_role' in rate_limit_sql, 'Durable rate limiter must use least-privilege invoker execution'
           assert 'sb_secret_' in edge and 'defaultApiKey' in edge, 'Penny must handle the current secret-key header contract'
           assert 'if (!userId) return json' in edge, 'Penny chat must reject unverifiable or anonymous identities'
           assert 'BARNABY_MODEL' not in edge and 'request.headers.get("x-forwarded-for")' not in edge and 'request.headers.get("x-real-ip")' not in edge, 'Legacy model fallback or untrusted forwarded IP header remains'
