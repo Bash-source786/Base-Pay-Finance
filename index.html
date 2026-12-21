@@ -1561,7 +1561,7 @@ function totalDebt(){
  state.properties.forEach(p=>d+=p.mortgageBalance);
  return d;
 }
-function currentAnnualGross(){ if(state.mode==='adult'&&['student','university'].includes(state.startScenario))return 0; return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
+function currentAnnualGross(){ if(state.mode==='adult'&&['student','university'].includes(state.startScenario))return 0; if(state.mode==='youth'&&state.startScenario==='youth-part-time')return (window.BasePayScenarioOptions?.youth?.['youth-part-time']?.income||420)*12; return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
 function estimateMonthlyExpenses(){
  // rough estimate: rent/bills proxy scaled to mode, used only for the emergency-fund gauge
  return state.mode==='adult' ? 1100 : 120;
