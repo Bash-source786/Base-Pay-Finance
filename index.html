@@ -4225,7 +4225,7 @@ function formatSaveDate(value){
  return value && Number.isFinite(date.getTime()) ? 'Saved '+date.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Saved progress';
 }
 function basepayLoadAccountFiles(slots){
- basepayClearForSignOut(false);
+ basepayClearForSignOut();
  const landing = document.getElementById('landing');
  landing.classList.add('choosing-save');
  document.getElementById('save-files').classList.remove('hide');
@@ -4299,7 +4299,7 @@ async function basepayImportOldSave(){
  resumeGame(previous);
  toast('Your previous progress was saved to save file 1.');
 }
-function basepayClearForSignOut(shouldLogoutCloud=true){
+function basepayClearForSignOut(){
  window.renderPennyChat?.();
  window.BasePayTutorial?.exit(false);
  window.BasePayBudget?.resetSession();
