@@ -93,6 +93,27 @@ const totalDebtIncludingOverdraft = runInNewContext("(" + extractFunction(html, 
 close(totalDebt(), 1_550, "net-worth debt excludes negative cash already reflected in assets");
 close(totalDebtIncludingOverdraft(), 1_650, "financial-health debt includes overdraft usage");
 
+const creditState = { mode: "adult", credit: { score: 640, onTimeStreak: 3 } };
+const recordCreditPaymentMonth = runInNewContext(
+  "(" + extractFunction(html, "recordCreditPaymentMonth", "\nfunction recalcCreditScore") + ")",
+  { state: creditState },
+);
+recordCreditPaymentMonth(1, 0);
+close(creditState.credit.score, 640, "on-time payment does not create an immediate penalty");
+assert.equal(creditState.credit.onTimeStreak, 4, "on-time repayment extends the streak");
+recordCreditPaymentMonth(0, 1);
+close(creditState.credit.score, 615, "missed repayment applies a one-off 25-point penalty");
+assert.equal(creditState.credit.onTimeStreak, 0, "missed repayment resets the on-time streak");
+recordCreditPaymentMonth(2, 2);
+close(creditState.credit.score, 565, "each missed repayment is penalised once");
+const youthCreditState = { mode: "youth", credit: { score: null, onTimeStreak: 0 } };
+const youthRecordCreditPaymentMonth = runInNewContext(
+  "(" + extractFunction(html, "recordCreditPaymentMonth", "\nfunction recalcCreditScore") + ")",
+  { state: youthCreditState },
+);
+youthRecordCreditPaymentMonth(1, 1);
+assert.equal(youthCreditState.credit.score, null, "Youth Mode has no credit score before age 18");
+
 const actionState = {
   mode: "adult",
   cash: 1_000,
