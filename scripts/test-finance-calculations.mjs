@@ -87,6 +87,7 @@ const actionSandbox = {
   toast: () => {},
   saveState: () => {},
   renderAll: () => {},
+  checkAchievements: () => {},
 };
 const payLoanExtra = runInNewContext(
   "(" + extractFunction(html, "payLoanExtra", "\nfunction makeBNPLPurchase") + ")",
