@@ -1570,6 +1570,9 @@ function totalDebt(){
  state.properties.forEach(p=>d+=p.mortgageBalance);
  return d;
 }
+function totalDebtIncludingOverdraft(){
+ return totalDebt()+Math.max(0,-(Number(state.cash)||0));
+}
 function currentAnnualGross(){ if(state.mode==='adult'&&['student','university'].includes(state.startScenario))return 0; if(state.mode==='youth'&&state.startScenario==='youth-part-time')return (window.BasePayScenarioOptions?.youth?.['youth-part-time']?.income||420)*12; return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
 function estimateMonthlyExpenses(){
  // rough estimate: rent/bills proxy scaled to mode, used only for the emergency-fund gauge
@@ -1600,7 +1603,7 @@ function netWorth(){
 function computeFinancialHealthScore(){
  const monthsCovered = emergencyFundBalance() / Math.max(1,estimateMonthlyExpenses());
  const efScore = Math.min(30, (monthsCovered/3)*30);
- const debt = totalDebt(); const income = currentAnnualGross();
+ const debt = totalDebtIncludingOverdraft(); const income = currentAnnualGross();
  const dti = income>0 ? debt/income : (debt>0?1:0);
  const debtScore = state.mode==='adult'&&['student','university'].includes(state.startScenario) ? 10 : Math.max(0,20-dti*40);
  const hasHabit = (state.savings.balance>0 || totalLiquid()>0 || totalInvestmentsValue()>0 || state.isa.lifetime.balance>0) ? 20 : 0;
@@ -2734,7 +2737,7 @@ function renderHome(){
    <div class="card-row"><span class="muted">Lifetime ISA</span><span>${fmt(state.isa.lifetime.balance)}</span></div>
    <div class="card-row"><span class="muted">Pension</span><span class="amber-t">${fmt(state.pension.balance)}</span></div>
    <div class="card-row"><span class="muted">Property equity</span><span>${fmt(state.properties.reduce((s,p)=>s+p.value-p.mortgageBalance,0))}</span></div>
-   <div class="card-row"><span class="muted">Total debt</span><span class="neg">-${fmt(totalDebt())}</span></div>
+   <div class="card-row"><span class="muted">Total debt (including overdraft)</span><span class="neg">-${fmt(totalDebtIncludingOverdraft())}</span></div>
   </div></details>
 
   ${state.mode==='adult' && (state.lastPayslip?.gross === (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) || state.lastPayslip?.incomeType==='student_combined' || state.lastPayslip?.incomeType==='Illustrative student maintenance and part-time income') ? renderPayslipCard() : ''}
