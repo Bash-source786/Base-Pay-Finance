@@ -142,4 +142,6 @@ assert.equal(youthState.lastPayslip.incomeType, "part_time");
 assert.ok(html.includes("Scotland differs"));
 assert.ok(html.includes("Combined monthly income (maintenance + work)"));
 assert.ok(html.includes("emergencyFundBalance()"));
+assert.ok(html.includes("Student-loan balances are not tracked or included here"));
+assert.ok(html.includes("not a real-world affordability or credit assessment"));
 process.stdout.write("BasePay finance calculation tests passed.\n");
