@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const source = readFileSync("basepay-cloud.js", "utf8");
+const html = readFileSync("index.html", "utf8");
 
 function makeCloud(initialRow) {
   const db = { row: structuredClone(initialRow) };
@@ -124,5 +125,9 @@ await merged.cloud.flush();
 assert.equal(merged.db.row.save_data.slots[0].cash, 150, "The current slot should save when only another slot changed.");
 assert.equal(merged.db.row.save_data.slots[1].cash, 40, "Changes to other save slots must be preserved.");
 assert.equal(merged.statusElement.textContent, "Saved to cloud ✓");
+
+assert.ok(html.includes('id="save-files-recovery"'), "The account save screen must provide a recovery area.");
+assert.ok(html.includes("renderCloudSaveRecovery();"), "Account save files must show any preserved local recovery copy.");
+assert.ok(html.includes("keepConflictBackup()") && html.includes("discardConflictBackup()"), "Users must be able to choose local recovery or the cloud copy.");
 
 process.stdout.write("BasePay cloud save conflict tests passed.\\n");
