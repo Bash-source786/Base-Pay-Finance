@@ -34,21 +34,35 @@ const corsHeaders = {
                               if(req.method!=="POST") return json({error:"Method not allowed."},405);
                                 const auth=req.headers.get("Authorization")??"";
                                   let userId="";
-                                  if(auth.startsWith("Bearer ")){
-                                    try{const payload=JSON.parse(atob(auth.slice(7).split(".")[1]??""));if(payload.role==="authenticated"&&typeof payload.sub==="string")userId=payload.sub;}catch{}
+                                  const supabaseUrl=Deno.env.get("SUPABASE_URL");
+                                  const supabaseAnonKey=Deno.env.get("SUPABASE_ANON_KEY");
+                                  if(auth.startsWith("Bearer ")&&supabaseUrl&&supabaseAnonKey){
+                                    try{
+                                      const verified=await fetch(supabaseUrl.replace(/\/$/,"")+"/auth/v1/user",{
+                                        headers:{"apikey":supabaseAnonKey,"Authorization":auth},
+                                        signal:AbortSignal.timeout(5000),
+                                        cache:"no-store"
+                                      });
+                                      if(verified.ok){
+                                        const identity=await verified.json();
+                                        if(typeof identity?.id==="string")userId=identity.id;
+                                      }
+                                    }catch{
+                                      // Unverifiable tokens receive the guest quota, never a user quota.
+                                    }
                                   }
                                   const isAuthenticated=!!userId;
-                                  const forwarded=req.headers.get("cf-connecting-ip")??req.headers.get("x-real-ip")??req.headers.get("x-forwarded-for")??"unknown";
-                                  const clientKey=isAuthenticated ? "user:"+userId : "guest:"+forwarded.split(",")[0].trim().slice(0,80);
-                                  const requestLimit=isAuthenticated ? 8 : 4;
+                                  const forwarded=req.headers.get("cf-connecting-ip")??req.headers.get("x-real-ip")??"unknown";
+                                  const ipKey="ip:"+(forwarded.split(",")[0].trim().slice(0,80)||"unknown");
+                                  const clientKey=isAuthenticated ? "user:"+userId : "guest:"+ipKey;
                                   const limitedRequest=(key:string,limit:number):boolean=>{
                                     const now=Date.now();const recent=(requests.get(key)??[]).filter(t=>now-t<60000);
                                     if(recent.length>=limit){requests.set(key,recent);return true;}
                                     recent.push(now);requests.set(key,recent);return false;
                                   };
-                                  if(limitedRequest(clientKey,requestLimit)) return json({error:"Penny needs a short pause. Please try again in a minute."},429);
+                                  if(limitedRequest(ipKey,12)||limitedRequest(clientKey,isAuthenticated?8:4)) return json({error:"Penny needs a short pause. Please try again in a minute."},429);
                                         const apiKey=Deno.env.get("OPENAI_API_KEY");
-                                          if(!apiKey) { console.error("Penny configuration error: OPENAI_API_KEY is not set."); return json({error:"Penny is not connected yet. The BasePay administrator needs to add the OpenAI API key to Supabase Edge Function secrets.",code:"PENNY_CONFIGURATION_MISSING"},503); }
+                                          if(!apiKey) { console.error("Penny configuration error: OPENAI_API_KEY is not set."); return json({error:"Penny is temporarily unavailable. Please try again later.",code:"PENNY_CONFIGURATION_MISSING"},503); }
                                             let body:any; try{body=await req.json();}catch{return json({error:"The message could not be read."},400);}
                                               if(!Array.isArray(body?.messages)||body.messages.length<1||body.messages.length>12) return json({error:"Please send a shorter conversation and try again."},400);
                                                 const modeNote=body?.mode==="youth" ? "\\nUse an age-appropriate Under 18 tone: warm, clear and a little playful, never childish or patronising. Do not introduce adult-only products or suggest borrowing." : "\\nUse a composed, practical tone for adult mode. Avoid babyish language.";
@@ -62,7 +76,7 @@ const corsHeaders = {
                                                                     try{
                                                                         const response=await fetch("https://api.openai.com/v1/responses",{
                                                                               method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-                                                                                    body:JSON.stringify({model:Deno.env.get("PENNY_MODEL")||Deno.env.get("BARNABY_MODEL")||"gpt-4.1-mini",instructions:instructions+modeNote,input:messages,max_output_tokens:500,store:false})
+                                                                                    body:JSON.stringify({model:Deno.env.get("PENNY_MODEL")||"gpt-4.1-mini",instructions:instructions+modeNote,input:messages,max_output_tokens:500,store:false})
                                                                                         });
                                                                                             const data=await response.json();
                                                                                                 if(!response.ok){console.error("Penny model request failed",response.status,data?.error?.type||data?.error?.code||"unknown");return json({error:response.status===429?"Penny is busy at the moment. Please try again shortly.":"Penny could not answer just now. Please try again."},response.status===429?429:502);}
