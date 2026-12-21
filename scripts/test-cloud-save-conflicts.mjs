@@ -87,6 +87,18 @@ await conflict.cloud.flush();
 assert.equal(conflict.db.row.save_data.slots[0].cash, 200, "A concurrent same-slot update must not be overwritten.");
 assert.match(conflict.statusElement.textContent, /changed on another device/i, "The user must be told how to resolve a same-slot conflict.");
 
+const reorderedKeys = makeCloud({
+  save_data: { version: 2, slots: [original, null, null] },
+  updated_at: "2026-12-21T00:00:00.000Z",
+});
+await reorderedKeys.cloud.activate(user, reorderedKeys.client);
+reorderedKeys.cloud.selectFile(0);
+reorderedKeys.db.row.save_data.slots[0] = { cash: 100, day: 1, mode: "adult" };
+reorderedKeys.db.row.updated_at = "2026-12-21T00:01:00.000Z";
+reorderedKeys.cloud.enqueue(localChange);
+await reorderedKeys.cloud.flush();
+assert.equal(reorderedKeys.db.row.save_data.slots[0].cash, 150, "JSONB key ordering alone must not trigger a false conflict.");
+
 const merged = makeCloud({
   save_data: { version: 2, slots: [original, null, null] },
   updated_at: "2026-12-21T00:00:00.000Z",
