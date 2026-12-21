@@ -104,7 +104,7 @@ begin
 end $$;
 
 set role service_role;
-do $
+do $block$
 declare
   v_rate_key text := repeat('a', 64);
 begin
@@ -127,16 +127,16 @@ begin
     raise exception 'Invalid Penny rate-limit key should be rejected';
   end if;
 
-  insert into private.penny_chat_rate_limits(v_rate_key, window_started_at, request_count)
+  insert into private.penny_chat_rate_limits(rate_key, window_started_at, request_count)
   values (repeat('b', 64), clock_timestamp() - interval '2 days', 1);
   perform public.penny_chat_consume_limit(repeat('c', 64), 2);
-  if exists (select 1 from private.penny_chat_rate_limits where v_rate_key = repeat('b', 64)) then
+  if exists (select 1 from private.penny_chat_rate_limits where rate_key = repeat('b', 64)) then
     raise exception 'Expired Penny rate-limit windows should be pruned';
   end if;
-end $;
+end $block$;
 reset role;
 
-do $
+do $block$
 begin
   if has_function_privilege('anon', 'public.penny_chat_consume_limit(text,integer)', 'EXECUTE') then
     raise exception 'Anonymous users can consume Penny rate limits';
@@ -150,6 +150,6 @@ begin
   if has_table_privilege('anon', 'private.penny_chat_rate_limits', 'SELECT') then
     raise exception 'Anonymous users can read Penny rate-limit state';
   end if;
-end $;
+end $block$;
 
 select 'BasePay Daily Dilemma database migration tests passed.' as result;
