@@ -1650,6 +1650,7 @@ function addNews(type,text){ state.news.unshift({day:state.day, type, text}); if
 function advanceDay(n){
  for(let i=0;i<n;i++){
   state.day++;
+  expireLISAPendingPurchase();
   tickMarket();
   maybeNewsEvent();
   if(state.properties.length){ /* property news handled above only if any owned; harmless otherwise */ }
