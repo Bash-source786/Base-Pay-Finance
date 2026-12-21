@@ -15,29 +15,40 @@ window.BasePayScenarioOptions=scenarioData;
 
 /* Adjust illustrative income at payday while preserving existing saves. */
 const originalPayday=payday;
+function applyIllustrativeScenarioPayday(currentState,scenario,basePayday,bankFee,savingsRate,youthAllowance){
+ const oldMode=currentState.mode,oldBudget=currentState.budget;
+ currentState.mode='youth';currentState.budget=null;
+ try{basePayday();}finally{currentState.mode=oldMode;currentState.budget=oldBudget;}
+ // Remove the youth allowance used by the base payday, then apply the selected scenario.
+ currentState.cash-=youthAllowance;
+ const scenarioBankFee=oldMode==='adult'?bankFee:0;
+ const netScenarioIncome=scenario.income-scenarioBankFee;
+ // The temporary youth payday accrues Junior ISA interest. Reverse that credit
+ // for an adult student scenario: Junior ISAs are locked to under-18s.
+ if(oldMode==='adult'){
+  const temporaryJuniorRate=savingsRate/100/12;
+  if(temporaryJuniorRate>0) currentState.isa.juniorCash.balance/=(1+temporaryJuniorRate);
+ }
+ if(oldBudget){
+  const growth=netScenarioIncome*(oldBudget.growth/100),fun=netScenarioIncome*(oldBudget.fun/100);
+  currentState.savings.balance+=growth;currentState.cash+=fun;
+ }else currentState.cash+=netScenarioIncome;
+ if(currentState.lastPayslip){
+  currentState.lastPayslip.gross=scenario.income;
+  currentState.lastPayslip.bankFee=scenarioBankFee;
+  currentState.lastPayslip.netPay=netScenarioIncome;
+  currentState.lastPayslip.incomeType=scenario.kind==='student'?'student_combined':'part_time';
+ }
+ return {scenarioBankFee,netScenarioIncome};
+}
+window.BasePayScenarioPayday=applyIllustrativeScenarioPayday;
 payday=function(){
  if(!state)return originalPayday();
  const sc=scenarioData[state.mode]?.[state.startScenario];
  if(!sc)return originalPayday();
  if(sc.kind==='allowance'||(sc.kind==='employment'&&state.mode==='adult'))return originalPayday();
- const oldMode=state.mode,oldBudget=state.budget;
- state.mode='youth';state.budget=null;
- try{originalPayday();}finally{state.mode=oldMode;state.budget=oldBudget;}
- // Remove the youth allowance used by the base payday, then apply the selected scenario.
- state.cash-=scenarioData.youth.allowance.income;
- const scenarioBankFee=oldMode==='adult'?bankOf().fee:0;
- const netScenarioIncome=sc.income-scenarioBankFee;
- // The temporary youth payday accrues Junior ISA interest. Reverse that credit
- // for an adult student scenario: Junior ISAs are locked to under-18s.
- if(oldMode==='adult'){
-  const temporaryJuniorRate=effectiveSavingsRate()/100/12;
-  if(temporaryJuniorRate>0) state.isa.juniorCash.balance/=(1+temporaryJuniorRate);
- }
- if(oldBudget){
-  const growth=netScenarioIncome*(oldBudget.growth/100),fun=netScenarioIncome*(oldBudget.fun/100);
-  state.savings.balance+=growth;state.cash+=fun;
- }else state.cash+=netScenarioIncome;
- if(state.lastPayslip){state.lastPayslip.gross=sc.income;state.lastPayslip.bankFee=scenarioBankFee;state.lastPayslip.netPay=netScenarioIncome;state.lastPayslip.incomeType=sc.kind==='student'?'student_combined':'part_time';}
+ const scenarioBankFee=state.mode==='adult'?bankOf().fee:0;
+ applyIllustrativeScenarioPayday(state,sc,originalPayday,scenarioBankFee,effectiveSavingsRate(),scenarioData.youth.allowance.income);
 };
 /* Add scenario selectors to the existing start cards. */
 function addScenarioSelectors(){
