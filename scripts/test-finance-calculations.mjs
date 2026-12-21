@@ -75,6 +75,24 @@ close(finalLoanPayment.payment, 1_010, "final loan payment does not overcharge")
 const invalidLoanRate = applyLoanRepayment(1_000, -1, 100, 100);
 assert.equal(invalidLoanRate.missed, true, "invalid loan APR is rejected");
 
+const debtState = {
+  cash: -100,
+  credit: {
+    card: { balance: 200 },
+    loan: { balance: 300 },
+    bnpl: [{ remaining: 50 }],
+  },
+  properties: [{ mortgageBalance: 1_000 }],
+};
+const debtSandbox = { state: debtState };
+const totalDebt = runInNewContext("(" + extractFunction(html, "totalDebt", "\nfunction totalDebtIncludingOverdraft") + ")", debtSandbox);
+const totalDebtIncludingOverdraft = runInNewContext("(" + extractFunction(html, "totalDebtIncludingOverdraft", "\nfunction currentAnnualGross") + ")", {
+  ...debtSandbox,
+  totalDebt,
+});
+close(totalDebt(), 1_550, "net-worth debt excludes negative cash already reflected in assets");
+close(totalDebtIncludingOverdraft(), 1_650, "financial-health debt includes overdraft usage");
+
 const actionState = {
   mode: "adult",
   cash: 1_000,
