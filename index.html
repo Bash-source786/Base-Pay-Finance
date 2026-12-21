@@ -1900,26 +1900,64 @@ function depositLISA(amount){
  saveState(); renderAll();
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
-function withdrawLISA(amount, reason, homePrice, hasMortgage){
+function expireLISAPendingPurchase(){
+ const pending=state?.lisaFirstHomePending;
+ if(!pending||state.day-pending.firstWithdrawalDay<=90)return false;
+ state.isa.lifetime.balance+=pending.grossAmount;
+ state.lisaFirstHomePending=null;
+ if(Array.isArray(state.news))state.news.unshift({day:state.day,type:'sector',text:'The 90-day first-home purchase window expired. Your LISA withdrawal and any 20% charge have been returned to the LISA.'});
+ toast('The 90-day purchase window expired. The full LISA amount and any withdrawal charge have been returned.','warn');
+ return true;
+}
+function cancelLISAFirstHomePurchase(){
+ const pending=state?.lisaFirstHomePending;
+ if(!pending){toast('There is no planned LISA first-home purchase to cancel.','warn');return;}
+ state.isa.lifetime.balance+=pending.grossAmount;
+ state.lisaFirstHomePending=null;
+ saveState();renderAll();
+ toast('Planned purchase cancelled. The full amount has been returned to your LISA; no withdrawal charge was retained.');
+}
+function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainResidence,hasConveyancer){
+ expireLISAPendingPurchase();
  amount=Number(amount);
- if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
+ if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn');return;}
  if(reason==='first-home'){
   homePrice=Number(homePrice);
-  const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:(state.isa.lifetime.balance>0?1:null);
-  const hasHeldFor12Months=openedDay!==null && (state.day-openedDay)>=360;
-  const firstTimeBuyer=state.properties.length===0;
+  const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:null;
+  const hasHeldFor12Months=openedDay!==null&&(state.day-openedDay)>=360;
+  const isFirstTimeBuyer=firstTimeBuyer===true&&state.hasEverOwnedProperty!==true&&state.properties.length===0;
   if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in Adult Mode.','warn');return;}
-  if(!hasHeldFor12Months){toast('Your Lifetime ISA must have been open for at least 12 months before a penalty-free first-home withdrawal.','warn');return;}
-  if(!firstTimeBuyer){toast('This simulation only allows the first-home withdrawal for a first-time buyer with no existing property.','warn');return;}
-  if(!hasMortgage){toast('A qualifying first-home Lifetime ISA withdrawal must be used towards a home purchase with a mortgage.','warn');return;}
-  if(!Number.isFinite(homePrice)||homePrice<=0||homePrice>450000){toast('The first home must have a purchase price of £450,000 or less. Enter a valid property price.','warn');return;}
-  state.isa.lifetime.balance-=amount; state.cash+=amount;
-  toast('Eligible first-home withdrawal — no penalty. Check the full purchase and conveyancer requirements in real life.');
- } else {
-  const penalty=amount*0.25; state.isa.lifetime.balance-=amount; state.cash += (amount-penalty);
+  if(!hasHeldFor12Months){toast('The LISA must have a recorded opening contribution at least 12 simulated months ago.','warn');return;}
+  if(!isFirstTimeBuyer){toast('You must be a first-time buyer and confirm that you have never owned a residential property, including outside BasePay.','warn');return;}
+  if(!hasMortgage){toast('A qualifying first-home purchase must be made with a mortgage.','warn');return;}
+  if(!mainResidence){toast('The property must be intended as your main residence.','warn');return;}
+  if(!hasConveyancer){toast('A solicitor or conveyancer must handle the purchase and receive the LISA funds.','warn');return;}
+  if(!Number.isFinite(homePrice)||homePrice<=0){toast('Enter a valid first-home purchase price.','warn');return;}
+  const pending=state.lisaFirstHomePending;
+  if(pending&&Math.abs(pending.homePrice-homePrice)>0.01){toast('You already have LISA funds reserved for a different purchase price. Cancel that plan before starting another.','warn');return;}
+  const grossSoFar=pending?pending.grossAmount:0;
+  if(amount>=homePrice||grossSoFar+amount>=homePrice){toast('The total LISA withdrawal must be less than the property purchase price.','warn');return;}
+  const chargeRate=homePrice>450000?0.20:0;
+  const netAmount=amount*(1-chargeRate);
+  state.isa.lifetime.balance-=amount;
+  if(pending){
+   pending.grossAmount+=amount;
+   pending.netAmount+=netAmount;
+   pending.charge+=amount*chargeRate;
+  }else{
+   state.lisaFirstHomePending={homePrice,firstWithdrawalDay:state.day,grossAmount:amount,netAmount,charge:amount*chargeRate};
+  }
+  toast(chargeRate>0
+   ? `20% charge applied because the home costs more than £450,000. £${netAmount.toLocaleString('en-GB',{maximumFractionDigits:2})} is held for the matching purchase; complete within 90 days.`
+   : `Eligible first-home withdrawal. £${netAmount.toLocaleString('en-GB',{maximumFractionDigits:2})} is held for the matching purchase; complete within 90 days.`);
+ }else{
+  if(state.lisaFirstHomePending){toast('Complete or cancel your planned first-home purchase before making another LISA withdrawal.','warn');return;}
+  const penalty=amount*0.25;
+  state.isa.lifetime.balance-=amount;
+  state.cash+=(amount-penalty);
   toast(`25% withdrawal charge applied: you received £${(amount-penalty).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn');
  }
- saveState(); renderAll();
+ saveState();renderAll();
 }
 function withdrawCashISA(amount){
  amount=Number(amount);
