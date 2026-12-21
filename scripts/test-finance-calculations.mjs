@@ -15,7 +15,7 @@ function extractFunction(source, name, followingMarker) {
 }
 
 const computePAYE = runInNewContext(
-  "(" + extractFunction(html, "computePAYE", "\nfunction creditTierFor") + ")",
+  "(" + extractFunction(html, "computePAYE", "\nfunction reliefAtSourceContribution") + ")",
   { PLAN_2_ANNUAL_THRESHOLD: 29_385 },
 );
 
@@ -43,6 +43,20 @@ close(payslip.personalAllowance, 0, "Personal Allowance at £125,140");
 
 payslip = computePAYE(135_140, false);
 close(payslip.incomeTax, 47_016, "£135,140 additional-rate income tax");
+
+const reliefAtSourceContribution = runInNewContext(
+  "(" + extractFunction(html, "reliefAtSourceContribution", "\nfunction creditTierFor") + ")",
+);
+const pension = reliefAtSourceContribution(2_800, 5);
+close(pension.employeeGross, 140, "5% gross employee pension contribution");
+close(pension.employeeNet, 112, "80% employee net payment under relief at source");
+close(pension.taxRelief, 28, "20% basic-rate relief on gross contribution");
+close(pension.employeeNet + pension.taxRelief, pension.employeeGross, "gross employee pension contribution reconciles");
+const noPension = reliefAtSourceContribution(2_800, 0);
+close(noPension.employeeGross, 0, "zero employee contribution");
+close(noPension.taxRelief, 0, "zero contribution receives no relief");
+const invalidPension = reliefAtSourceContribution(2_800, 16);
+close(invalidPension.employeeGross, 0, "invalid contribution rate is rejected");
 
 const loanWrapperMatch = reviewFixes.match(/computePAYE = function\(annualGross, hasStudentLoan\) \{[\s\S]*?\n  \};/);
 if (!loanWrapperMatch) throw new Error("Missing student-loan plan wrapper");
