@@ -1893,12 +1893,14 @@ function withdrawPremiumBonds(amount){ amount=Number(amount); if(!amount||amount
 
 /* ---------------- ISAs ---------------- */
 function depositCashISA(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa.cash.balance+=amount; state.isaYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositStocksISA(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
@@ -1908,12 +1910,14 @@ function depositJuniorCashISA(amount){ depositJuniorAccount(amount,'juniorCash')
 function depositJuniorStocksISA(amount){ depositJuniorAccount(amount,'juniorStocks'); }
 function depositJuniorISA(amount){ depositJuniorCashISA(amount); }
 function depositJuniorAccount(amount,account){
+ if(state?.mode!=='youth'){toast('Junior ISA contributions are only available in Youth Mode.','warn');return;}
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>juniorAllowanceLeft()){toast(`Only £${juniorAllowanceLeft().toLocaleString()} of Junior ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositLISA(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>lisaAllowanceLeft()){toast(`Only £${lisaAllowanceLeft().toLocaleString()} of LISA allowance left this tax year (max £4,000).`,'warn'); return;}
@@ -1942,6 +1946,7 @@ function cancelLISAFirstHomePurchase(){
  toast('Planned purchase cancelled. The full amount has been returned to your LISA; no withdrawal charge was retained.');
 }
 function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainResidence,hasConveyancer,age60Plus){
+ if(!adultToolsAvailable())return;
  expireLISAPendingPurchase();
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn');return;}
@@ -1989,16 +1994,19 @@ function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainRes
  saveState();renderAll();
 }
 function withdrawCashISA(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.cash.balance){toast('Enter an amount available in your Cash ISA.','warn');return;}
  state.isa.cash.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function withdrawStocksISA(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.stocks.balance){toast('Enter an amount available as uninvested Stocks & Shares ISA cash.','warn');return;}
  state.isa.stocks.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function buyIFISALoan(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
@@ -2010,6 +2018,7 @@ function buyIFISALoan(amount){
  toast(`Funded a peer-to-peer loan part at an advertised ${yieldPct.toFixed(1)}% — remember, higher yield means real default risk.`);
 }
 function sellIFISALoan(id){
+ if(!adultToolsAvailable())return;
  const loan=state.isa.innovative.loans.find(l=>l.id===id);
  if(!loan||loan.defaulted||loan.sold){toast('This loan part is no longer available to sell.','warn');return;}
  const principal=Number(loan.amount)||0;
@@ -2020,13 +2029,15 @@ function sellIFISALoan(id){
  toast(`Sold the loan part and returned ${fmt(principal)} to your Innovative Finance ISA cash balance.`);
 }
 function withdrawIFISA(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount); if(!Number.isFinite(amount)||amount<=0||amount>state.isa.innovative.balance){toast('Enter an amount available in your Innovative Finance ISA cash balance.','warn'); return;}
  state.isa.innovative.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 
 /* ---------------- PENSION ---------------- */
-function setPensionPct(pct){ state.pension.employeePct=Number(pct); saveState(); renderAll(); }
+function setPensionPct(pct){ if(!adultToolsAvailable())return; pct=Number(pct); if(!Number.isFinite(pct)||pct<0||pct>15){toast('Choose a pension contribution between 0% and 15%.','warn');return;} state.pension.employeePct=pct; saveState(); renderAll(); }
 function pensionTopUp(amount){
+ if(!adultToolsAvailable())return;
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  const relief = amount*0.25;
@@ -2117,7 +2128,7 @@ function applyLoan(amount, termMonths){
 function payLoanExtra(amount){
  if(!adultToolsAvailable()) return;
  amount=Number(amount);
- if(!state.credit.loan||!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!state.credit.loan||!Number.isFinite(amount)||amount<=0||amount>state.cash||amount>state.credit.loan.balance){toast('Enter an amount no greater than your cash or outstanding loan balance.','warn'); return;}
  state.cash-=amount; state.credit.loan.balance-=amount;
  if(state.credit.loan.balance<=0){ state.credit.loan.balance=0; state.credit.loan.remainingMonths=0; }
  saveState(); renderAll();
@@ -2169,7 +2180,7 @@ function overpayMortgage(propId, amount){
  if(!adultToolsAvailable()) return;
  amount=Number(amount);
  const p = state.properties.find(x=>x.id===propId);
- if(!p||!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!p||!Number.isFinite(amount)||amount<=0||amount>state.cash||amount>p.mortgageBalance){toast('Enter an amount no greater than your cash or outstanding mortgage balance.','warn'); return;}
  state.cash-=amount; p.mortgageBalance=Math.max(0,p.mortgageBalance-amount);
  if(p.mortgageBalance===0) checkAchievements();
  saveState(); renderAll();
