@@ -45,13 +45,6 @@
     client=lib.createClient(window.BASEPAY_SUPABASE_URL,window.BASEPAY_SUPABASE_PUBLISHABLE_KEY);
     return client;
   }
-  function voterId(){
-    try {
-      let id=localStorage.getItem('basepay-dilemma-voter');
-      if(!id){id=crypto.randomUUID();localStorage.setItem('basepay-dilemma-voter',id);}
-      return id;
-    } catch(_){ return null; }
-  }
   function cardMarkup(){
     const selected=voteState?.choice;
     const counts=voteState?.counts;
@@ -63,37 +56,61 @@
       <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
       ${selected===undefined?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
-          <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>
+          <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">${voteState.accountVote?'Vote recorded':'Saved on this device'}</span></div>
           ${counts&&total?total<30?`<p class="faint" style="margin:8px 0 5px;">${total} ${total===1?'person':'people'} voted: ${counts[0]} ${item.a}, ${counts[1]} ${item.b}.</p>`:`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
             <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
-            <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`:
-            `<p class="faint" style="margin:8px 0 0;">Your answer is saved on this device. The shared vote split is temporarily unavailable.</p>`}
-          <p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
+            <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>
+            <p class="faint" style="margin:8px 0 0;">Community split from signed-in votes; guest picks stay on this device.</p>`:
+            `<p class="faint" style="margin:8px 0 0;">Your pick is saved on this device. Sign in if you want it included in the shared vote split.</p>`}
+          <p style="font-size:12px;margin:10px 0 0;">Penny: “${item.pip}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. One vote per browser per day; no public player rankings.</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. One local pick per device per day; signed-in votes contribute to the shared split. No public player rankings.</p>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p></section>`;
   }
   async function loadVote(){
     try{
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
-      if(saved&&[0,1].includes(saved.choice)) voteState={choice:saved.choice,counts:null};
+      if(saved&&[0,1].includes(saved.choice))voteState={choice:saved.choice,counts:null,accountVote:false};
     }catch(_){}
-    if(voteState){
-      const db=getClient(),id=voterId();
-      if(db&&id){
-        try{const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
+    const db=getClient();
+    if(!db)return;
+    try{
+      const {data:{user}}=await db.auth.getUser();
+      if(user?.id){
+        if(!voteState){
+          const {data:ownVote}=await db.from('basepay_dilemma_votes').select('choice').eq('dilemma_date',today).maybeSingle();
+          if(ownVote&&[0,1].includes(ownVote.choice))voteState={choice:ownVote.choice,counts:null,accountVote:true};
+        }
+        if(voteState){
+          const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:voteState.choice,p_voter_id:user.id});
+          if(!error&&data){voteState.accountVote=true;voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}
+        }
       }
-    }
+      if(voteState&&!voteState.counts){
+        const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});
+        if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+      }
+    }catch(_){/* Local voting remains available if account or aggregate services are unavailable. */}
   }
   async function vote(choice){
     if(![0,1].includes(choice)||voteState)return;
-    voteState={choice,counts:null};
+    voteState={choice,counts:null,accountVote:false};
     try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
-    const db=getClient(),id=voterId();
-    if(db&&id){
-      try{const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
+    const db=getClient();
+    if(db){
+      try{
+        const {data:{user}}=await db.auth.getUser();
+        if(user?.id){
+          const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:user.id});
+          if(!error&&data){voteState.accountVote=true;voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}
+        }
+        if(!voteState.counts){
+          const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});
+          if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+        }
+      }catch(_){/* Local voting remains available if account or aggregate services are unavailable. */}
     }
     render();
   }
