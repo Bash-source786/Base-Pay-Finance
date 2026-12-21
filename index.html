@@ -1694,6 +1694,15 @@ function processBNPLInstalments(){
  });
  state.credit.bnpl=state.credit.bnpl.filter(p=>Number(p.remaining)>0.5);
 }
+function applyLoanRepayment(balance,apr,scheduledPayment,availableFunds){
+ const openingBalance=Number(balance),annualRate=Number(apr),scheduled=Number(scheduledPayment),available=Number(availableFunds);
+ if(!Number.isFinite(openingBalance)||openingBalance<0||!Number.isFinite(annualRate)||annualRate<0||!Number.isFinite(scheduled)||scheduled<0||!Number.isFinite(available))return {balance:Math.max(0,Number.isFinite(openingBalance)?openingBalance:0),payment:0,missed:true};
+ const accruedBalance=openingBalance*(1+annualRate/1200);
+ const payment=Math.min(scheduled,accruedBalance);
+ if(payment<=0)return {balance:accruedBalance,payment:0,missed:false};
+ if(available<payment)return {balance:accruedBalance,payment:0,missed:true};
+ return {balance:Math.max(0,accruedBalance-payment),payment,missed:false};
+}
 function payday(){
  const gross = state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) : YOUTH_MONTHLY_INCOME;
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
@@ -1759,15 +1768,10 @@ function payday(){
  if(state.credit.loan){
   const l=state.credit.loan;
   if(l.remainingMonths>0&&Number(l.balance)>0){
-   const interest=Number(l.balance)*(Number(l.apr)/100/12);
-   l.balance+=interest;
-   const due=Math.min(Number(l.monthlyPayment)||0,l.balance);
-   if(due>0&&state.cash+bankOf().od>=due){
-    state.cash-=due;l.balance=Math.max(0,l.balance-due);l.remainingMonths--;
-   }else{
-    l.missed=(l.missed||0)+1;
-    addNews('crash','Missed a loan repayment. Interest still accrues and this can hurt your credit score.');
-   }
+   const repayment=applyLoanRepayment(l.balance,l.apr,l.monthlyPayment,state.cash+bankOf().od);
+   l.balance=repayment.balance;
+   if(!repayment.missed&&repayment.payment>0){state.cash-=repayment.payment;l.remainingMonths--;}
+   else{l.missed=(l.missed||0)+1;addNews('crash','Missed a loan repayment. Interest still accrues and this can hurt your credit score.');}
    if(l.balance<0.01)l.balance=0;
   }
  }
@@ -1776,10 +1780,9 @@ function payday(){
  // mortgages: interest accrues even when a repayment is missed.
  state.properties.forEach(pr=>{
   if(Number(pr.mortgageBalance)>0){
-   const interest=Number(pr.mortgageBalance)*(Number(pr.apr)/100/12);
-   pr.mortgageBalance+=interest;
-   const due=Math.min(Number(pr.monthlyPayment)||0,pr.mortgageBalance);
-   if(due>0&&state.cash+bankOf().od>=due){state.cash-=due;pr.mortgageBalance=Math.max(0,pr.mortgageBalance-due);}
+   const repayment=applyLoanRepayment(pr.mortgageBalance,pr.apr,pr.monthlyPayment,state.cash+bankOf().od);
+   pr.mortgageBalance=repayment.balance;
+   if(!repayment.missed&&repayment.payment>0)state.cash-=repayment.payment;
    else{pr.missedPayments=(pr.missedPayments||0)+1;addNews('crash',`Missed a mortgage payment on ${pr.name}. Interest still accrues.`);}
    if(pr.mortgageBalance<0.01)pr.mortgageBalance=0;
   }
