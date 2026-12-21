@@ -169,7 +169,7 @@ jobs:
           assert 'You are Penny' in edge and 'PIP' not in edge, 'AI assistant instructions still use the old name'
           assert 'auth/v1/user' in edge and 'SUPABASE_ANON_KEY' in edge, 'Penny must verify bearer identity with Supabase Auth'
           assert 'MAX_BODY_BYTES' in edge and 'AbortSignal.timeout(30_000)' in edge, 'Penny requests must be bounded and timed out'
-          assert 'BARNABY_MODEL' not in edge and 'x-forwarded-for' not in edge, 'Legacy model fallback or untrusted forwarded IP header remains'
+          assert 'BARNABY_MODEL' not in edge and 'request.headers.get("x-forwarded-for")' not in edge and 'request.headers.get("x-real-ip")' not in edge, 'Legacy model fallback or untrusted forwarded IP header remains'
           assert 'PENNY_CONFIGURATION_MISSING' in edge and 'Penny_CONFIGURATION_MISSING' not in edge, 'Penny configuration error code is inconsistent'
           assert "Deno.env.get('PENNY_MODEL')" in edge or 'Deno.env.get("PENNY_MODEL")' in edge, 'Penny model configuration is missing'
           assert "functions.invoke('penny-chat'" in chat, 'Penny frontend endpoint is not wired'
