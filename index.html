@@ -2800,7 +2800,7 @@ function renderPayslipCard(){
  const netLabel=studentCombined?'Available after bank fee':'Net (take-home) pay';
  const note=studentCombined
   ? 'Maintenance support is not salary. Part-time wages may be subject to Income Tax, National Insurance and student-loan deductions depending on total earnings. This combined scenario does not split those components or calculate payroll deductions.'
-  : `Annualised estimate: actual PAYE depends on your tax code, pay period, other income and adjustments. The selected rate is the gross employee pension contribution. With <b>relief at source</b>, 80% is deducted from take-home pay and the provider adds 20% of the gross contribution as basic-rate tax relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately. Higher-rate relief may need to be claimed separately.`;
+  : `Annualised estimate: actual PAYE depends on your tax code, pay period, other income and adjustments. The selected rate is the gross employee pension contribution. With <b>relief at source</b>, 80% is deducted from take-home pay and the provider adds 20% of the gross contribution as basic-rate tax relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately (BasePay models 3% of full gross pay). Real schemes may use qualifying earnings; higher-rate relief may need to be claimed separately.`;
  return `<div class="section-title"><h2>${title}</h2><span class="faint">Day ${p.day}</span></div><p class="faint">${subtitle}</p>
  <div class="payslip">${incomeRow}${deductions}
   ${p.bankFee>0?`<div class="payslip-row deduction"><span>Bank fee</span><span>-${fmt2(p.bankFee)}</span></div>`:''}
@@ -3113,7 +3113,7 @@ function renderBankPension(){
     <input type="range" min="0" max="15" value="${state.pension.employeePct}" oninput="setPensionPct(this.value)"></div>
    <div class="card-row"><span class="muted">Employer contribution</span><span class="${state.pension.employeePct>0?'pos':'muted'}">${state.pension.employeePct>0?'3% when you contribute':'0% — start contributing to receive the employer contribution'}</span></div>
    <div class="card-row"><span class="muted">Government tax relief</span><span class="pos">+25% of your contribution</span></div>
-   <p class="faint" style="margin-top:8px;">BasePay models a gross employee contribution rate. With relief at source, £100 gross is made up of an £80 deduction from your take-home pay plus £20 basic-rate tax relief from the provider. The employer adds a separate 3% when you contribute. Higher-rate relief may need to be claimed separately.</p>
+   <p class="faint" style="margin-top:8px;">BasePay models a gross employee contribution rate. With relief at source, £100 gross is made up of an £80 deduction from your take-home pay plus £20 basic-rate tax relief from the provider. The employer adds a separate 3% of full gross pay when you contribute. Real workplace schemes may use qualifying earnings and different rules; higher-rate relief may need to be claimed separately.</p>
    <div class="inline-field" style="margin-top:10px;">
     <div class="field"><label for="pension-topup">Lump-sum top-up from cash</label><input type="number" id="pension-topup" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="pensionTopUp(document.getElementById('pension-topup').value)">Top up (+25%)</button>
