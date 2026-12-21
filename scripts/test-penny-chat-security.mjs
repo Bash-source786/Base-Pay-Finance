@@ -34,6 +34,9 @@ checkHistory([{ role: "user", content: "First question" }]);
 
 assert.ok(chat.includes("body:{messages:requestHistoryForApi()"), "Penny must send validated history.");
 assert.ok(chat.includes("if(!signedIn())"), "Penny chat remains sign-in-only in the interface.");
+assert.ok(chat.includes("let historyUserId = null;"), "Penny must track which account owns the in-memory conversation.");
+assert.ok(chat.includes("if(historyUserId!==currentUserId){history=[];pendingQuestion='';historyUserId=currentUserId;}"), "Penny must clear conversation history when the account changes.");
+assert.ok(chat.includes("if(!signedIn()){history=[];pendingQuestion='';renderPennyChat();return;}"), "Penny must stop sending and clear history immediately after sign-out.");
 assert.ok(config.includes("[functions.penny-chat]") && config.includes("verify_jwt = true"));
 assert.ok(edge.includes("/auth/v1/user") && edge.includes("verifiedUserId"), "Penny must verify the bearer token with Supabase Auth.");
 assert.ok(edge.includes('if (!userId) return json({ error: "Sign in to use Penny chat." }, 401);'));
