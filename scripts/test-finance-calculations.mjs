@@ -43,26 +43,28 @@ close(payslip.personalAllowance, 0, "Personal Allowance at £125,140");
 payslip = computePAYE(135_140, false);
 close(payslip.incomeTax, 47_016, "£135,140 additional-rate income tax");
 
+const emergencyState = {
+  mode: "adult",
+  cash: 100,
+  savings: { balance: 200 },
+  isa: {
+    cash: { balance: 300 },
+    stocks: { balance: 400 },
+    juniorCash: { balance: 500 },
+    juniorStocks: { balance: 600 },
+    lifetime: { balance: 700 },
+    innovative: { balance: 800 },
+  },
+  premiumBonds: { balance: 900 },
+  fixedTerm: { amount: 1_000 },
+};
 const emergencyFundBalance = runInNewContext(
   "(" + extractFunction(html, "emergencyFundBalance", "\nfunction") + ")",
-  {
-    state: {
-      cash: 100,
-      savings: { balance: 200 },
-      isa: {
-        cash: { balance: 300 },
-        stocks: { balance: 400 },
-        juniorCash: { balance: 500 },
-        juniorStocks: { balance: 600 },
-        lifetime: { balance: 700 },
-        innovative: { balance: 800 },
-      },
-      premiumBonds: { balance: 900 },
-      fixedTerm: { amount: 1_000 },
-    },
-  },
+  { state: emergencyState },
 );
-close(emergencyFundBalance(), 1_000, "accessible emergency fund excludes locked and invested assets");
+close(emergencyFundBalance(), 1_000, "adult emergency fund includes accessible adult cash and excludes locked assets");
+emergencyState.mode = "youth";
+close(emergencyFundBalance(), 300, "youth emergency fund excludes adult ISA and Junior ISA money");
 
 const scenarioFunctionMatch = completion.match(
   /function applyIllustrativeScenarioPayday\([\s\S]*?\n}\nwindow\.BasePayScenarioPayday/,
