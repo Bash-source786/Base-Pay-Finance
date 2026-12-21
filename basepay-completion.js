@@ -1,18 +1,6 @@
 /* BasePay completion tranche */
 (function(){
 'use strict';
-const originalDefaultState=defaultState;
-let pendingScenario=null;
-const scenarioData={
- youth:{allowance:{label:'Pocket money',income:160,cash:160,kind:'allowance'},parttime:{label:'Part-time job',income:420,cash:250,kind:'employment'}},
- adult:{employed:{label:'Working',income:2800,cash:900,kind:'employment'},student:{label:'University student',income:1100,cash:400,kind:'student'}}
-};
-function normalScenario(mode,key){return scenarioData[mode]?.[key]?key:(mode==='youth'?'allowance':'employed');}
-defaultState=function(mode){const save=originalDefaultState(mode),key=normalScenario(mode,pendingScenario);save.startScenario=key;save.cash=scenarioData[mode][key].cash;return save;};
-const originalStartGame=startGame;
-startGame=function(mode,key){pendingScenario=normalScenario(mode,key);const result=originalStartGame(mode);if(result&&result.finally)return result.finally(()=>{pendingScenario=null;});pendingScenario=null;return result;};
-window.BasePayScenarioOptions=scenarioData;
-
 /* Adjust illustrative income at payday while preserving existing saves. */
 const originalPayday=payday;
 function applyIllustrativeScenarioPayday(currentState,scenario,basePayday,bankFee,savingsRate,youthAllowance){
@@ -44,30 +32,12 @@ function applyIllustrativeScenarioPayday(currentState,scenario,basePayday,bankFe
 window.BasePayScenarioPayday=applyIllustrativeScenarioPayday;
 payday=function(){
  if(!state)return originalPayday();
- const sc=scenarioData[state.mode]?.[state.startScenario];
- if(!sc)return originalPayday();
- if(sc.kind==='allowance'||(sc.kind==='employment'&&state.mode==='adult'))return originalPayday();
+ const sc=window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario];
+ if(!sc||sc.kind==='allowance'||(state.mode==='adult'&&sc.kind==='employment'))return originalPayday();
+ const youthAllowance=window.BasePayScenarioOptions?.youth?.['pocket-money']?.income??YOUTH_MONTHLY_INCOME;
  const scenarioBankFee=state.mode==='adult'?bankOf().fee:0;
- applyIllustrativeScenarioPayday(state,sc,originalPayday,scenarioBankFee,effectiveSavingsRate(),scenarioData.youth.allowance.income);
+ applyIllustrativeScenarioPayday(state,sc,originalPayday,scenarioBankFee,effectiveSavingsRate(),youthAllowance);
 };
-/* Add scenario selectors to the existing start cards. */
-function addScenarioSelectors(){
- const cards=Array.from(document.querySelectorAll('.mode-card'));
- const add=(card,id,label,options,mode)=>{
-  if(!card||card.querySelector('#'+id))return;
-  const select=document.createElement('select');select.id=id;select.setAttribute('aria-label',label);
-  select.innerHTML=options;
-  select.addEventListener('click',e=>e.stopPropagation());
-  select.addEventListener('change',e=>e.stopPropagation());
-  const wrap=document.createElement('span');wrap.className='scenario-picker';wrap.append(select);card.append(wrap);
-  card.onclick=()=>startGame(mode,select.value);
- };
- add(cards.find(x=>x.textContent.includes('Under 18')),'youth-start-scenario','Under 18 starting scenario','<option value="allowance">Pocket money · £160/month</option><option value="parttime">Part-time job · £420/month</option>','youth');
- add(cards.find(x=>x.textContent.includes('Adult Mode')),'adult-start-scenario','18+ starting scenario','<option value="employed">Working · £2,800 gross/month</option><option value="student">University student · £1,100/month combined income</option>','adult');
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addScenarioSelectors,{once:true});else addScenarioSelectors();
-const style=document.createElement('style');style.textContent='.scenario-picker{display:block;margin-top:12px}.scenario-picker select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-elevated);color:var(--text);font:inherit;font-size:12px}.mode-card{position:relative}';document.head.append(style);
-
 /* Extend the existing Idea → Decision → Outcome → Learn → Check sequence with a second applied question. */
 LESSON_STEPS.splice(0,LESSON_STEPS.length,'Idea','Decision','Outcome','Learn','Check','Apply it');
 const applied={
