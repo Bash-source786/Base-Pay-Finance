@@ -1755,28 +1755,33 @@ function payday(){
   else { c.missed=(c.missed||0)+1; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
   if(c.balance<=0.5){ c.balance=0; }
  }
- // personal loan
+ // personal loan: interest accrues even when a repayment is missed.
  if(state.credit.loan){
-  const l = state.credit.loan;
-  if(l.remainingMonths>0){
-   const interest = l.balance*(l.apr/100/12);
-   const principalPortion = l.monthlyPayment - interest;
-   if(state.cash + bankOf().od >= l.monthlyPayment){
-    state.cash -= l.monthlyPayment; l.balance -= principalPortion; l.remainingMonths--;
-   } else { l.missed=(l.missed||0)+1; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
-   if(l.balance<0) l.balance=0;
+  const l=state.credit.loan;
+  if(l.remainingMonths>0&&Number(l.balance)>0){
+   const interest=Number(l.balance)*(Number(l.apr)/100/12);
+   l.balance+=interest;
+   const due=Math.min(Number(l.monthlyPayment)||0,l.balance);
+   if(due>0&&state.cash+bankOf().od>=due){
+    state.cash-=due;l.balance=Math.max(0,l.balance-due);l.remainingMonths--;
+   }else{
+    l.missed=(l.missed||0)+1;
+    addNews('crash','Missed a loan repayment. Interest still accrues and this can hurt your credit score.');
+   }
+   if(l.balance<0.01)l.balance=0;
   }
  }
  processBNPLInstalments();
 
- // mortgages
+ // mortgages: interest accrues even when a repayment is missed.
  state.properties.forEach(pr=>{
-  if(pr.mortgageBalance>0){
-   const interest = pr.mortgageBalance*(pr.apr/100/12);
-   const principalPortion = pr.monthlyPayment-interest;
-   if(state.cash + bankOf().od >=pr.monthlyPayment){ state.cash-=pr.monthlyPayment; pr.mortgageBalance-=principalPortion; }
-   else { addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
-   if(pr.mortgageBalance<1) pr.mortgageBalance=0;
+  if(Number(pr.mortgageBalance)>0){
+   const interest=Number(pr.mortgageBalance)*(Number(pr.apr)/100/12);
+   pr.mortgageBalance+=interest;
+   const due=Math.min(Number(pr.monthlyPayment)||0,pr.mortgageBalance);
+   if(due>0&&state.cash+bankOf().od>=due){state.cash-=due;pr.mortgageBalance=Math.max(0,pr.mortgageBalance-due);}
+   else{pr.missedPayments=(pr.missedPayments||0)+1;addNews('crash',`Missed a mortgage payment on ${pr.name}. Interest still accrues.`);}
+   if(pr.mortgageBalance<0.01)pr.mortgageBalance=0;
   }
  });
 
