@@ -17,9 +17,16 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put('/index.html', response.clone()));
+      // Cache each page under its own URL. Never let a tool page overwrite
+      // the home-page fallback used when the app is opened offline.
+      if (response.ok && !url.search) {
+        caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+      }
       return response;
-    }).catch(() => caches.match(request).then(cached => cached || caches.match('/index.html'))));
+    }).catch(() => caches.match(request).then(cached => {
+      if (cached) return cached;
+      return url.pathname === '/' ? caches.match('/index.html') : undefined;
+    })));
     return;
   }
   // Network-first keeps updated scripts, artwork and styles from being hidden by an old cache.
