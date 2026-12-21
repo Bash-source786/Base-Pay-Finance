@@ -2502,7 +2502,7 @@ function adultNextStep(){
  }
  if(emergencyMonths<3 && !done(3)){
   return {title:"Learn why an emergency fund comes first",
-   text:`You currently have about ${emergencyMonths.toFixed(1)} month${emergencyMonths.toFixed(1)==='1.0'?'':'s'} of expenses in easy-access savings. This lesson explains why that buffer matters before investing or borrowing.`,
+   text:`You currently have about ${emergencyMonths.toFixed(1)} month${emergencyMonths.toFixed(1)==='1.0'?'':'s'} of expenses in easy-access savings. This estimate counts accessible cash and easy-access savings, not investments, Premium Bonds, fixed-term accounts, Lifetime ISA or Junior ISA money.`,
    cta:"Do 'Why the Emergency Fund Comes First'", action:'goToLesson(3)'};
  }
  if(emergencyMonths<3){
