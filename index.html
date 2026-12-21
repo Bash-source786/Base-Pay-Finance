@@ -1584,7 +1584,7 @@ function netWorth(){
  // IFISA loan principal is an asset while the loan part is outstanding;
  // defaulted and already-sold parts are excluded.
  const ifisaPrincipal = state.isa.innovative.loans.reduce((sum,l)=>sum+(!l.defaulted&&!l.sold?Number(l.amount)||0:0),0);
- const assets = state.cash + totalLiquid() + state.isa.lifetime.balance + state.isa.innovative.balance + ifisaPrincipal
+ const assets = state.cash + totalLiquid() + state.isa.lifetime.balance + (state.lisaFirstHomePending?.netAmount||0) + state.isa.innovative.balance + ifisaPrincipal
    + totalInvestmentsValue() + state.pension.balance
    + state.properties.reduce((s,p)=>s+p.value,0);
  return assets - debt;
@@ -4120,6 +4120,7 @@ function resumeGame(saved){
  trackAnalytics('simulator_resumed');
  state = saved;
  state.hasEverOwnedProperty=state.hasEverOwnedProperty===true||(Array.isArray(state.properties)&&state.properties.length>0);
+ if(state.lisaFirstHomePending===undefined)state.lisaFirstHomePending=null;
  const pendingLISA=state.lisaFirstHomePending;
  if(pendingLISA&&(!Number.isFinite(pendingLISA.homePrice)||!Number.isFinite(pendingLISA.firstWithdrawalDay)||!Number.isFinite(pendingLISA.grossAmount)||!Number.isFinite(pendingLISA.netAmount)||pendingLISA.grossAmount<=0||pendingLISA.netAmount<0))state.lisaFirstHomePending=null;
  if(state.lisaFirstHomePending&&state.day-state.lisaFirstHomePending.firstWithdrawalDay>90){
