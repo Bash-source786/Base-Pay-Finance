@@ -127,12 +127,17 @@ Deno.serve(async (request: Request) => {
 
   const messages: { role: "user" | "assistant"; content: string }[] = [];
   let totalCharacters = 0;
-  for (let index = 0; index < body.messages.length; index++) {
-    const item = body.messages[index];
-    const expectedRole = index % 2 === 0 ? "user" : "assistant";
-    if (!item || item.role !== expectedRole || typeof item.content !== "string") {
+  let previousRole: string | null = null;
+  for (const item of body.messages) {
+    if (
+      !item ||
+      !["user", "assistant"].includes(item.role) ||
+      item.role === previousRole ||
+      typeof item.content !== "string"
+    ) {
       return json({ error: "The conversation is not valid. Please refresh and try again." }, 400);
     }
+    previousRole = item.role;
     const content = item.content.trim();
     if (!content || content.length > 1_200) {
       return json({ error: "Each message must be between 1 and 1,200 characters." }, 400);
