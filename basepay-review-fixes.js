@@ -270,7 +270,7 @@
     const cards=root?.querySelector('.mode-cards');
     if(!cards||document.getElementById('bp-start-scenario'))return;
     const field=document.createElement('div');field.className='field bp-start-scenario-field';
-    field.innerHTML='<label for="bp-start-scenario">Starting scenario</label><select id="bp-start-scenario"><option value="pocket-money">Pocket money · Under 18</option><option value="youth-part-time">Part-time job · Under 18</option><option value="adult-part-time">Part-time work · 18+ (£1,200 gross/month)</option><option value="working" selected>Working · 18+ (£2,800 gross/month)</option><option value="university">University · 18+ (£1,100 combined/month)</option></select><p class="faint">All figures are simulated. University combines maintenance support and part-time income; its wage component is not split out for payroll deductions.</p>';
+    field.innerHTML='<label for="bp-start-scenario">Starting scenario</label><select id="bp-start-scenario"><option value="pocket-money">Pocket money · Under 18</option><option value="youth-part-time">Part-time job · Under 18 (replaces pocket money)</option><option value="adult-part-time">Part-time work · 18+ (£1,200 gross/month)</option><option value="working" selected>Working · 18+ (£2,800 gross/month)</option><option value="university">University · 18+ (£1,100 combined/month)</option></select><p class="faint">All figures are simulated. The youth part-time scenario replaces pocket money. University combines maintenance support and part-time income; its wage component is not split out for payroll deductions.</p>';
     cards.insertAdjacentElement('beforebegin',field);
     const select=field.querySelector('select');
     const youth=root.querySelector("[onclick=\"startGame('youth')\"]");
