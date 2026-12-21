@@ -829,6 +829,7 @@ img,svg,video,canvas,iframe{max-width:100%}
   <section class="save-files hide" id="save-files">
     <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
     <p class="muted">Pick up where you left off or start a new simulation in an empty file. Each file saves separately to your account.</p>
+    <div id="save-files-recovery" class="hide"></div>
     <div id="save-files-list" class="mode-cards"></div>
   </section>
   <div class="mode-select hide" id="mode-selection">
@@ -4224,6 +4225,47 @@ function formatSaveDate(value){
  const date=new Date(value);
  return value && Number.isFinite(date.getTime()) ? 'Saved '+date.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Saved progress';
 }
+function renderCloudSaveRecovery(){
+ const host=document.getElementById('save-files-recovery');
+ if(!host)return;
+ host.replaceChildren();
+ const backup=window.BasePayCloud?.getConflictBackup?.();
+ if(!backup){host.classList.add('hide');return;}
+ host.classList.remove('hide');
+ const card=document.createElement('section');
+ card.className='card save-recovery-card';
+ const title=document.createElement('h3');
+ title.textContent='Unsaved progress found';
+ const summary=document.createElement('p');
+ summary.className='muted';
+ summary.textContent=`A local recovery copy of Save file ${backup.sourceSlot+1} was kept on this device after another device updated the cloud version. It contains ${backup.mode==='adult'?'Adult':'Youth'} Mode · Day ${backup.day} · ${backup.lessonsCompleted} lessons completed.`;
+ const warning=document.createElement('p');
+ warning.className='faint';
+ warning.textContent='Keeping this device’s version will replace the current cloud version in that save slot. Choosing the cloud version discards the local recovery copy. The local copy stays on this device only.';
+ const actions=document.createElement('div');
+ actions.className='btn-row';
+ const keep=document.createElement('button');
+ keep.type='button';keep.className='btn primary';keep.textContent='Keep this device’s version';
+ keep.onclick=async()=>{
+  if(!confirm('Replace the cloud version of this save file with the local recovery copy?'))return;
+  keep.disabled=true;
+  try{
+   const slots=await window.BasePayCloud.keepConflictBackup();
+   basepayLoadAccountFiles(slots);
+   toast('Your local recovery copy has been restored to the cloud.','success');
+  }catch(error){keep.disabled=false;toast(error.message||'Could not restore the local recovery copy.','warn');}
+ };
+ const discard=document.createElement('button');
+ discard.type='button';discard.className='btn ghost';discard.textContent='Use the cloud version';
+ discard.onclick=()=>{
+  if(!confirm('Discard the local recovery copy and keep the latest cloud version?'))return;
+  try{window.BasePayCloud.discardConflictBackup();renderCloudSaveRecovery();toast('Using the latest cloud save.','success');}
+  catch(error){toast(error.message||'Could not discard the local recovery copy.','warn');}
+ };
+ actions.append(keep,discard);
+ card.append(title,summary,warning,actions);
+ host.append(card);
+}
 function basepayLoadAccountFiles(slots){
  basepayClearForSignOut();
  const landing = document.getElementById('landing');
@@ -4236,6 +4278,7 @@ function basepayLoadAccountFiles(slots){
    <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
+ renderCloudSaveRecovery();
  document.getElementById('save-files-title').focus();
 }
 async function showSaveFiles(){
