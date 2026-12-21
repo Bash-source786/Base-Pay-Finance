@@ -1501,17 +1501,22 @@ function wipeState(){
 
 /* ---------------- CALCULATIONS ---------------- */
 function computePAYE(annualGross, hasStudentLoan){
- const PA=12570, BASIC=50270, HIGHER=125140;
+ annualGross=Math.max(0,Number(annualGross)||0);
+ const PA=12570, BASIC_RATE_LIMIT=37700, HIGHER=125140;
+ // The Personal Allowance tapers by £1 for every £2 of adjusted net income over £100,000.
+ // This estimate treats annual salary as adjusted net income; other reliefs are not modelled.
+ const personalAllowance=Math.max(0,PA-Math.max(0,(annualGross-100000)/2));
+ const basicRateEnd=personalAllowance+BASIC_RATE_LIMIT;
  let tax=0;
- if(annualGross>PA) tax += (Math.min(annualGross,BASIC)-PA)*0.20;
- if(annualGross>BASIC) tax += (Math.min(annualGross,HIGHER)-BASIC)*0.40;
- if(annualGross>HIGHER) tax += (annualGross-HIGHER)*0.45;
+ tax+=Math.max(0,Math.min(annualGross,basicRateEnd)-personalAllowance)*0.20;
+ tax+=Math.max(0,Math.min(annualGross,HIGHER)-basicRateEnd)*0.40;
+ tax+=Math.max(0,annualGross-HIGHER)*0.45;
  let ni=0;
- if(annualGross>PA) ni += (Math.min(annualGross,BASIC)-PA)*0.08;
- if(annualGross>BASIC) ni += (annualGross-BASIC)*0.02;
+ if(annualGross>PA) ni+=(Math.min(annualGross,50270)-PA)*0.08;
+ if(annualGross>50270) ni+=(annualGross-50270)*0.02;
  let sl=0;
- if(hasStudentLoan) sl=Math.max(0, annualGross-PLAN_2_ANNUAL_THRESHOLD)*0.09;
- return {incomeTax:tax, ni:ni, studentLoan:sl};
+ if(hasStudentLoan) sl=Math.max(0,annualGross-PLAN_2_ANNUAL_THRESHOLD)*0.09;
+ return {incomeTax:tax,ni,studentLoan:sl,personalAllowance};
 }
 function creditTierFor(score){
  if(score===null || score===undefined) return {label:'No score yet', cardApr:0, loanApr:0, mortgageApr:0, cardLimit:0};
@@ -1556,13 +1561,21 @@ function totalDebt(){
  state.properties.forEach(p=>d+=p.mortgageBalance);
  return d;
 }
-function currentAnnualGross(){ return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
+function currentAnnualGross(){ if(state.mode==='adult'&&state.startScenario==='student')return 0; return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
 function estimateMonthlyExpenses(){
  // rough estimate: rent/bills proxy scaled to mode, used only for the emergency-fund gauge
  return state.mode==='adult' ? 1100 : 120;
 }
 function totalLiquid(){
  return state.savings.balance + state.premiumBonds.balance + state.isa.cash.balance + state.isa.stocks.balance + state.isa.juniorCash.balance + state.isa.juniorStocks.balance + (state.fixedTerm? state.fixedTerm.amount:0);
+}
+function emergencyFundBalance(){
+ // Count only readily accessible cash; exclude Junior ISAs, investments, Premium Bonds,
+ // Lifetime ISA and fixed-term money that may be locked, volatile or slow to access.
+ return Math.max(0,Number(state.cash)||0)
+  + Math.max(0,Number(state.savings.balance)||0)
+  + Math.max(0,Number(state.isa.cash.balance)||0)
+  + Math.max(0,Number(state.isa.stocks.balance)||0);
 }
 function netWorth(){
  const debt = totalDebt();
@@ -1575,11 +1588,11 @@ function netWorth(){
  return assets - debt;
 }
 function computeFinancialHealthScore(){
- const monthsCovered = totalLiquid() / Math.max(1,estimateMonthlyExpenses());
+ const monthsCovered = emergencyFundBalance() / Math.max(1,estimateMonthlyExpenses());
  const efScore = Math.min(30, (monthsCovered/3)*30);
  const debt = totalDebt(); const income = currentAnnualGross();
  const dti = income>0 ? debt/income : (debt>0?1:0);
- const debtScore = Math.max(0, 20 - dti*40);
+ const debtScore = state.mode==='adult'&&state.startScenario==='student' ? 10 : Math.max(0,20-dti*40);
  const hasHabit = (state.savings.balance>0 || totalLiquid()>0 || totalInvestmentsValue()>0 || state.isa.lifetime.balance>0) ? 20 : 0;
  const divScore = Math.min(15, distinctHoldingClasses()*3.75);
  const creditProxy = state.mode==='adult' ? Math.min(15, (state.credit.score/999)*15) : 0;
@@ -2226,7 +2239,7 @@ function checkAchievements(){
  if(state.credit.score>=950) unlock('perfect_score');
  if((state.credit.card&&state.credit.card._everHadBalance&&state.credit.card.balance===0)) unlock('debt_free');
  if(state.credit.card && state.credit.card.balance>0) state.credit.card._everHadBalance=true;
- const monthsCovered = totalLiquid()/Math.max(1,estimateMonthlyExpenses());
+ const monthsCovered = emergencyFundBalance()/Math.max(1,estimateMonthlyExpenses());
  if(monthsCovered>=3) unlock('emergency_ready');
  if(distinctHoldingClasses()>=4) unlock('diversified');
  if(state.properties.some(p=>p.mortgageBalance===0)) unlock('homeowner');
@@ -2474,12 +2487,12 @@ function youthNextStep(){
 function adultNextStep(){
  const done = id => state.lessonsCompleted.includes(id);
  const idleCash = state.cash;
- const emergencyMonths = totalLiquid()/Math.max(1,estimateMonthlyExpenses());
+ const emergencyMonths = emergencyFundBalance()/Math.max(1,estimateMonthlyExpenses());
  const stocksIdle = state.isa.stocks.balance;
 
  if(state.lessonsCompleted.length===0){
   return {title:"Start with your first lesson",
-   text:`You're earning ${fmt(Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)}/month gross. Before anything else, it's worth understanding exactly what comes off that and why.`,
+   text:state.startScenario==='student'?'Your starting scenario uses £1,100/month of combined illustrative maintenance support and part-time income. This is not gross salary or a payroll calculation. Before anything else, learn to plan around confirmed support, payment dates and essential costs.':`You're earning ${fmt(Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)}/month gross. Before anything else, it's worth understanding exactly what comes off that and why.`,
    cta:"Start 'Reading Your Payslip'", action:'goToLesson(1)'};
  }
  if(!done(2)){
@@ -2621,7 +2634,7 @@ function renderHome(){
    <div class="card-row"><span class="muted">Total debt</span><span class="neg">-${fmt(totalDebt())}</span></div>
   </div></details>
 
-  ${state.mode==='adult' && state.lastPayslip?.gross === (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) ? renderPayslipCard() : ''}
+  ${state.mode==='adult' && (state.lastPayslip?.gross === (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) || state.lastPayslip?.incomeType==='student_combined' || state.lastPayslip?.incomeType==='Illustrative student maintenance and part-time income') ? renderPayslipCard() : ''}
 
   <div class="section-title"><h2>Time</h2></div>
   <div class="card">
@@ -2642,7 +2655,7 @@ function renderHome(){
   <div class="section-title"><h2 id="home-settings-title" tabindex="-1">Settings</h2></div>
   <div class="card">
    ${state.mode==='adult'? `<div class="toggle-row"><span id="plan-2-label">I have a Plan 2 student loan</span><label class="switch"><input type="checkbox" aria-labelledby="plan-2-label" aria-describedby="plan-2-help" ${state.studentLoan?'checked':''} onchange="toggleStudentLoan()"><span class="slider-el"></span></label></div>
-   <p id="plan-2-help" class="faint">Applies from your next payday. The April 2026 threshold is ${fmt(PLAN_2_ANNUAL_THRESHOLD)} a year. BasePay shows the estimate to the penny. UK payroll rounds down to whole pounds.</p>` : ''}
+   <p id="plan-2-help" class="faint">Applies from your next payday. The April 2026 threshold is ${fmt(PLAN_2_ANNUAL_THRESHOLD)} a year. BasePay shows an annualised monthly estimate to the penny; actual payroll deductions are calculated per pay period and rounded down to whole pounds.</p>` : ''}
    ${window.BasePayCloud?.userId()
      ? '<button type="button" class="btn" onclick="showSaveFiles()">Switch save file</button>'
      : '<button type="button" class="btn" onclick="confirmResetGuestProgress()">Reset guest progress</button>'}
@@ -2652,17 +2665,30 @@ function renderHome(){
  drawLineChart(document.getElementById('nw-chart'), state.netWorthHistory.map(p=>p.value), '#3ddc97');
 }
 function renderPayslipCard(){
- const p = state.lastPayslip;
- return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the 2026/27 tax year.</p>
- <div class="payslip">
-  <div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>
-  <div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
+ const p=state.lastPayslip;
+ const studentCombined=p.incomeType==='student_combined'||p.incomeType==='Illustrative student maintenance and part-time income';
+ const title=studentCombined?'Last income breakdown':'Last payslip';
+ const subtitle=studentCombined
+  ? 'Illustrative student cash-flow scenario · not a payroll calculation.'
+  : 'Illustrative 2026/27 payroll estimate · uses England, Wales and Northern Ireland income-tax bands; Scotland differs.';
+ const incomeRow=studentCombined
+  ? `<div class="payslip-row"><span>Combined monthly income (maintenance + work)</span><span>${fmt2(p.gross)}</span></div>`
+  : `<div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>`;
+ const deductions=studentCombined
+  ? ''
+  : `<div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
   <div class="payslip-row deduction"><span>National Insurance (8%/2%)</span><span>-${fmt2(p.ni)}</span></div>
   ${p.sl>0?`<div class="payslip-row deduction"><span>Plan 2 student loan (estimate)</span><span>-${fmt2(p.sl)}</span></div>`:''}
-  <div class="payslip-row deduction"><span>Employee pension contribution (${p.pensionEmployeePct ?? Math.round(p.pensionEmployee/p.gross*100)}%)</span><span>-${fmt2(p.pensionEmployee)}</span></div>
+  <div class="payslip-row deduction"><span>Employee pension contribution (${p.pensionEmployeePct ?? Math.round(p.pensionEmployee/p.gross*100)}%)</span><span>-${fmt2(p.pensionEmployee)}</span></div>`;
+ const netLabel=studentCombined?'Available after bank fee':'Net (take-home) pay';
+ const note=studentCombined
+  ? 'Maintenance support is not salary. Part-time wages may be subject to Income Tax, National Insurance and student-loan deductions depending on total earnings. This combined scenario does not split those components or calculate payroll deductions.'
+  : `Annualised estimate: actual PAYE depends on your tax code, pay period, other income and adjustments. The pension uses <b>relief at source</b>: your selected contribution comes from after-tax pay, and the provider adds 25% of that net contribution as basic-rate relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately. Higher-rate relief may need to be claimed separately.`;
+ return `<div class="section-title"><h2>${title}</h2><span class="faint">Day ${p.day}</span></div><p class="faint">${subtitle}</p>
+ <div class="payslip">${incomeRow}${deductions}
   ${p.bankFee>0?`<div class="payslip-row deduction"><span>Bank fee</span><span>-${fmt2(p.bankFee)}</span></div>`:''}
-  <div class="payslip-row total"><span>Net (take-home) pay</span><span>${fmt2(p.netPay)}</span></div>
-  <div class="faint" style="margin-top:8px;">This pension uses <b>relief at source</b>. Your contribution (5% of gross pay by default) comes out of your pay after tax. The pension provider adds 25% of your contribution as government tax relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately.</div>
+  <div class="payslip-row total"><span>${netLabel}</span><span>${fmt2(p.netPay)}</span></div>
+  <div class="faint" style="margin-top:8px;">${note}</div>
  </div>`;
 }
 function toggleStudentLoan(){
