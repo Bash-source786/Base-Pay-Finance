@@ -103,12 +103,13 @@ const overpayMortgage = runInNewContext(
   "(" + extractFunction(html, "overpayMortgage", "\nfunction sellProperty") + ")",
   actionSandbox,
 );
+actionState.cash = 1_000;
 overpayMortgage(1, 800);
 close(actionState.properties[0].mortgageBalance, 700, "mortgage overpayment above balance is rejected");
-close(actionState.cash, 500, "rejected mortgage overpayment does not remove cash");
+close(actionState.cash, 1_000, "rejected mortgage overpayment does not remove cash");
 overpayMortgage(1, 700);
 close(actionState.properties[0].mortgageBalance, 0, "mortgage can be repaid in full");
-close(actionState.cash, 0, "full mortgage overpayment deducts exact cash amount");
+close(actionState.cash, 300, "full mortgage overpayment deducts exact cash amount");
 
 actionState.mode = "youth";
 actionState.cash = 100;
