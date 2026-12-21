@@ -1,4 +1,4 @@
-# BasePay implementation status — 16 December 2026
+# BasePay implementation status — 21 December 2026
 
 This status file records what has actually been committed and what still needs live verification. It is not a claim that every browser journey has been manually tested.
 
@@ -9,13 +9,13 @@ This status file records what has actually been committed and what still needs l
 ## Implemented in GitHub
 
 ### Learning and retention
-- Daily Dilemma: one date-keyed question, guest voting, PIP reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
+- Daily Dilemma: one date-keyed question, guest voting, Penny reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
 - Private three-question friend challenge: same seeded questions for sender and recipient, local guest play, score comparison and onward sharing.
 - Lesson confidence check after the applied question, stored in the learner's save.
 - Shareable lesson-completion, achievement and Turn 18 moments, with a full-screen transition summary.
 - Private progress card with current/personal-best streak, best simulated net worth, optional display name and avatar, plus an opt-in summary share that excludes balances.
 - Under-18 mission set is age-appropriate; adult missions are not rendered or answerable in Youth mode.
-- PIP chat is available to guests, has a short usage limit, uses mode-aware tone and seasonal expressions.
+- Penny chat is available to signed-in users only; guest chat is intentionally hidden. The browser does not persist conversation history. The deployed Edge Function is still the older version until the security changes in PR #13 are deployed.
 
 ### Simulator and accuracy
 - New youth saves start at £160; existing saved balances are preserved.
@@ -40,7 +40,16 @@ This status file records what has actually been committed and what still needs l
 - Daily Dilemma aggregate-voting table and two RPC functions are live.
 - Table RLS is enabled. The anonymous role cannot directly read or insert vote rows; it can only call the aggregate/vote RPC functions.
 - A rollback-only test confirmed that vote and aggregate RPCs work.
-- PIP Edge Function deployed with JWT verification disabled for guest access. It applies a lower guest rate limit (4 requests/minute) and a higher signed-in limit (8/minute) using an in-memory per-instance limiter. This is a basic abuse control, not a durable global rate limiter.
+- Penny Edge Function currently has JWT gateway verification disabled because the function performs its own Supabase Auth verification. PR #13 replaces the deployed legacy implementation with verified user identity, request-size and timeout limits, and atomic database-backed per-user/IP rate limits. The durable rate-limit table and service-role-only RPC are already applied to the BasePay database; the new Edge Function source is not live until deployed.
+
+
+## Security and database hardening — 21 December 2026
+
+- Revoked public and authenticated execution of the unused SECURITY DEFINER `rls_auto_enable()` helper. Its DDL automation is not a client RPC.
+- Added database checks requiring BasePay account saves to be JSON objects no larger than 2 MB. Existing account saves were checked before the constraint was applied.
+- Added a private rate-limit table and a SECURITY DEFINER RPC callable only by `service_role`; an atomic SQL test confirmed the configured request limit is enforced and client roles cannot execute the function.
+- PR #13 contains the matching source migrations and the hardened Penny Edge Function. It remains separate from production until the PR is approved and deployed.
+- The Supabase security advisor still reports the two public SECURITY DEFINER Daily Dilemma RPCs. These are intentional guest-facing aggregate/vote endpoints; the vote table itself has RLS enabled and no client policies. It also reports leaked-password protection as disabled; this is a dashboard-level Auth setting and still needs review for BasePay's password-based sign-in.
 
 ## Automated validation
 
@@ -54,11 +63,11 @@ This status file records what has actually been committed and what still needs l
 2. Browser-test guest first run, returning guest resume, sign-in, all three save slots, reset, Under-18 and Adult mode, and all four starting scenarios.
 3. Test tab switching and dialogs at 390px, 540px and desktop widths, including keyboard-only and screen-reader checks.
 4. Test Daily Dilemma on two separate browsers/devices and confirm the aggregate split appears only after each visitor votes.
-5. Test guest PIP end-to-end against the deployed Edge Function and confirm the usage limit behaves as expected.
+5. After PR #13 is deployed, test signed-in Penny chat end-to-end, including invalid/expired sessions, request limits, model errors and timeouts.
 6. Test Turn 18 with a real Youth save, including balances, Junior ISA transfer, full-screen dialog and sharing.
 7. Test challenge links end-to-end on a fresh browser and confirm the exact seeded questions and score comparison.
 8. Test QR scanning and printing on a real phone. The QR image currently uses an external QR image service.
-9. Add a durable server-side rate limiter for PIP if guest traffic grows; the current Edge Function map is instance-local.
+9. Confirm the new durable Penny rate limiter is active after the Edge Function deployment; the current production function still uses its older in-memory limiter.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
 ## Deployment note — 20 December 2026
