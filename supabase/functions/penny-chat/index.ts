@@ -140,6 +140,9 @@ function extractReply(data: any): string {
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
+    return json({ error: "Send a JSON message." }, 415);
+  }
 
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
@@ -183,6 +186,9 @@ Deno.serve(async (request: Request) => {
     return json({ error: "The message could not be read." }, 400);
   }
 
+  if (!["adult", "youth"].includes(body?.mode)) {
+    return json({ error: "Choose a valid learning mode." }, 400);
+  }
   if (!Array.isArray(body?.messages) || body.messages.length < 1 || body.messages.length > 12) {
     return json({ error: "Please send a shorter conversation and try again." }, 400);
   }
@@ -190,11 +196,12 @@ Deno.serve(async (request: Request) => {
   const messages: { role: "user" | "assistant"; content: string }[] = [];
   let totalCharacters = 0;
   let previousRole: string | null = null;
-  for (const item of body.messages) {
+  for (let index = 0; index < body.messages.length; index++) {
+    const item = body.messages[index];
+    const expectedRole = index % 2 === 0 ? "user" : "assistant";
     if (
       !item ||
-      !["user", "assistant"].includes(item.role) ||
-      item.role === previousRole ||
+      item.role !== expectedRole ||
       typeof item.content !== "string"
     ) {
       return json({ error: "The conversation is not valid. Please refresh and try again." }, 400);
