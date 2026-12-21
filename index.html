@@ -1665,6 +1665,27 @@ function advanceDay(n){
  renderAll();
 }
 
+function processBNPLInstalments(){
+ // Process every instalment that has fallen due since the previous payday.
+ state.credit.bnpl.forEach(p=>{
+  const total=Number(p.total),remaining=Number(p.remaining),instalments=Number(p.instalments);
+  let dueDay=Number(p.dueDay),attempts=0;
+  if(!Number.isFinite(total)||total<=0||!Number.isFinite(remaining)||remaining<=0||!Number.isInteger(instalments)||instalments<2||instalments>6||!Number.isFinite(dueDay))return;
+  const instalment=total/instalments;
+  while(p.remaining>0.5&&dueDay<=state.day&&attempts<instalments){
+   const inst=Math.min(instalment,Number(p.remaining));
+   if(state.cash+bankOf().od>=inst){
+    state.cash-=inst;p.remaining=Math.max(0,Number(p.remaining)-inst);
+   }else{
+    p.missedCount=(p.missedCount||0)+1;
+    state.cash-=5;
+    addNews('crash','Missed a BNPL instalment — a £5 fee applies and it can hurt your credit score.');
+   }
+   dueDay+=14;p.dueDay=dueDay;attempts++;
+  }
+ });
+ state.credit.bnpl=state.credit.bnpl.filter(p=>Number(p.remaining)>0.5);
+}
 function payday(){
  const gross = state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) : YOUTH_MONTHLY_INCOME;
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
@@ -1737,25 +1758,7 @@ function payday(){
    if(l.balance<0) l.balance=0;
   }
  }
- // BNPL: process every instalment that has fallen due since the previous payday.
- state.credit.bnpl.forEach(p=>{
-  const total=Number(p.total),remaining=Number(p.remaining),instalments=Number(p.instalments);
-  let dueDay=Number(p.dueDay),attempts=0;
-  if(!Number.isFinite(total)||total<=0||!Number.isFinite(remaining)||remaining<=0||!Number.isInteger(instalments)||instalments<2||instalments>6||!Number.isFinite(dueDay))return;
-  const instalment=total/instalments;
-  while(p.remaining>0.5&&dueDay<=state.day&&attempts<instalments){
-   const inst=Math.min(instalment,p.remaining);
-   if(state.cash+bankOf().od>=inst){
-    state.cash-=inst;p.remaining=Math.max(0,p.remaining-inst);
-   }else{
-    p.missedCount=(p.missedCount||0)+1;
-    state.cash-=5;
-    addNews('crash','Missed a BNPL instalment — a £5 fee applies and it can hurt your credit score.');
-   }
-   dueDay+=14;p.dueDay=dueDay;attempts++;
-  }
- });
- state.credit.bnpl=state.credit.bnpl.filter(p=>Number(p.remaining)>0.5);
+ processBNPLInstalments();
 
  // mortgages
  state.properties.forEach(pr=>{
