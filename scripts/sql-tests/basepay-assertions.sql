@@ -74,6 +74,9 @@ begin
   if not has_column_privilege('authenticated', 'public.basepay_dilemma_votes', 'choice', 'UPDATE') then
     raise exception 'Authenticated users must be able to change their own vote';
   end if;
+  if not has_column_privilege('authenticated', 'public.basepay_dilemma_votes', 'updated_at', 'UPDATE') then
+    raise exception 'The vote upsert must be able to update its timestamp';
+  end if;
   if not has_table_privilege('anon', 'public.basepay_dilemma_counts', 'SELECT') then
     raise exception 'Anonymous users must be able to read aggregate counts';
   end if;
