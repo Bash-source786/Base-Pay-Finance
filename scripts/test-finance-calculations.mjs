@@ -116,6 +116,37 @@ const youthRecordCreditPaymentMonth = runInNewContext(
 youthRecordCreditPaymentMonth(1, 1);
 assert.equal(youthCreditState.credit.score, null, "Youth Mode has no credit score before age 18");
 
+const bnplProcessorSource = extractFunction(html, "processBNPLInstalments", "\nfunction applyLoanRepayment");
+const bnplPaidState = {
+  day: 10,
+  cash: 100,
+  credit: { bnpl: [{ total: 100, remaining: 100, instalments: 2, dueDay: 10 }] },
+};
+const bnplPaid = runInNewContext("(" + bnplProcessorSource + ")", {
+  state: bnplPaidState,
+  bankOf: () => ({ od: 0 }),
+  addNews: () => {},
+});
+const bnplPaidResult = bnplPaid();
+assert.equal(bnplPaidResult.paid, 1, "BNPL on-time instalments are counted");
+assert.equal(bnplPaidResult.missed, 0);
+close(bnplPaidState.cash, 50, "BNPL instalment is deducted");
+const bnplMissedState = {
+  day: 10,
+  cash: 0,
+  credit: { bnpl: [{ total: 100, remaining: 100, instalments: 2, dueDay: 10 }] },
+};
+const bnplMissed = runInNewContext("(" + bnplProcessorSource + ")", {
+  state: bnplMissedState,
+  bankOf: () => ({ od: 0 }),
+  addNews: () => {},
+});
+const bnplMissedResult = bnplMissed();
+assert.equal(bnplMissedResult.paid, 0);
+assert.equal(bnplMissedResult.missed, 1, "BNPL missed instalments are returned for credit scoring");
+close(bnplMissedState.cash, -5, "BNPL late fee is charged");
+assert.equal(bnplMissedState.credit.bnpl[0].missedCount, 1);
+
 const actionState = {
   mode: "adult",
   cash: 1_000,
