@@ -1561,7 +1561,7 @@ function totalDebt(){
  state.properties.forEach(p=>d+=p.mortgageBalance);
  return d;
 }
-function currentAnnualGross(){ if(state.mode==='adult'&&state.startScenario==='student')return 0; return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
+function currentAnnualGross(){ if(state.mode==='adult'&&['student','university'].includes(state.startScenario))return 0; return state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)*12 : YOUTH_MONTHLY_INCOME*12; }
 function estimateMonthlyExpenses(){
  // rough estimate: rent/bills proxy scaled to mode, used only for the emergency-fund gauge
  return state.mode==='adult' ? 1100 : 120;
@@ -2493,7 +2493,7 @@ function adultNextStep(){
 
  if(state.lessonsCompleted.length===0){
   return {title:"Start with your first lesson",
-   text:state.startScenario==='student'?'Your starting scenario uses £1,100/month of combined illustrative maintenance support and part-time income. This is not gross salary or a payroll calculation. Before anything else, learn to plan around confirmed support, payment dates and essential costs.':`You're earning ${fmt(Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)}/month gross. Before anything else, it's worth understanding exactly what comes off that and why.`,
+   text:['student','university'].includes(state.startScenario)?'Your starting scenario uses £1,100/month of combined illustrative maintenance support and part-time income. This is not gross salary or a payroll calculation. Before anything else, learn to plan around confirmed support, payment dates and essential costs.':`You're earning ${fmt(Number(state.monthlyGross)||ADULT_MONTHLY_GROSS)}/month gross. Before anything else, it's worth understanding exactly what comes off that and why.`,
    cta:"Start 'Reading Your Payslip'", action:'goToLesson(1)'};
  }
  if(!done(2)){
