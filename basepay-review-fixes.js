@@ -236,19 +236,24 @@
   };
 
 
-  window.BasePayScenarioOptions={youth:{'pocket-money':{label:'Pocket money',monthlyGross:0}},adult:{'part-time':{label:'Part-time work',monthlyGross:1200},working:{label:'Working',monthlyGross:2800},university:{label:'University',monthlyGross:1000}}};
+  window.BasePayScenarioOptions={youth:{'pocket-money':{label:'Pocket money',kind:'allowance',income:160,monthlyGross:0,cash:160},'youth-part-time':{label:'Part-time job',kind:'employment',income:420,monthlyGross:0,cash:250}},adult:{'adult-part-time':{label:'Part-time work',kind:'employment',income:1200,monthlyGross:1200,cash:250},working:{label:'Working',kind:'employment',income:2800,monthlyGross:2800,cash:900},university:{label:'University',kind:'student',income:1100,monthlyGross:0,cash:400}}};
   const originalStartGame=startGame;
   startGame=async function(mode){
     const selector=document.getElementById('bp-start-scenario');
-    let selected=selector?.value|| (mode==='youth'?'pocket-money':'working');
-    if(mode==='youth')selected='pocket-money';
-    if(mode==='adult'&&selected==='pocket-money')selected='working';
+    let selected=selector?.value||(mode==='youth'?'pocket-money':'working');
+    const allowed=mode==='youth'?['pocket-money','youth-part-time']:['adult-part-time','working','university'];
+    if(!allowed.includes(selected))selected=mode==='youth'?'pocket-money':'working';
+    if(selector)selector.value=selected;
     const result=await originalStartGame(mode);
     if(state){
       const options=window.BasePayScenarioOptions[mode]||{};
       const scenario=options[selected]||Object.values(options)[0];
       state.startScenario=selected;
-      if(mode==='adult'&&scenario) state.monthlyGross=scenario.monthlyGross;
+      if(scenario){
+        state.monthlyGross=mode==='adult'?scenario.monthlyGross:0;
+        state.cash=scenario.cash;
+        state.netWorthHistory=[{day:1,value:netWorth()}];
+      }
       saveState();renderAll();routeSharedLink();
     }
     return result;
@@ -265,7 +270,7 @@
     const cards=root?.querySelector('.mode-cards');
     if(!cards||document.getElementById('bp-start-scenario'))return;
     const field=document.createElement('div');field.className='field bp-start-scenario-field';
-    field.innerHTML='<label for="bp-start-scenario">Starting scenario</label><select id="bp-start-scenario"><option value="pocket-money">Pocket money · Under 18</option><option value="part-time">Part-time work · 18+</option><option value="working" selected>Working · 18+</option><option value="university">University · 18+</option></select><p class="faint">Choose the scenario that best matches what you want to practise. All figures are simulated.</p>';
+    field.innerHTML='<label for="bp-start-scenario">Starting scenario</label><select id="bp-start-scenario"><option value="pocket-money">Pocket money · Under 18</option><option value="youth-part-time">Part-time job · Under 18</option><option value="adult-part-time">Part-time work · 18+ (£1,200 gross/month)</option><option value="working" selected>Working · 18+ (£2,800 gross/month)</option><option value="university">University · 18+ (£1,100 combined/month)</option></select><p class="faint">All figures are simulated. University combines maintenance support and part-time income; its wage component is not split out for payroll deductions.</p>';
     cards.insertAdjacentElement('beforebegin',field);
     const select=field.querySelector('select');
     const youth=root.querySelector("[onclick=\"startGame('youth')\"]");
