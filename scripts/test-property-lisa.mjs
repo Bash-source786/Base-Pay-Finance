@@ -132,7 +132,7 @@ const openingSandbox = {
   toast: () => {},
 };
 const depositLISA = runInNewContext(
-  "(" + extractFunction(html, "depositLISA", "\\nfunction expireLISAPendingPurchase") + ")",
+  "(" + extractFunction("depositLISA", "\\nfunction expireLISAPendingPurchase") + ")",
   openingSandbox,
 );
 depositLISA(100, 17);
