@@ -67,16 +67,21 @@ close(emergencyFundBalance(), 1_000, "adult emergency fund includes accessible a
 emergencyState.mode = "youth";
 close(emergencyFundBalance(), 300, "youth emergency fund excludes adult ISA and Junior ISA money");
 
+const annualIncomeState = { mode: "youth", startScenario: "youth-part-time", monthlyGross: 0 };
 const currentAnnualGross = runInNewContext(
   "(" + extractFunction(html, "currentAnnualGross", "\nfunction") + ")",
   {
-    state: { mode: "youth", startScenario: "youth-part-time", monthlyGross: 0 },
+    state: annualIncomeState,
     window: { BasePayScenarioOptions: { youth: { "youth-part-time": { income: 420 } } } },
     ADULT_MONTHLY_GROSS: 2_800,
     YOUTH_MONTHLY_INCOME: 160,
   },
 );
 close(currentAnnualGross(), 5_040, "youth part-time annual income proxy");
+annualIncomeState.mode = "adult";
+annualIncomeState.startScenario = "university";
+annualIncomeState.monthlyGross = 0;
+close(currentAnnualGross(), 0, "combined university income is not treated as gross salary");
 
 const scenarioFunctionMatch = completion.match(
   /function applyIllustrativeScenarioPayday\([\s\S]*?\n}\nwindow\.BasePayScenarioPayday/,
