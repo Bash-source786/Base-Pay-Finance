@@ -66,7 +66,7 @@ function makeCloud(initialRow) {
     setTimeout: () => 1,
     clearTimeout() {},
   });
-  return { cloud: window.BasePayCloud, db, statusElement, client };
+  return { cloud: window.BasePayCloud, db, statusElement, client, localStore };
 }
 
 const user = { id: "11111111-1111-4111-8111-111111111111" };
@@ -86,6 +86,18 @@ conflict.cloud.enqueue(localChange);
 await conflict.cloud.flush();
 assert.equal(conflict.db.row.save_data.slots[0].cash, 200, "A concurrent same-slot update must not be overwritten.");
 assert.match(conflict.statusElement.textContent, /changed on another device/i, "The user must be told how to resolve a same-slot conflict.");
+
+const recovery = conflict.cloud.getConflictBackup();
+assert.equal(recovery.sourceSlot, 0);
+assert.equal(recovery.mode, "adult");
+assert.equal(recovery.day, 2);
+await conflict.cloud.beforeSignOut();
+conflict.cloud.logout();
+await conflict.cloud.activate(user, conflict.client);
+assert.ok(conflict.cloud.getConflictBackup(), "The local recovery copy must survive sign-out and sign-in.");
+await conflict.cloud.keepConflictBackup();
+assert.equal(conflict.db.row.save_data.slots[0].cash, 150, "Explicit recovery restores the local version to cloud.");
+assert.equal(conflict.cloud.getConflictBackup(), null, "Successful recovery clears the local conflict copy.");
 
 const reorderedKeys = makeCloud({
   save_data: { version: 2, slots: [original, null, null] },
