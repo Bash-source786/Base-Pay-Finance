@@ -6,6 +6,7 @@ const chat = readFileSync("penny-chat.js", "utf8");
 const edge = readFileSync("supabase/functions/penny-chat/index.ts", "utf8");
 const config = readFileSync("supabase/config.toml", "utf8");
 const rateLimitMigration = readFileSync("supabase/migrations/20261221161912_penny_chat_durable_rate_limits.sql", "utf8");
+const html = readFileSync("index.html", "utf8");
 
 const helper = chat.match(/function requestHistoryForApi\(\)\s*\{[\s\S]*?\n  \}/);
 assert.ok(helper, "Penny must trim history without breaking user-first message order.");
@@ -53,5 +54,7 @@ assert.ok(edge.includes("penny_chat_consume_limit") && edge.includes("SUPABASE_S
 assert.ok(rateLimitMigration.includes("least(existing_window.request_count + 1, p_limit + 1)"));
 assert.ok(rateLimitMigration.includes("window_started_at < v_now - interval '1 day'"));
 assert.ok(rateLimitMigration.includes("penny_chat_rate_limits_window_started_at_idx"));
+
+assert.ok(html.includes("window.renderPennyChat?.();"), "BasePay must clear the chat panel during sign-out cleanup.");
 
 process.stdout.write("Penny chat security and conversation-history tests passed.\n");
