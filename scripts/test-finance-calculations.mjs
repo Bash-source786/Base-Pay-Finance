@@ -99,13 +99,15 @@ const recordCreditPaymentMonth = runInNewContext(
   { state: creditState },
 );
 recordCreditPaymentMonth(1, 0);
-close(creditState.credit.score, 640, "on-time payment does not create an immediate penalty");
+close(creditState.credit.score, 640.4, "on-time payment adds one small score improvement");
 assert.equal(creditState.credit.onTimeStreak, 4, "on-time repayment extends the streak");
+recordCreditPaymentMonth(0, 0);
+close(creditState.credit.score, 640.4, "a month with no scheduled credit payment does not add score points");
 recordCreditPaymentMonth(0, 1);
-close(creditState.credit.score, 615, "missed repayment applies a one-off 25-point penalty");
+close(creditState.credit.score, 615.4, "missed repayment applies a one-off 25-point penalty");
 assert.equal(creditState.credit.onTimeStreak, 0, "missed repayment resets the on-time streak");
 recordCreditPaymentMonth(2, 2);
-close(creditState.credit.score, 565, "each missed repayment is penalised once");
+close(creditState.credit.score, 565.4, "each missed repayment is penalised once");
 const youthCreditState = { mode: "youth", credit: { score: null, onTimeStreak: 0 } };
 const youthRecordCreditPaymentMonth = runInNewContext(
   "(" + extractFunction(html, "recordCreditPaymentMonth", "\nfunction recalcCreditScore") + ")",
