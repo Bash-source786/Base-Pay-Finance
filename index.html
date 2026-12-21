@@ -1456,7 +1456,7 @@ function defaultState(mode){
   bankId:'nimbus', budget:null,
   savings:{balance:0}, fixedTerm:null, premiumBonds:{balance:0, wins:[]},
   isa:{ cash:{balance:0}, stocks:{balance:0}, lifetime:{balance:0}, innovative:{balance:0, loans:[]}, juniorCash:{balance:0}, juniorStocks:{balance:0} },
-  isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0, lisaOpenedDay:null,
+  isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0, lisaOpenedDay:null, hasEverOwnedProperty:false, lisaFirstHomePending:null,
   gia:{balance:0},
   investments:[], // {assetId, wrapper, units, costBasis}
   assetPrices: assetPrices,
@@ -4062,6 +4062,13 @@ async function startGame(mode){
 function resumeGame(saved){
  trackAnalytics('simulator_resumed');
  state = saved;
+ state.hasEverOwnedProperty=state.hasEverOwnedProperty===true||(Array.isArray(state.properties)&&state.properties.length>0);
+ const pendingLISA=state.lisaFirstHomePending;
+ if(pendingLISA&&(!Number.isFinite(pendingLISA.homePrice)||!Number.isFinite(pendingLISA.firstWithdrawalDay)||!Number.isFinite(pendingLISA.grossAmount)||!Number.isFinite(pendingLISA.netAmount)||pendingLISA.grossAmount<=0||pendingLISA.netAmount<0))state.lisaFirstHomePending=null;
+ if(state.lisaFirstHomePending&&state.day-state.lisaFirstHomePending.firstWithdrawalDay>90){
+  state.isa.lifetime.balance+=state.lisaFirstHomePending.grossAmount;
+  state.lisaFirstHomePending=null;
+ }
  document.getElementById('landing').classList.add('hide');
  document.getElementById('app').classList.remove('hide');
  buildTabBar();
