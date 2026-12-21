@@ -204,3 +204,34 @@ jobs:
           print('Reach review checks passed')
           print('Completion wiring and feature checks passed')
           PY
+
+  database-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: basepay_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d basepay_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/basepay_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create isolated Supabase-compatible test schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql-tests/basepay-bootstrap.sql
+      - name: Apply Penny and Daily Dilemma migrations
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221161912_penny_chat_durable_rate_limits.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261221170000_secure_dilemma_voting.sql
+      - name: Verify rate limits, voting privacy and aggregate results
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql-tests/basepay-assertions.sql
