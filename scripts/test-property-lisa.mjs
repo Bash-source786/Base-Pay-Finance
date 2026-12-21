@@ -26,6 +26,7 @@ function makeState(overrides = {}) {
     day: 400,
     cash: 100_000,
     lisaOpenedDay: 1,
+    lisaOpeningAge: 25,
     hasEverOwnedProperty: false,
     lisaFirstHomePending: null,
     isa: { lifetime: { balance: 10_000 } },
@@ -105,6 +106,46 @@ const previousOwnerState = makeState({ hasEverOwnedProperty: true });
 const previousOwner = makeSandbox(previousOwnerState);
 previousOwner.withdrawLISA(1_000, "first-home", 210_000, true, true, true, true, false);
 assert.equal(previousOwnerState.isa.lifetime.balance, 10_000, "previous property ownership blocks first-home withdrawal");
+
+const invalidOpeningAgeState = makeState({ lisaOpeningAge: 40 });
+const invalidOpeningAge = makeSandbox(invalidOpeningAgeState);
+invalidOpeningAge.withdrawLISA(1_000, "first-home", 210_000, true, true, true, true, false);
+assert.equal(invalidOpeningAgeState.isa.lifetime.balance, 10_000, "LISA opened at age 40 is not eligible for first-home withdrawal");
+
+const openingState = {
+  mode: "adult",
+  day: 10,
+  cash: 1_000,
+  lisaOpeningAge: null,
+  lisaOpenedDay: null,
+  lisaYearContributed: 0,
+  isaYearContributed: 0,
+  isa: { lifetime: { balance: 0 } },
+};
+const openingSandbox = {
+  state: openingState,
+  adultToolsAvailable: () => true,
+  lisaAllowanceLeft: () => 4_000,
+  isaAllowanceLeft: () => 20_000,
+  saveState: () => {},
+  renderAll: () => {},
+  toast: () => {},
+};
+const depositLISA = runInNewContext(
+  "(" + extractFunction(html, "depositLISA", "\\nfunction expireLISAPendingPurchase") + ")",
+  openingSandbox,
+);
+depositLISA(100, 17);
+assert.equal(openingState.cash, 1_000, "LISA cannot be opened before age 18");
+depositLISA(100, 40);
+assert.equal(openingState.cash, 1_000, "LISA cannot be opened at age 40");
+depositLISA(100, 25);
+close(openingState.cash, 900, "eligible LISA contribution deducts cash");
+close(openingState.isa.lifetime.balance, 125, "eligible LISA contribution receives 25% bonus");
+assert.equal(openingState.lisaOpeningAge, 25);
+openingState.day = openingState.lisaOpenedDay + 25 * 365;
+depositLISA(100, 25);
+close(openingState.cash, 900, "LISA contributions stop at age 50");
 
 const shortHoldState = makeState({ day: 200, lisaOpenedDay: 1 });
 const shortHold = makeSandbox(shortHoldState);
