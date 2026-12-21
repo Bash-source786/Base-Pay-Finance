@@ -144,6 +144,12 @@
     clearTimeout(session.timer);
     session.timer = setTimeout(() => flush(session), 400);
   }
+  function stableStringify(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';
+  }
+
   async function writeFile(session, slot, save, isNew) {
     const table = () => session.client.from('basepay_saves');
     // Apply this file to the latest row. A write to another file on a
@@ -154,7 +160,7 @@
       if (isNew && slots[slot]) {
         throw new Error('This file was started on another device. Your progress here could not be uploaded.');
       }
-      if (!isNew && JSON.stringify(slots[slot]) !== JSON.stringify(session.slots[slot])) {
+      if (!isNew && stableStringify(slots[slot]) !== stableStringify(session.slots[slot])) {
         throw new Error('This save file changed on another device. Reload the latest cloud copy before saving again to avoid overwriting progress.');
       }
       slots[slot] = save;
