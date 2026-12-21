@@ -2118,7 +2118,7 @@ function buyProperty(listingId,depositPct,termYears){
  expireLISAPendingPurchase();
  depositPct=Number(depositPct);termYears=Number(termYears);
  if(!Number.isFinite(depositPct)||depositPct<0||depositPct>100){toast('Deposit percentage must be between 0% and 100%.','warn');return;}
- if(!Number.isFinite(termYears)||termYears<=0){toast('Enter a valid mortgage term greater than 0 years.','warn');return;}
+ if(!Number.isInteger(termYears)||termYears<5||termYears>40){toast('Mortgage term must be a whole number between 5 and 40 years.','warn');return;}
  const listing=PROPERTY_LISTINGS.find(l=>l.id===listingId);
  if(!listing){toast('Choose a valid property listing.','warn');return;}
  const pending=state.lisaFirstHomePending;
@@ -3712,7 +3712,7 @@ function renderProperty(){
    <div class="card-row"><span class="muted">Price</span><span>${fmt(l.price)}</span></div>
    <div class="inline-field" style="margin-top:8px;">
     <div class="field"><label for="dep-${l.id}">Deposit %</label><input type="number" id="dep-${l.id}" value="15"></div>
-    <div class="field"><label for="term-${l.id}">Term (years)</label><input type="number" id="term-${l.id}" value="25"></div>
+    <div class="field"><label for="term-${l.id}">Term (years)</label><input type="number" id="term-${l.id}" min="5" max="40" step="1" value="25"></div>
    </div>
    <button class="btn primary block" onclick="buyPropertyUI('${l.id}')">Get mortgage & buy</button>
   </div>`;
