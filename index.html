@@ -4122,7 +4122,10 @@ function resumeGame(saved){
  state.hasEverOwnedProperty=state.hasEverOwnedProperty===true||(Array.isArray(state.properties)&&state.properties.length>0);
  if(state.lisaFirstHomePending===undefined)state.lisaFirstHomePending=null;
  const pendingLISA=state.lisaFirstHomePending;
- if(pendingLISA&&(!Number.isFinite(pendingLISA.homePrice)||!Number.isFinite(pendingLISA.firstWithdrawalDay)||!Number.isFinite(pendingLISA.grossAmount)||!Number.isFinite(pendingLISA.netAmount)||pendingLISA.grossAmount<=0||pendingLISA.netAmount<0))state.lisaFirstHomePending=null;
+ if(pendingLISA&&(!Number.isFinite(pendingLISA.homePrice)||pendingLISA.homePrice<=0||!Number.isFinite(pendingLISA.firstWithdrawalDay)||pendingLISA.firstWithdrawalDay>state.day||!Number.isFinite(pendingLISA.grossAmount)||pendingLISA.grossAmount<=0||pendingLISA.grossAmount>=pendingLISA.homePrice||!Number.isFinite(pendingLISA.netAmount)||pendingLISA.netAmount<0||pendingLISA.netAmount>pendingLISA.grossAmount||!Number.isFinite(pendingLISA.charge)||pendingLISA.charge<0)){
+  if(Number.isFinite(pendingLISA.grossAmount)&&pendingLISA.grossAmount>0)state.isa.lifetime.balance+=pendingLISA.grossAmount;
+  state.lisaFirstHomePending=null;
+ }
  if(state.lisaFirstHomePending&&state.day-state.lisaFirstHomePending.firstWithdrawalDay>90){
   state.isa.lifetime.balance+=state.lisaFirstHomePending.grossAmount;
   state.lisaFirstHomePending=null;
