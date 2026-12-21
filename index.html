@@ -2616,14 +2616,14 @@ function renderHome(){
   <div class="card">
    <div class="faint" style="text-transform:uppercase; letter-spacing:1px;">Your goal</div>
    <p style="font-size:12.5px; margin-top:4px;">Build healthier money habits as you play. Your Financial Health Score updates with your decisions.</p>
-   <details class="details-card"><summary>What do these scores mean?</summary><div class="details-content">The Financial Health Score reflects your simulated savings, debt and investment mix. ${state.mode==='youth'?'Your simulated credit score unlocks at 18 and then counts towards your Financial Health Score.':'Your simulated credit score also counts towards Financial Health. Use it to learn how credit works. UK lenders use their own criteria.'}</div></details>
+   <details class="details-card"><summary>What do these scores mean?</summary><div class="details-content">The Financial Health Score reflects your simulated savings, debt and investment mix. ${state.mode==='youth'?'Your simulated credit score unlocks at 18 and then counts towards your Financial Health Score.':'Your simulated credit score also counts towards Financial Health. Use it to learn how credit works. UK lenders use their own criteria.'} This is an educational game score, not a real-world affordability or credit assessment. Its emergency-fund component uses an illustrative monthly expense benchmark, and student-loan balances are not included.</div></details>
    <div style="display:flex; justify-content:space-around; align-items:center; margin-top:6px;">
     ${svgGauge(fhs,100,'#3ddc97',104,'Financial Health')}
     ${state.mode==='youth' ? `<div class="gauge-wrap"><div style="width:104px; height:104px; border-radius:50%; border:9px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-faint); text-align:center; padding:8px;">Unlocks at 18</div><div class="gauge-sub">Credit score</div></div>` : svgGauge(state.credit.score,999,'#3ad4ec',104, tier.label + (flavor?(' · '+flavor):''))}
    </div>
   </div>
 
-  <details class="details-card" ontoggle="if(this.open) drawLineChart(document.getElementById('nw-chart'), state.netWorthHistory.map(p=>p.value), '#3ddc97')"><summary>Net worth history <span class="muted">${fmt(nw)}</span></summary><div class="details-content"><canvas id="nw-chart" height="90"></canvas><p class="faint">Net worth is the value of your assets minus your debts. It can rise or fall as the simulation changes.</p></div></details>
+  <details class="details-card" ontoggle="if(this.open) drawLineChart(document.getElementById('nw-chart'), state.netWorthHistory.map(p=>p.value), '#3ddc97')"><summary>Net worth history <span class="muted">${fmt(nw)}</span></summary><div class="details-content"><canvas id="nw-chart" height="90"></canvas><p class="faint">Net worth is the value of your tracked assets minus tracked debts. Student-loan balances are not tracked or included here; only simulated repayment deductions are shown, so this figure can be higher than a full personal net-worth calculation.</p></div></details>
 
   <details class="details-card"><summary>Full money snapshot</summary><div class="details-content">
    <div class="card-row"><span class="muted">Cash</span><span>${fmt(state.cash)}</span></div>
