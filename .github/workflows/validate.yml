@@ -20,6 +20,8 @@ jobs:
         run: node scripts/test-finance-calculations.mjs
       - name: Test property and Lifetime ISA rules
         run: node scripts/test-property-lisa.mjs
+      - name: Test Daily Dilemma voting security
+        run: node scripts/test-dilemma-voting.mjs
       - name: Check JavaScript files
         run: |
           set -e
