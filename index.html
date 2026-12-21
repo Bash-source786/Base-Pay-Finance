@@ -1457,7 +1457,7 @@ function defaultState(mode){
   bankId:'nimbus', budget:null,
   savings:{balance:0}, fixedTerm:null, premiumBonds:{balance:0, wins:[]},
   isa:{ cash:{balance:0}, stocks:{balance:0}, lifetime:{balance:0}, innovative:{balance:0, loans:[]}, juniorCash:{balance:0}, juniorStocks:{balance:0} },
-  isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0, lisaOpenedDay:null, hasEverOwnedProperty:false, lisaFirstHomePending:null,
+  isaYearContributed:0, juniorYearContributed:0, lisaYearContributed:0, lisaOpenedDay:null, lisaOpeningAge:null, hasEverOwnedProperty:false, lisaFirstHomePending:null,
   gia:{balance:0},
   investments:[], // {assetId, wrapper, units, costBasis}
   assetPrices: assetPrices,
@@ -1927,16 +1927,22 @@ function depositJuniorAccount(amount,account){
  if(amount>juniorAllowanceLeft()){toast(`Only £${juniorAllowanceLeft().toLocaleString()} of Junior ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
-function depositLISA(amount){
+function depositLISA(amount,openingAge){
  if(!adultToolsAvailable())return;
  amount=Number(amount);
- if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
- if(amount>lisaAllowanceLeft()){toast(`Only £${lisaAllowanceLeft().toLocaleString()} of LISA allowance left this tax year (max £4,000).`,'warn'); return;}
- if(amount>isaAllowanceLeft()){toast('This would exceed your overall £20,000 ISA allowance.','warn'); return;}
- const bonus = amount*0.25;
- if(state.lisaOpenedDay==null) state.lisaOpenedDay=state.day;
- state.cash-=amount; state.isa.lifetime.balance += amount+bonus; state.lisaYearContributed+=amount; state.isaYearContributed+=amount;
- saveState(); renderAll();
+ if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn');return;}
+ if(amount>lisaAllowanceLeft()){toast(`Only £${lisaAllowanceLeft().toLocaleString()} of LISA allowance left this tax year (max £4,000).`,'warn');return;}
+ if(amount>isaAllowanceLeft()){toast('This would exceed your overall £20,000 ISA allowance.','warn');return;}
+ let ageAtOpening=state.lisaOpeningAge;
+ if(ageAtOpening==null){
+  ageAtOpening=Number(openingAge);
+  if(!Number.isInteger(ageAtOpening)||ageAtOpening<18||ageAtOpening>39){toast('Enter the age you were when the LISA was first opened (18–39).','warn');return;}
+ }
+ const bonus=amount*0.25;
+ state.lisaOpeningAge=ageAtOpening;
+ if(state.lisaOpenedDay==null)state.lisaOpenedDay=state.day;
+ state.cash-=amount;state.isa.lifetime.balance+=amount+bonus;state.lisaYearContributed+=amount;state.isaYearContributed+=amount;
+ saveState();renderAll();
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
 function expireLISAPendingPurchase(){
@@ -1965,8 +1971,10 @@ function withdrawLISA(amount,reason,homePrice,hasMortgage,firstTimeBuyer,mainRes
   homePrice=Number(homePrice);
   const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:null;
   const hasHeldFor12Months=openedDay!==null&&(state.day-openedDay)>=360;
+  const openedAtEligibleAge=Number.isInteger(state.lisaOpeningAge)&&state.lisaOpeningAge>=18&&state.lisaOpeningAge<=39;
   const isFirstTimeBuyer=firstTimeBuyer===true&&state.hasEverOwnedProperty!==true&&state.properties.length===0;
   if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in Adult Mode.','warn');return;}
+  if(!openedAtEligibleAge){toast('The LISA must have been opened between ages 18 and 39. Record the opening age with your first contribution.','warn');return;}
   if(!hasHeldFor12Months){toast('The LISA must have a recorded opening contribution at least 12 simulated months ago.','warn');return;}
   if(!isFirstTimeBuyer){toast('You must be a first-time buyer and confirm that you have never owned a residential property, including outside BasePay.','warn');return;}
   if(!hasMortgage){toast('A qualifying first-home purchase must be made with a mortgage.','warn');return;}
@@ -3058,9 +3066,10 @@ function renderBankISAs(){
    <div class="big-num pos">${fmt2(state.isa.lifetime.balance)}</div>
    <div class="faint">£${state.lisaYearContributed}/£4,000 used this year · 25% government bonus on contributions</div>
    ${state.lisaFirstHomePending?`<div class="card-row" style="margin-top:10px;"><span>Reserved for first-home deposit</span><strong>${fmt2(state.lisaFirstHomePending.netAmount)}</strong></div><p class="faint">Planned property: ${fmt2(state.lisaFirstHomePending.homePrice)} · Gross withdrawals: ${fmt2(state.lisaFirstHomePending.grossAmount)} · Charge: ${fmt2(state.lisaFirstHomePending.charge)} · ${Math.max(0,90-(state.day-state.lisaFirstHomePending.firstWithdrawalDay))} days left to complete.</p><button class="btn danger" onclick="cancelLISAFirstHomePurchase()">Cancel planned purchase and return funds to LISA</button>`:''}
+   ${state.lisaOpeningAge==null?'<div class="field" style="margin-top:8px;"><label for="lisa-opening-age">Age when this LISA was first opened (18–39)</label><input type="number" id="lisa-opening-age" min="18" max="39" step="1" placeholder="e.g. 25"></div>':`<p class="faint">LISA opening age recorded: ${state.lisaOpeningAge}.</p>`}
    <div class="inline-field" style="margin-top:8px;">
     <div class="field"><label for="lisa-amt">Contribute</label><input type="number" id="lisa-amt" min="0.01" step="0.01" placeholder="e.g. 100"></div>
-    <button class="btn primary" onclick="depositLISA(document.getElementById('lisa-amt').value)">Contribute (+25%)</button>
+    <button class="btn primary" onclick="depositLISA(document.getElementById('lisa-amt').value,document.getElementById('lisa-opening-age')?.value)">Contribute (+25%)</button>
    </div>
    <div class="inline-field" style="margin-top:8px;">
     <div class="field"><label for="lisa-w-amt">Withdraw amount</label><input type="number" id="lisa-w-amt" min="0.01" step="0.01" placeholder="amount"></div>
@@ -4177,6 +4186,7 @@ function resumeGame(saved){
   return Number.isFinite(total)&&total>0&&Number.isFinite(remaining)&&remaining>0&&Number.isInteger(instalments)&&instalments>=2&&instalments<=6&&Number.isFinite(dueDay);
  }).map(p=>({...p,total:Number(p.total),remaining:Number(p.remaining),instalments:Number(p.instalments),dueDay:Number(p.dueDay),missedCount:Number(p.missedCount)||0}));
  if(state.lisaFirstHomePending===undefined)state.lisaFirstHomePending=null;
+ if(state.lisaOpeningAge===undefined)state.lisaOpeningAge=null;
  const pendingLISA=state.lisaFirstHomePending;
  if(pendingLISA&&(!Number.isFinite(pendingLISA.homePrice)||pendingLISA.homePrice<=0||!Number.isFinite(pendingLISA.firstWithdrawalDay)||pendingLISA.firstWithdrawalDay>state.day||!Number.isFinite(pendingLISA.grossAmount)||pendingLISA.grossAmount<=0||pendingLISA.grossAmount>=pendingLISA.homePrice||!Number.isFinite(pendingLISA.netAmount)||pendingLISA.netAmount<0||pendingLISA.netAmount>pendingLISA.grossAmount||!Number.isFinite(pendingLISA.charge)||pendingLISA.charge<0)){
   if(Number.isFinite(pendingLISA.grossAmount)&&pendingLISA.grossAmount>0)state.isa.lifetime.balance+=pendingLISA.grossAmount;
