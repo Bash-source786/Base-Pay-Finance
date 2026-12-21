@@ -6,20 +6,20 @@ const html = readFileSync("index.html", "utf8");
 const completion = readFileSync("basepay-completion.js", "utf8");
 
 function extractFunction(source, name, followingMarker) {
-  const start = source.indexOf(`function ${name}(`);
-  if (start < 0) throw new Error(`Missing function: ${name}`);
+  const start = source.indexOf("function " + name + "(");
+  if (start < 0) throw new Error("Missing function: " + name);
   const end = source.indexOf(followingMarker, start);
-  if (end < 0) throw new Error(`Missing end marker for: ${name}`);
+  if (end < 0) throw new Error("Missing end marker for: " + name);
   return source.slice(start, end).trim();
 }
 
 const computePAYE = runInNewContext(
-  `(${extractFunction(html, "computePAYE", "\\nfunction creditTierFor")})`,
+  "(" + extractFunction(html, "computePAYE", "\nfunction creditTierFor") + ")",
   { PLAN_2_ANNUAL_THRESHOLD: 29_385 },
 );
 
 function close(actual, expected, label) {
-  assert.ok(Math.abs(actual - expected) < 0.000001, `${label}: expected ${expected}, received ${actual}`);
+  assert.ok(Math.abs(actual - expected) < 0.000001, label + ": expected " + expected + ", received " + actual);
 }
 
 let payslip = computePAYE(33_600, true);
@@ -44,7 +44,7 @@ payslip = computePAYE(135_140, false);
 close(payslip.incomeTax, 47_016, "£135,140 additional-rate income tax");
 
 const emergencyFundBalance = runInNewContext(
-  `(${extractFunction(html, "emergencyFundBalance", "\\nfunction")})`,
+  "(" + extractFunction(html, "emergencyFundBalance", "\nfunction") + ")",
   {
     state: {
       cash: 100,
@@ -65,11 +65,11 @@ const emergencyFundBalance = runInNewContext(
 close(emergencyFundBalance(), 1_000, "accessible emergency fund excludes locked and invested assets");
 
 const scenarioFunctionMatch = completion.match(
-  /function applyIllustrativeScenarioPayday\\([\\s\\S]*?\\n}\\nwindow\\.BasePayScenarioPayday/,
+  /function applyIllustrativeScenarioPayday\([\s\S]*?\n}\nwindow\.BasePayScenarioPayday/,
 );
 if (!scenarioFunctionMatch) throw new Error("Missing testable scenario payday calculation");
-const scenarioFunctionSource = scenarioFunctionMatch[0].replace(/\\nwindow\\.BasePayScenarioPayday$/, "");
-const applyScenarioPayday = runInNewContext(`(${scenarioFunctionSource})`);
+const scenarioFunctionSource = scenarioFunctionMatch[0].replace(/\nwindow\.BasePayScenarioPayday$/, "");
+const applyScenarioPayday = runInNewContext("(" + scenarioFunctionSource + ")");
 
 function makeState(mode, budget = null) {
   return {
@@ -140,4 +140,4 @@ assert.equal(youthState.lastPayslip.incomeType, "part_time");
 assert.ok(html.includes("Scotland differs"));
 assert.ok(html.includes("Combined monthly income (maintenance + work)"));
 assert.ok(html.includes("emergencyFundBalance()"));
-process.stdout.write("BasePay finance calculation tests passed.\\n");
+process.stdout.write("BasePay finance calculation tests passed.\n");
