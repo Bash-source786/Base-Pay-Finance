@@ -11,6 +11,7 @@ const helper = chat.match(/function requestHistoryForApi\(\)\s*\{[\s\S]*?\n  \}/
 assert.ok(helper, "Penny must trim history without breaking user-first message order.");
 
 function checkHistory(history) {
+  const originalLength = history.length;
   const requestHistoryForApi = runInNewContext("(" + helper[0] + ")", { history });
   const result = requestHistoryForApi();
   assert.ok(result.length >= 1 && result.length <= 12);
@@ -19,7 +20,7 @@ function checkHistory(history) {
   for (let i = 0; i < result.length; i++) {
     assert.equal(result[i].role, i % 2 === 0 ? "user" : "assistant");
   }
-  assert.equal(history.length, history.length, "History must not be mutated.");
+  assert.equal(history.length, originalLength, "History must not be mutated.");
 }
 
 const longHistory = [];
