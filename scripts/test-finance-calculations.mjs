@@ -75,6 +75,52 @@ close(finalLoanPayment.payment, 1_010, "final loan payment does not overcharge")
 const invalidLoanRate = applyLoanRepayment(1_000, -1, 100, 100);
 assert.equal(invalidLoanRate.missed, true, "invalid loan APR is rejected");
 
+const actionState = {
+  mode: "adult",
+  cash: 1_000,
+  credit: { loan: { balance: 500, remainingMonths: 12 } },
+  properties: [{ id: 1, mortgageBalance: 700, name: "Test home" }],
+};
+const actionSandbox = {
+  state: actionState,
+  adultToolsAvailable: () => actionState.mode === "adult",
+  toast: () => {},
+  saveState: () => {},
+  renderAll: () => {},
+};
+const payLoanExtra = runInNewContext(
+  "(" + extractFunction(html, "payLoanExtra", "\nfunction makeBNPLPurchase") + ")",
+  actionSandbox,
+);
+payLoanExtra(600);
+close(actionState.credit.loan.balance, 500, "personal loan overpayment above balance is rejected");
+close(actionState.cash, 1_000, "rejected personal loan overpayment does not remove cash");
+payLoanExtra(500);
+close(actionState.credit.loan.balance, 0, "personal loan can be repaid in full");
+close(actionState.cash, 500, "full loan repayment deducts exact cash amount");
+
+const overpayMortgage = runInNewContext(
+  "(" + extractFunction(html, "overpayMortgage", "\nfunction sellProperty") + ")",
+  actionSandbox,
+);
+overpayMortgage(1, 800);
+close(actionState.properties[0].mortgageBalance, 700, "mortgage overpayment above balance is rejected");
+close(actionState.cash, 500, "rejected mortgage overpayment does not remove cash");
+overpayMortgage(1, 700);
+close(actionState.properties[0].mortgageBalance, 0, "mortgage can be repaid in full");
+close(actionState.cash, 0, "full mortgage overpayment deducts exact cash amount");
+
+actionState.mode = "youth";
+actionState.cash = 100;
+actionState.isa = { cash: { balance: 0 } };
+const depositCashISA = runInNewContext(
+  "(" + extractFunction(html, "depositCashISA", "\nfunction depositStocksISA") + ")",
+  { ...actionSandbox, state: actionState },
+);
+depositCashISA(50);
+close(actionState.isa.cash.balance, 0, "Youth Mode cannot access adult Cash ISA actions");
+close(actionState.cash, 100, "Youth Mode ISA guard preserves cash");
+
 const loanWrapperMatch = reviewFixes.match(/computePAYE = function\(annualGross, hasStudentLoan\) \{[\s\S]*?\n  \};/);
 if (!loanWrapperMatch) throw new Error("Missing student-loan plan wrapper");
 const loanWrapperSource = loanWrapperMatch[0].replace(/^computePAYE = /, "").replace(/;$/, "");
