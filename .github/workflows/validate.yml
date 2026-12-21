@@ -174,6 +174,7 @@ jobs:
           assert 'You are Penny' in edge and 'PIP' not in edge, 'AI assistant instructions still use the old name'
           assert 'auth/v1/user' in edge and 'SUPABASE_ANON_KEY' in edge, 'Penny must verify bearer identity with Supabase Auth'
           assert 'MAX_BODY_BYTES' in edge and 'AbortSignal.timeout(30_000)' in edge, 'Penny requests must be bounded and timed out'
+          assert 'readLimitedBody' in edge and 'getReader()' in edge, 'Penny must enforce the body-size limit while streaming, not after buffering'
           assert 'penny_chat_consume_limit' in edge and 'SUPABASE_SERVICE_ROLE_KEY' in edge and 'new Map' not in edge, 'Penny must use the durable database-backed rate limiter'
           assert 'SUPABASE_SECRET_KEYS' in edge and 'SUPABASE_PUBLISHABLE_KEYS' in edge, 'Penny must prefer current Supabase API key dictionaries'
           assert '[functions.penny-chat]' in Path('supabase/config.toml').read_text() and 'verify_jwt = true' in Path('supabase/config.toml').read_text(), 'Penny must require a valid Supabase JWT at the gateway'
