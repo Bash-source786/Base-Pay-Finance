@@ -154,6 +154,9 @@
       if (isNew && slots[slot]) {
         throw new Error('This file was started on another device. Your progress here could not be uploaded.');
       }
+      if (!isNew && JSON.stringify(slots[slot]) !== JSON.stringify(session.slots[slot])) {
+        throw new Error('This save file changed on another device. Reload the latest cloud copy before saving again to avoid overwriting progress.');
+      }
       slots[slot] = save;
       const save_data = {version: 2, slots};
       if (updatedAt === null) {
