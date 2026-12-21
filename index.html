@@ -2106,22 +2106,31 @@ function makeBNPLPurchase(total){
 
 /* ---------------- PROPERTY ---------------- */
 function propertyGateOK(){ return adultToolsAvailable() && state.lessonsCompleted.includes(9); }
-function buyProperty(listingId, depositPct, termYears){
- if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (Adult Mode only).",'warn'); return; }
- depositPct=Number(depositPct); termYears=Number(termYears);
+function buyProperty(listingId,depositPct,termYears){
+ if(!propertyGateOK()){toast("Complete 'Mortgages & Leverage' first (Adult Mode only).",'warn');return;}
+ expireLISAPendingPurchase();
+ depositPct=Number(depositPct);termYears=Number(termYears);
  if(!Number.isFinite(depositPct)||depositPct<0||depositPct>100){toast('Deposit percentage must be between 0% and 100%.','warn');return;}
  if(!Number.isFinite(termYears)||termYears<=0){toast('Enter a valid mortgage term greater than 0 years.','warn');return;}
- const listing = PROPERTY_LISTINGS.find(l=>l.id===listingId);
+ const listing=PROPERTY_LISTINGS.find(l=>l.id===listingId);
  if(!listing){toast('Choose a valid property listing.','warn');return;}
- const deposit = listing.price*(depositPct/100);
- if(deposit>state.cash){ toast('Not enough cash for that deposit.','warn'); return; }
- const tier = creditTierFor(state.credit.score);
- const principal = listing.price-deposit;
- const termMonths = termYears*12;
- const monthlyPayment = monthlyPaymentFor(principal, tier.mortgageApr, termMonths);
- state.cash -= deposit;
- state.properties.push({id:Date.now(), listingId, name:listing.name, value:listing.price, mortgageBalance:principal, apr:tier.mortgageApr, termMonths, monthlyPayment, purchaseDay:state.day});
- checkAchievements(); saveState(); renderAll();
+ const pending=state.lisaFirstHomePending;
+ if(pending&&Math.abs(listing.price-pending.homePrice)>0.01){toast(`Your planned LISA withdrawal is reserved for a £${pending.homePrice.toLocaleString()} purchase. Choose that property or cancel the plan.`,'warn');return;}
+ const deposit=listing.price*(depositPct/100);
+ const pendingFunds=pending?pending.netAmount:0;
+ if(pending&&deposit+0.01<pendingFunds){toast(`Your deposit must include the full £${pendingFunds.toLocaleString('en-GB',{maximumFractionDigits:2})} LISA amount.`,'warn');return;}
+ const availableCash=state.cash+pendingFunds;
+ if(deposit>availableCash){toast('Not enough cash plus planned LISA funds for that deposit.','warn');return;}
+ const tier=creditTierFor(state.credit.score);
+ const principal=listing.price-deposit;
+ if(pending&&principal<=0){toast('A qualifying LISA first-home purchase must include a mortgage.','warn');return;}
+ const termMonths=termYears*12;
+ const monthlyPayment=monthlyPaymentFor(principal,tier.mortgageApr,termMonths);
+ state.cash=availableCash-deposit;
+ if(pending)state.lisaFirstHomePending=null;
+ state.hasEverOwnedProperty=true;
+ state.properties.push({id:Date.now(),listingId,name:listing.name,value:listing.price,mortgageBalance:principal,apr:tier.mortgageApr,termMonths,monthlyPayment,purchaseDay:state.day});
+ checkAchievements();saveState();renderAll();
  toast(`Bought ${listing.name} — £${monthlyPayment.toFixed(2)}/month mortgage at ${tier.mortgageApr}%.`);
 }
 function overpayMortgage(propId, amount){
@@ -2135,14 +2144,18 @@ function overpayMortgage(propId, amount){
  toast(`Overpaid £${amount.toLocaleString()} off the mortgage on ${p.name}.`);
 }
 function sellProperty(propId){
- if(!adultToolsAvailable()) return;
- const p = state.properties.find(x=>x.id===propId);
- if(!p) return;
- const proceeds = p.value - p.mortgageBalance;
- state.cash += proceeds;
- state.properties = state.properties.filter(x=>x!==p);
- saveState(); renderAll();
- toast(proceeds>=0 ? `Sold ${p.name} for a net £${proceeds.toLocaleString()}.` : `Sold ${p.name} — you owed £${Math.abs(proceeds).toLocaleString()} more than it was worth (negative equity).`);
+ if(!adultToolsAvailable())return;
+ const p=state.properties.find(x=>x.id===propId);
+ if(!p)return;
+ const proceeds=p.value-p.mortgageBalance;
+ if(proceeds<0&&state.cash<Math.abs(proceeds)){
+  toast(`You need £${Math.abs(proceeds).toLocaleString()} in cash to settle the mortgage shortfall before selling.`,'warn');
+  return;
+ }
+ state.cash+=proceeds;
+ state.properties=state.properties.filter(x=>x!==p);
+ saveState();renderAll();
+ toast(proceeds>=0?`Sold ${p.name} for a net £${proceeds.toLocaleString()}.`:`Sold ${p.name} and paid the £${Math.abs(proceeds).toLocaleString()} negative-equity shortfall from cash.`);
 }
 
 /* ---------------- LESSONS / QUIZ / MODE ---------------- */
