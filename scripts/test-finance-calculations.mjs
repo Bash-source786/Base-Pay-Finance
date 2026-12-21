@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const html = readFileSync("index.html", "utf8");
+const completion = readFileSync("basepay-completion.js", "utf8");
+
+function extractFunction(source, name, followingMarker) {
+  const start = source.indexOf(`function ${name}(`);
+  if (start < 0) throw new Error(`Missing function: ${name}`);
+  const end = source.indexOf(followingMarker, start);
+  if (end < 0) throw new Error(`Missing end marker for: ${name}`);
+  return source.slice(start, end).trim();
+}
+
+const computePAYE = runInNewContext(
+  `(${extractFunction(html, "computePAYE", "\\nfunction creditTierFor")})`,
+  { PLAN_2_ANNUAL_THRESHOLD: 29_385 },
+);
+
+function close(actual, expected, label) {
+  assert.ok(Math.abs(actual - expected) < 0.000001, `${label}: expected ${expected}, received ${actual}`);
+}
+
+let payslip = computePAYE(33_600, true);
+close(payslip.incomeTax, 4_206, "£33,600 income tax");
+close(payslip.ni, 1_682.4, "£33,600 National Insurance");
+close(payslip.studentLoan, 379.35, "£33,600 Plan 2 repayment");
+close(payslip.personalAllowance, 12_570, "standard Personal Allowance");
+
+payslip = computePAYE(100_000, false);
+close(payslip.incomeTax, 27_432, "£100,000 income tax");
+close(payslip.personalAllowance, 12_570, "Personal Allowance at £100,000");
+
+payslip = computePAYE(110_000, false);
+close(payslip.incomeTax, 33_432, "£110,000 income tax with tapered allowance");
+close(payslip.personalAllowance, 7_570, "Personal Allowance at £110,000");
+
+payslip = computePAYE(125_140, false);
+close(payslip.incomeTax, 42_516, "£125,140 income tax");
+close(payslip.personalAllowance, 0, "Personal Allowance at £125,140");
+
+payslip = computePAYE(135_140, false);
+close(payslip.incomeTax, 47_016, "£135,140 additional-rate income tax");
+
+const emergencyFundBalance = runInNewContext(
+  `(${extractFunction(html, "emergencyFundBalance", "\\nfunction")})`,
+  {
+    state: {
+      cash: 100,
+      savings: { balance: 200 },
+      isa: {
+        cash: { balance: 300 },
+        stocks: { balance: 400 },
+        juniorCash: { balance: 500 },
+        juniorStocks: { balance: 600 },
+        lifetime: { balance: 700 },
+        innovative: { balance: 800 },
+      },
+      premiumBonds: { balance: 900 },
+      fixedTerm: { amount: 1_000 },
+    },
+  },
+);
+close(emergencyFundBalance(), 1_000, "accessible emergency fund excludes locked and invested assets");
+
+const scenarioFunctionMatch = completion.match(
+  /function applyIllustrativeScenarioPayday\\([\\s\\S]*?\\n}\\nwindow\\.BasePayScenarioPayday/,
+);
+if (!scenarioFunctionMatch) throw new Error("Missing testable scenario payday calculation");
+const scenarioFunctionSource = scenarioFunctionMatch[0].replace(/\\nwindow\\.BasePayScenarioPayday$/, "");
+const applyScenarioPayday = runInNewContext(`(${scenarioFunctionSource})`);
+
+function makeState(mode, budget = null) {
+  return {
+    mode,
+    budget,
+    cash: 100,
+    savings: { balance: 0 },
+    isa: { juniorCash: { balance: 100 } },
+    lastPayslip: { gross: 0, bankFee: 0, netPay: 0 },
+  };
+}
+
+const adultState = makeState("adult");
+const adultResult = applyScenarioPayday(
+  adultState,
+  { kind: "student", income: 1_100 },
+  () => {
+    adultState.cash += 160;
+    adultState.isa.juniorCash.balance *= 1 + 4 / 100 / 12;
+    adultState.lastPayslip = { gross: 160, bankFee: 0, netPay: 160 };
+  },
+  10,
+  4,
+  160,
+);
+close(adultState.cash, 1_190, "adult student cash after one bank fee");
+close(adultState.isa.juniorCash.balance, 100, "adult student does not accrue Junior ISA interest");
+close(adultResult.netScenarioIncome, 1_090, "adult student net scenario income");
+assert.equal(adultState.lastPayslip.incomeType, "student_combined");
+assert.equal(adultState.lastPayslip.bankFee, 10);
+assert.equal(adultState.mode, "adult");
+
+const budgetState = makeState("adult", { growth: 10, fun: 20 });
+applyScenarioPayday(
+  budgetState,
+  { kind: "student", income: 1_100 },
+  () => {
+    budgetState.cash += 160;
+    budgetState.isa.juniorCash.balance *= 1 + 4 / 100 / 12;
+    budgetState.lastPayslip = { gross: 160, bankFee: 0, netPay: 160 };
+  },
+  10,
+  4,
+  160,
+);
+close(budgetState.cash, 318, "budgeted student cash receives fun allocation only");
+close(budgetState.savings.balance, 109, "budgeted student savings receive growth allocation");
+close(budgetState.isa.juniorCash.balance, 100, "budgeted adult student Junior ISA interest is reversed");
+
+const youthState = makeState("youth");
+const youthResult = applyScenarioPayday(
+  youthState,
+  { kind: "employment", income: 420 },
+  () => {
+    youthState.cash += 160;
+    youthState.isa.juniorCash.balance *= 1 + 4 / 100 / 12;
+    youthState.lastPayslip = { gross: 160, bankFee: 0, netPay: 160 };
+  },
+  0,
+  4,
+  160,
+);
+close(youthState.cash, 520, "youth part-time scenario removes allowance and adds wages");
+close(youthState.isa.juniorCash.balance, 100 * (1 + 4 / 100 / 12), "youth Junior ISA interest remains");
+close(youthResult.netScenarioIncome, 420, "youth part-time scenario income");
+assert.equal(youthState.lastPayslip.incomeType, "part_time");
+
+assert.ok(html.includes("Scotland differs"));
+assert.ok(html.includes("Combined monthly income (maintenance + work)"));
+assert.ok(html.includes("emergencyFundBalance()"));
+process.stdout.write("BasePay finance calculation tests passed.\\n");
