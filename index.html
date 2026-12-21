@@ -1678,6 +1678,7 @@ function advanceDay(n){
 
 function processBNPLInstalments(){
  // Process every instalment that has fallen due since the previous payday.
+ let paid=0,missed=0;
  state.credit.bnpl.forEach(p=>{
   const total=Number(p.total),remaining=Number(p.remaining),instalments=Number(p.instalments);
   let dueDay=Number(p.dueDay),attempts=0;
@@ -1686,16 +1687,17 @@ function processBNPLInstalments(){
   while(p.remaining>0.5&&dueDay<=state.day&&attempts<instalments){
    const inst=Math.min(instalment,Number(p.remaining));
    if(state.cash+bankOf().od>=inst){
-    state.cash-=inst;p.remaining=Math.max(0,Number(p.remaining)-inst);
+    state.cash-=inst;p.remaining=Math.max(0,Number(p.remaining)-inst);paid++;
    }else{
     p.missedCount=(p.missedCount||0)+1;
-    state.cash-=5;
+    state.cash-=5;missed++;
     addNews('crash','Missed a BNPL instalment — a £5 fee applies and it can hurt your credit score.');
    }
    dueDay+=14;p.dueDay=dueDay;attempts++;
   }
  });
  state.credit.bnpl=state.credit.bnpl.filter(p=>Number(p.remaining)>0.5);
+ return {paid,missed};
 }
 function applyLoanRepayment(balance,apr,scheduledPayment,availableFunds){
  const openingBalance=Number(balance),annualRate=Number(apr),scheduled=Number(scheduledPayment),available=Number(availableFunds);
@@ -1707,6 +1709,7 @@ function applyLoanRepayment(balance,apr,scheduledPayment,availableFunds){
  return {balance:Math.max(0,accruedBalance-payment),payment,missed:false};
 }
 function payday(){
+ let creditPaymentsMade=0,creditPaymentsMissed=0;
  const gross = state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) : YOUTH_MONTHLY_INCOME;
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
  if(state.mode==='adult'){
@@ -1759,13 +1762,15 @@ function payday(){
 
  // credit card
  if(state.credit.card){
-  const c = state.credit.card;
-  c.balance *= (1 + c.apr/100/12);
-  const minPay = Math.max(25, c.balance*0.03);
-  const pay = Math.min(minPay, c.balance);
-  if(state.cash + bankOf().od >= pay){ state.cash -= pay; c.balance -= pay; state.credit.onTimeStreak=(state.credit.onTimeStreak||0)+1; }
-  else { c.missed=(c.missed||0)+1; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
-  if(c.balance<=0.5){ c.balance=0; }
+  const c=state.credit.card;
+  if(Number(c.balance)>0.5){
+   c.balance*=1+Number(c.apr)/100/12;
+   const minPay=Math.max(25,c.balance*0.03);
+   const pay=Math.min(minPay,c.balance);
+   if(state.cash+bankOf().od>=pay){state.cash-=pay;c.balance-=pay;creditPaymentsMade++;}
+   else{c.missed=(c.missed||0)+1;creditPaymentsMissed++;addNews('crash','Missed credit card payment — this can hurt your credit score.');}
+  }
+  if(c.balance<=0.5)c.balance=0;
  }
  // personal loan: interest accrues even when a repayment is missed.
  if(state.credit.loan){
@@ -1773,23 +1778,26 @@ function payday(){
   if(l.remainingMonths>0&&Number(l.balance)>0){
    const repayment=applyLoanRepayment(l.balance,l.apr,l.monthlyPayment,state.cash+bankOf().od);
    l.balance=repayment.balance;
-   if(!repayment.missed&&repayment.payment>0){state.cash-=repayment.payment;l.remainingMonths--;}
-   else{l.missed=(l.missed||0)+1;addNews('crash','Missed a loan repayment. Interest still accrues and this can hurt your credit score.');}
+   if(!repayment.missed&&repayment.payment>0){state.cash-=repayment.payment;l.remainingMonths--;creditPaymentsMade++;}
+   else{l.missed=(l.missed||0)+1;creditPaymentsMissed++;addNews('crash','Missed a loan repayment. Interest still accrues and this can hurt your credit score.');}
    if(l.balance<0.01)l.balance=0;
   }
  }
- processBNPLInstalments();
+ const bnplPayments=processBNPLInstalments();
+ creditPaymentsMade+=bnplPayments.paid;creditPaymentsMissed+=bnplPayments.missed;
 
  // mortgages: interest accrues even when a repayment is missed.
  state.properties.forEach(pr=>{
   if(Number(pr.mortgageBalance)>0){
    const repayment=applyLoanRepayment(pr.mortgageBalance,pr.apr,pr.monthlyPayment,state.cash+bankOf().od);
    pr.mortgageBalance=repayment.balance;
-   if(!repayment.missed&&repayment.payment>0)state.cash-=repayment.payment;
-   else{pr.missedPayments=(pr.missedPayments||0)+1;addNews('crash',`Missed a mortgage payment on ${pr.name}. Interest still accrues.`);}
+   if(!repayment.missed&&repayment.payment>0){state.cash-=repayment.payment;creditPaymentsMade++;}
+   else{pr.missedPayments=(pr.missedPayments||0)+1;creditPaymentsMissed++;addNews('crash',`Missed a mortgage payment on ${pr.name}. Interest still accrues.`);}
    if(pr.mortgageBalance<0.01)pr.mortgageBalance=0;
   }
  });
+
+ recordCreditPaymentMonth(creditPaymentsMade,creditPaymentsMissed);
 
  // overdraft: if any of the above pushed cash negative, charge this bank's overdraft APR for the month
  if(state.cash<0){
@@ -1813,24 +1821,29 @@ function payday(){
 }
 
 /* ---------------- CREDIT SCORE ---------------- */
-function recalcCreditScore(){
- if(state.credit.score===null) return; // Youth Mode — no credit score until 18
- let s = state.credit.score;
- // utilisation
- if(state.credit.card && state.credit.card.limit>0){
-  const util = state.credit.card.balance/state.credit.card.limit;
-  s += util<0.3 ? 0.6 : (util<0.7? 0 : -1.2);
+function recordCreditPaymentMonth(paidCount,missedCount){
+ if(state.mode!=='adult'||state.credit.score===null)return;
+ const paid=Math.max(0,Math.floor(Number(paidCount)||0));
+ const missed=Math.max(0,Math.floor(Number(missedCount)||0));
+ if(missed>0){
+  state.credit.score=Math.max(0,state.credit.score-(25*missed));
+  state.credit.onTimeStreak=0;
+ }else if(paid>0){
+  state.credit.onTimeStreak=(state.credit.onTimeStreak||0)+1;
  }
- // missed payments
- const missed = (state.credit.card&&state.credit.card.missed||0) + (state.credit.loan&&state.credit.loan.missed||0) + state.credit.bnpl.reduce((a,p)=>a+(p.missedCount||0),0);
- s += (state.credit.onTimeStreak? 0.4:0);
- // recent applications (last 30 days)
- const recentApps = state.applications.filter(d=>state.day-d<=30).length;
- s -= recentApps>1 ? (recentApps-1)*1.5 : 0;
- // account age
- if(state.credit.firstProductDay){ s += Math.min(0.5, (state.day-state.credit.firstProductDay)/365 * 8); }
- s = Math.max(0, Math.min(999, Math.round(s)));
- state.credit.score = s;
+}
+function recalcCreditScore(){
+ if(state.credit.score===null)return; // Youth Mode — no credit score until 18
+ let s=state.credit.score;
+ if(state.credit.card&&state.credit.card.limit>0){
+  const util=state.credit.card.balance/state.credit.card.limit;
+  s+=util<0.3?0.6:(util<0.7?0:-1.2);
+ }
+ s+=state.credit.onTimeStreak?0.4:0;
+ const recentApps=(state.applications||[]).filter(d=>state.day-Number(d)<=30).length;
+ s-=recentApps>1?(recentApps-1)*1.5:0;
+ if(state.credit.firstProductDay)s+=Math.min(0.5,(state.day-state.credit.firstProductDay)/365*8);
+ state.credit.score=Math.max(0,Math.min(999,Math.round(s)));
 }
 
 /* ---------------- TRADING ---------------- */
