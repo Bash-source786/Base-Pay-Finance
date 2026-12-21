@@ -11,12 +11,14 @@ create table if not exists private.penny_chat_rate_limits (
 );
 
 alter table private.penny_chat_rate_limits enable row level security;
-revoke all on table private.penny_chat_rate_limits from public, anon, authenticated, service_role;
+revoke all on table private.penny_chat_rate_limits from public, anon, authenticated;
+grant usage on schema private to service_role;
+grant select, insert, update on table private.penny_chat_rate_limits to service_role;
 
 create or replace function public.penny_chat_consume_limit(p_rate_key text, p_limit integer)
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $function$
 declare
