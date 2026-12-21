@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   let history = [];
+  let historyUserId = null;
   let busy = false;
   let pendingQuestion = '';
   let chatRoot = null;
@@ -59,6 +60,8 @@
   }
   function renderPennyChat(){
     addStyle();
+    const currentUserId=window.BasePayAuth?.getUser?.()?.id||null;
+    if(historyUserId!==currentUserId){history=[];pendingQuestion='';historyUserId=currentUserId;}
     const panel=document.getElementById('tab-penny');
     if(!panel)return;
     panel.innerHTML='';
@@ -109,6 +112,7 @@
   }
   async function sendMessage(event,input,send,log){
     event.preventDefault();
+    if(!signedIn()){history=[];pendingQuestion='';renderPennyChat();return;}
     if(busy)return;
     const text=input.value.trim();if(!text)return;
     const auth=window.BasePayAuth;
