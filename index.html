@@ -1519,6 +1519,14 @@ function computePAYE(annualGross, hasStudentLoan){
  if(hasStudentLoan) sl=Math.max(0,annualGross-PLAN_2_ANNUAL_THRESHOLD)*0.09;
  return {incomeTax:tax,ni,studentLoan:sl,personalAllowance};
 }
+function reliefAtSourceContribution(gross,employeePct){
+ const salary=Number(gross),rate=Number(employeePct);
+ if(!Number.isFinite(salary)||salary<=0||!Number.isFinite(rate)||rate<0||rate>15)return {employeeNet:0,employeeGross:0,taxRelief:0};
+ const employeeGross=salary*rate/100;
+ const employeeNet=employeeGross*0.8;
+ const taxRelief=employeeNet*0.25;
+ return {employeeNet,employeeGross:employeeNet+taxRelief,taxRelief};
+}
 function creditTierFor(score){
  if(score===null || score===undefined) return {label:'No score yet', cardApr:0, loanApr:0, mortgageApr:0, cardLimit:0};
  if(score>=800) return {label:'Excellent', cardApr:18.9, loanApr:5.9, mortgageApr:4.2, cardLimit:5000};
@@ -1693,10 +1701,11 @@ function payday(){
   const annual = gross*12;
   const p = computePAYE(annual, state.studentLoan);
   incomeTax = p.incomeTax/12; ni = p.ni/12; sl = Math.round(p.studentLoan/12*100)/100;
-  pensionEmployee = gross * (state.pension.employeePct/100);
-  pensionEmployer = pensionEmployee>0 ? gross * 0.03 : 0;
-  pensionRelief = pensionEmployee * 0.25;
-  state.pension.balance += pensionEmployee + pensionEmployer + pensionRelief;
+  const pension = reliefAtSourceContribution(gross,state.pension.employeePct);
+  pensionEmployee = pension.employeeNet;
+  pensionEmployer = pension.employeeGross>0 ? gross * 0.03 : 0;
+  pensionRelief = pension.taxRelief;
+  state.pension.balance += pension.employeeGross + pensionEmployer;
  }
  const bankFee = state.mode==='adult' ? bankOf().fee : 0;
  let netPay = gross - incomeTax - ni - sl - pensionEmployee - bankFee;
@@ -2754,11 +2763,11 @@ function renderPayslipCard(){
   : `<div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
   <div class="payslip-row deduction"><span>National Insurance (8%/2%)</span><span>-${fmt2(p.ni)}</span></div>
   ${p.sl>0?`<div class="payslip-row deduction"><span>Plan 2 student loan (estimate)</span><span>-${fmt2(p.sl)}</span></div>`:''}
-  <div class="payslip-row deduction"><span>Employee pension contribution (${p.pensionEmployeePct ?? Math.round(p.pensionEmployee/p.gross*100)}%)</span><span>-${fmt2(p.pensionEmployee)}</span></div>`;
+  <div class="payslip-row deduction"><span>Employee pension payment (${p.pensionEmployeePct ?? Math.round(p.pensionEmployee/p.gross*100)}% gross contribution)</span><span>-${fmt2(p.pensionEmployee)}</span></div>`;
  const netLabel=studentCombined?'Available after bank fee':'Net (take-home) pay';
  const note=studentCombined
   ? 'Maintenance support is not salary. Part-time wages may be subject to Income Tax, National Insurance and student-loan deductions depending on total earnings. This combined scenario does not split those components or calculate payroll deductions.'
-  : `Annualised estimate: actual PAYE depends on your tax code, pay period, other income and adjustments. The pension uses <b>relief at source</b>: your selected contribution comes from after-tax pay, and the provider adds 25% of that net contribution as basic-rate relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately. Higher-rate relief may need to be claimed separately.`;
+  : `Annualised estimate: actual PAYE depends on your tax code, pay period, other income and adjustments. The selected rate is the gross employee pension contribution. With <b>relief at source</b>, 80% is deducted from take-home pay and the provider adds 20% of the gross contribution as basic-rate tax relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately. Higher-rate relief may need to be claimed separately.`;
  return `<div class="section-title"><h2>${title}</h2><span class="faint">Day ${p.day}</span></div><p class="faint">${subtitle}</p>
  <div class="payslip">${incomeRow}${deductions}
   ${p.bankFee>0?`<div class="payslip-row deduction"><span>Bank fee</span><span>-${fmt2(p.bankFee)}</span></div>`:''}
@@ -3066,11 +3075,11 @@ function renderBankPension(){
   <div class="card">
    <div class="big-num amber-t">${fmt2(state.pension.balance)}</div>
    ${state.mode==='youth'? `<p class="faint" style="margin-top:8px;">The workplace pension simulation unlocks at 18.</p>` : `
-   <div class="field" style="margin-top:10px;"><label>Your contribution: ${state.pension.employeePct}%</label>
+   <div class="field" style="margin-top:10px;"><label>Gross employee pension contribution: ${state.pension.employeePct}% of pay</label>
     <input type="range" min="0" max="15" value="${state.pension.employeePct}" oninput="setPensionPct(this.value)"></div>
    <div class="card-row"><span class="muted">Employer contribution</span><span class="${state.pension.employeePct>0?'pos':'muted'}">${state.pension.employeePct>0?'3% when you contribute':'0% — start contributing to receive the employer contribution'}</span></div>
    <div class="card-row"><span class="muted">Government tax relief</span><span class="pos">+25% of your contribution</span></div>
-   <p class="faint" style="margin-top:8px;">BasePay uses relief at source. If you pay £80 from your after-tax pay, the provider adds £20 in tax relief. That makes £100 before the employer contribution.</p>
+   <p class="faint" style="margin-top:8px;">BasePay models a gross employee contribution rate. With relief at source, £100 gross is made up of an £80 deduction from your take-home pay plus £20 basic-rate tax relief from the provider. The employer adds a separate 3% when you contribute. Higher-rate relief may need to be claimed separately.</p>
    <div class="inline-field" style="margin-top:10px;">
     <div class="field"><label for="pension-topup">Lump-sum top-up from cash</label><input type="number" id="pension-topup" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="pensionTopUp(document.getElementById('pension-topup').value)">Top up (+25%)</button>
