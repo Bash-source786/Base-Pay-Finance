@@ -3005,20 +3005,24 @@ function renderBankISAs(){
    ${!state.lessonsCompleted.includes(12) ? `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Lifetime ISA: Free Money With Rules' in Learn</div>` : `
    <div class="big-num pos">${fmt2(state.isa.lifetime.balance)}</div>
    <div class="faint">£${state.lisaYearContributed}/£4,000 used this year · 25% government bonus on contributions</div>
+   ${state.lisaFirstHomePending?`<div class="card-row" style="margin-top:10px;"><span>Reserved for first-home deposit</span><strong>${fmt2(state.lisaFirstHomePending.netAmount)}</strong></div><p class="faint">Planned property: ${fmt2(state.lisaFirstHomePending.homePrice)} · Gross withdrawals: ${fmt2(state.lisaFirstHomePending.grossAmount)} · Charge: ${fmt2(state.lisaFirstHomePending.charge)} · ${Math.max(0,90-(state.day-state.lisaFirstHomePending.firstWithdrawalDay))} days left to complete.</p><button class="btn danger" onclick="cancelLISAFirstHomePurchase()">Cancel planned purchase and return funds to LISA</button>`:''}
    <div class="inline-field" style="margin-top:8px;">
-    <div class="field"><label for="lisa-amt">Contribute</label><input type="number" id="lisa-amt" placeholder="e.g. 100"></div>
+    <div class="field"><label for="lisa-amt">Contribute</label><input type="number" id="lisa-amt" min="0.01" step="0.01" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="depositLISA(document.getElementById('lisa-amt').value)">Contribute (+25%)</button>
    </div>
    <div class="inline-field" style="margin-top:8px;">
-    <div class="field"><label for="lisa-w-amt">Withdraw amount</label><input type="number" id="lisa-w-amt" placeholder="amount"></div>
+    <div class="field"><label for="lisa-w-amt">Withdraw amount</label><input type="number" id="lisa-w-amt" min="0.01" step="0.01" placeholder="amount"></div>
    </div>
-   <div class="field" style="margin-top:8px;"><label for="lisa-home-price">First-home purchase price (£)</label><input type="number" id="lisa-home-price" placeholder="e.g. 250000"></div>
+   <div class="field" style="margin-top:8px;"><label for="lisa-home-price">First-home purchase price (£)</label><input type="number" id="lisa-home-price" min="1" step="1" placeholder="e.g. 250000"></div>
+   <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-first-time-buyer"> I have never owned a residential property, including outside BasePay</label>
+   <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-main"> I intend to live there as my main residence</label>
    <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-mortgage"> I am buying the property with a mortgage</label>
+   <label class="toggle-row" style="margin-top:8px;"><input type="checkbox" id="lisa-home-conveyancer"> A solicitor or conveyancer will handle the purchase</label>
    <div class="btn-row" style="margin-top:8px;">
-    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value,document.getElementById('lisa-home-mortgage').checked)">First-home withdrawal (check eligibility)</button>
+    <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value,document.getElementById('lisa-home-mortgage').checked,document.getElementById('lisa-first-time-buyer').checked,document.getElementById('lisa-home-main').checked,document.getElementById('lisa-home-conveyancer').checked)">Reserve first-home withdrawal</button>
     <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'other')">Other withdrawal (25% charge)</button>
    </div>
-   <p class="faint" style="margin-top:6px;">A penalty-free first-home withdrawal requires a qualifying first-time buyer purchase, a LISA held for at least 12 months and a property priced at £450,000 or less.</p>`}
+   <p class="faint" style="margin-top:6px;">A qualifying purchase requires a first-time buyer, a LISA held for at least 12 months, a mortgage, a main residence and a conveyancer. Multiple withdrawals are allowed for one purchase, but it must complete within 90 days. Homes up to £450,000 have no charge; homes above £450,000 incur a 20% charge. Funds stay reserved here until you buy a property at the same price; in real life the provider pays your conveyancer directly.</p>`}
   </div>
 
   <div class="section-title"><h2>Innovative Finance ISA</h2></div>
