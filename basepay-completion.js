@@ -24,20 +24,20 @@ payday=function(){
  state.mode='youth';state.budget=null;
  try{originalPayday();}finally{state.mode=oldMode;state.budget=oldBudget;}
  // Remove the youth allowance used by the base payday, then apply the selected scenario.
- state.cash-=160;
+ state.cash-=scenarioData.youth.allowance.income;
  const scenarioBankFee=oldMode==='adult'?bankOf().fee:0;
  const netScenarioIncome=sc.income-scenarioBankFee;
- // The base payday temporarily uses youth rules. Restore the adult-only Junior ISA interest
- // that was skipped during that call, and apply the adult account fee to this student scenario.
+ // The temporary youth payday accrues Junior ISA interest. Reverse that credit
+ // for an adult student scenario: Junior ISAs are locked to under-18s.
  if(oldMode==='adult'){
-  state.isa.juniorCash.balance*=1+effectiveSavingsRate()/100/12;
-  state.cash-=scenarioBankFee;
+  const temporaryJuniorRate=effectiveSavingsRate()/100/12;
+  if(temporaryJuniorRate>0) state.isa.juniorCash.balance/=(1+temporaryJuniorRate);
  }
  if(oldBudget){
   const growth=netScenarioIncome*(oldBudget.growth/100),fun=netScenarioIncome*(oldBudget.fun/100);
   state.savings.balance+=growth;state.cash+=fun;
  }else state.cash+=netScenarioIncome;
- if(state.lastPayslip){state.lastPayslip.gross=sc.income;state.lastPayslip.bankFee=scenarioBankFee;state.lastPayslip.netPay=netScenarioIncome;state.lastPayslip.incomeType=sc.kind==='student'?'Illustrative student maintenance and part-time income':'Illustrative part-time earnings';}
+ if(state.lastPayslip){state.lastPayslip.gross=sc.income;state.lastPayslip.bankFee=scenarioBankFee;state.lastPayslip.netPay=netScenarioIncome;state.lastPayslip.incomeType=sc.kind==='student'?'student_combined':'part_time';}
 };
 /* Add scenario selectors to the existing start cards. */
 function addScenarioSelectors(){
@@ -52,7 +52,7 @@ function addScenarioSelectors(){
   card.onclick=()=>startGame(mode,select.value);
  };
  add(cards.find(x=>x.textContent.includes('Under 18')),'youth-start-scenario','Under 18 starting scenario','<option value="allowance">Pocket money · £160/month</option><option value="parttime">Part-time job · £420/month</option>','youth');
- add(cards.find(x=>x.textContent.includes('Adult Mode')),'adult-start-scenario','18+ starting scenario','<option value="employed">Working · £2,800 gross/month</option><option value="student">University student · £1,100/month</option>','adult');
+ add(cards.find(x=>x.textContent.includes('Adult Mode')),'adult-start-scenario','18+ starting scenario','<option value="employed">Working · £2,800 gross/month</option><option value="student">University student · £1,100/month combined income</option>','adult');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addScenarioSelectors,{once:true});else addScenarioSelectors();
 const style=document.createElement('style');style.textContent='.scenario-picker{display:block;margin-top:12px}.scenario-picker select{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-elevated);color:var(--text);font:inherit;font-size:12px}.mode-card{position:relative}';document.head.append(style);
