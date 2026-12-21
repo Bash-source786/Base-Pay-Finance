@@ -66,7 +66,7 @@ function makeCloud(initialRow) {
     setTimeout: () => 1,
     clearTimeout() {},
   });
-  return { cloud: window.BasePayCloud, db, statusElement };
+  return { cloud: window.BasePayCloud, db, statusElement, client };
 }
 
 const user = { id: "11111111-1111-4111-8111-111111111111" };
@@ -78,4 +78,27 @@ const conflict = makeCloud({
   save_data: { version: 2, slots: [original, null, null] },
   updated_at: "2026-12-21T00:00:00.000Z",
 });
-await conflict.cloud.activate(user, conflict.cloud ? conflict : null).catch(() => {});
+await conflict.cloud.activate(user, conflict.client);
+conflict.cloud.selectFile(0);
+conflict.db.row.save_data.slots[0] = remoteChange;
+conflict.db.row.updated_at = "2026-12-21T00:01:00.000Z";
+conflict.cloud.enqueue(localChange);
+await conflict.cloud.flush();
+assert.equal(conflict.db.row.save_data.slots[0].cash, 200, "A concurrent same-slot update must not be overwritten.");
+assert.match(conflict.statusElement.textContent, /changed on another device/i, "The user must be told how to resolve a same-slot conflict.");
+
+const merged = makeCloud({
+  save_data: { version: 2, slots: [original, null, null] },
+  updated_at: "2026-12-21T00:00:00.000Z",
+});
+await merged.cloud.activate(user, merged.client);
+merged.cloud.selectFile(0);
+merged.db.row.save_data.slots[1] = { mode: "youth", day: 5, cash: 40 };
+merged.db.row.updated_at = "2026-12-21T00:01:00.000Z";
+merged.cloud.enqueue(localChange);
+await merged.cloud.flush();
+assert.equal(merged.db.row.save_data.slots[0].cash, 150, "The current slot should save when only another slot changed.");
+assert.equal(merged.db.row.save_data.slots[1].cash, 40, "Changes to other save slots must be preserved.");
+assert.equal(merged.statusElement.textContent, "Saved to cloud ✓");
+
+process.stdout.write("BasePay cloud save conflict tests passed.\\n");
