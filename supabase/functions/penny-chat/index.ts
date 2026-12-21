@@ -18,6 +18,19 @@ Be warm, composed, concise and practical. Answer what they ask first. Distinguis
 
 const MAX_BODY_BYTES = 20_000;
 
+function defaultApiKey(dictionaryName: string, legacyName: string): string | null {
+  const dictionary = Deno.env.get(dictionaryName);
+  if (dictionary) {
+    try {
+      const keys = JSON.parse(dictionary);
+      if (typeof keys?.default === "string" && keys.default) return keys.default;
+    } catch {
+      console.error("Supabase API key dictionary is invalid", dictionaryName);
+    }
+  }
+  return Deno.env.get(legacyName) || null;
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -36,16 +49,22 @@ async function hashRateKey(value: string): Promise<string> {
 
 async function consumePersistentLimit(rateKey: string, limit: number): Promise<boolean> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = defaultApiKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRoleKey) throw new Error("Penny rate limiter is not configured.");
+
+  const headers: Record<string, string> = {
+    apikey: serviceRoleKey,
+    "Content-Type": "application/json",
+  };
+  // New sb_secret keys must be sent only as apikey; legacy service_role JWTs
+  // still need the Bearer header for compatibility until they are retired.
+  if (!serviceRoleKey.startsWith("sb_secret_")) {
+    headers.Authorization = "Bearer " + serviceRoleKey;
+  }
 
   const response = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/penny_chat_consume_limit", {
     method: "POST",
-    headers: {
-      apikey: serviceRoleKey,
-      Authorization: "Bearer " + serviceRoleKey,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify({ p_rate_key: rateKey, p_limit: limit }),
     signal: AbortSignal.timeout(3_000),
     cache: "no-store",
@@ -58,7 +77,7 @@ async function consumePersistentLimit(rateKey: string, limit: number): Promise<b
 
 async function verifiedUserId(authorization: string): Promise<string | null> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const publishableKey = defaultApiKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
   if (!authorization.startsWith("Bearer ") || !supabaseUrl || !publishableKey) return null;
 
   try {
