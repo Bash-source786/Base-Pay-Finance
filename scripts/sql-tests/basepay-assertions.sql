@@ -100,4 +100,40 @@ begin
   end if;
 end $$;
 
+set role service_role;
+do $
+declare
+  rate_key text := repeat('a', 64);
+begin
+  if not public.penny_chat_consume_limit(rate_key, 2) then
+    raise exception 'First Penny rate-limit request should pass';
+  end if;
+  if not public.penny_chat_consume_limit(rate_key, 2) then
+    raise exception 'Second Penny rate-limit request should pass';
+  end if;
+  if public.penny_chat_consume_limit(rate_key, 2) then
+    raise exception 'Third Penny rate-limit request should be blocked';
+  end if;
+  if public.penny_chat_consume_limit('invalid', 2) then
+    raise exception 'Invalid Penny rate-limit key should be rejected';
+  end if;
+end $;
+reset role;
+
+do $
+begin
+  if has_function_privilege('anon', 'public.penny_chat_consume_limit(text,integer)', 'EXECUTE') then
+    raise exception 'Anonymous users can consume Penny rate limits';
+  end if;
+  if has_function_privilege('authenticated', 'public.penny_chat_consume_limit(text,integer)', 'EXECUTE') then
+    raise exception 'Authenticated users can consume Penny rate limits directly';
+  end if;
+  if not has_function_privilege('service_role', 'public.penny_chat_consume_limit(text,integer)', 'EXECUTE') then
+    raise exception 'Service role must be able to consume Penny rate limits';
+  end if;
+  if has_table_privilege('anon', 'private.penny_chat_rate_limits', 'SELECT') then
+    raise exception 'Anonymous users can read Penny rate-limit state';
+  end if;
+end $;
+
 select 'BasePay Daily Dilemma database migration tests passed.' as result;
