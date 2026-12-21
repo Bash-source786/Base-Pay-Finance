@@ -4,6 +4,7 @@ import { runInNewContext } from "node:vm";
 
 const html = readFileSync("index.html", "utf8");
 const completion = readFileSync("basepay-completion.js", "utf8");
+const reviewFixes = readFileSync("basepay-review-fixes.js", "utf8");
 
 function extractFunction(source, name, followingMarker) {
   const start = source.indexOf("function " + name + "(");
@@ -142,6 +143,11 @@ assert.equal(youthState.lastPayslip.incomeType, "part_time");
 assert.ok(html.includes("Scotland differs"));
 assert.ok(html.includes("Combined monthly income (maintenance + work)"));
 assert.ok(html.includes("emergencyFundBalance()"));
+assert.ok(!completion.includes("addScenarioSelectors"), "There must not be a second, conflicting scenario picker.");
+assert.ok(completion.includes("window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]"));
+assert.ok(reviewFixes.includes("'youth-part-time'") && reviewFixes.includes("'adult-part-time'") && reviewFixes.includes("university"));
+assert.ok(reviewFixes.includes("const allowed=mode==='youth'?['pocket-money','youth-part-time']"));
+assert.ok(reviewFixes.includes("state.cash=scenario.cash"));
 assert.ok(html.includes("Student-loan balances are not tracked or included here"));
 assert.ok(html.includes("not a real-world affordability or credit assessment"));
 process.stdout.write("BasePay finance calculation tests passed.\n");
