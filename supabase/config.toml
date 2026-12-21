@@ -1,0 +1,4 @@
+project_id = "vemddzmdagamlvbiorvq"
+
+[functions.penny-chat]
+verify_jwt = true
