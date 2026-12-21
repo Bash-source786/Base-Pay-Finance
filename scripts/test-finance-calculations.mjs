@@ -44,7 +44,7 @@ close(payslip.personalAllowance, 0, "Personal Allowance at £125,140");
 payslip = computePAYE(135_140, false);
 close(payslip.incomeTax, 47_016, "£135,140 additional-rate income tax");
 
-const loanWrapperMatch = reviewFixes.match(/computePAYE = function\\(annualGross, hasStudentLoan\\) \\{[\\s\\S]*?\\n  \\};/);
+const loanWrapperMatch = reviewFixes.match(/computePAYE = function\(annualGross, hasStudentLoan\) \{[\s\S]*?\n  \};/);
 if (!loanWrapperMatch) throw new Error("Missing student-loan plan wrapper");
 const loanWrapperSource = loanWrapperMatch[0].replace(/^computePAYE = /, "").replace(/;$/, "");
 const loanState = { studentLoanPlan: "plan2" };
