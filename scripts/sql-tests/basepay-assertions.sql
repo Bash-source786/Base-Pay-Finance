@@ -117,8 +117,21 @@ begin
   if public.penny_chat_consume_limit(rate_key, 2) then
     raise exception 'Third Penny rate-limit request should be blocked';
   end if;
+  if public.penny_chat_consume_limit(rate_key, 2) then
+    raise exception 'Further Penny rate-limit requests should remain blocked';
+  end if;
+  if (select request_count from private.penny_chat_rate_limits where rate_key = rate_key) <> 3 then
+    raise exception 'Penny rate-limit counters should be capped at limit plus one';
+  end if;
   if public.penny_chat_consume_limit('invalid', 2) then
     raise exception 'Invalid Penny rate-limit key should be rejected';
+  end if;
+
+  insert into private.penny_chat_rate_limits(rate_key, window_started_at, request_count)
+  values (repeat('b', 64), clock_timestamp() - interval '2 days', 1);
+  perform public.penny_chat_consume_limit(repeat('c', 64), 2);
+  if exists (select 1 from private.penny_chat_rate_limits where rate_key = repeat('b', 64)) then
+    raise exception 'Expired Penny rate-limit windows should be pruned';
   end if;
 end $;
 reset role;
