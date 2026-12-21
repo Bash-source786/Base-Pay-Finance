@@ -1558,7 +1558,7 @@ function totalDebt(){
  let d=0;
  if(state.credit.card) d+=state.credit.card.balance;
  if(state.credit.loan) d+=state.credit.loan.balance;
- state.credit.bnpl.forEach(p=>d+=p.remaining);
+ state.credit.bnpl.forEach(p=>d+=Math.max(0,Number(p.remaining)||0));
  state.properties.forEach(p=>d+=p.mortgageBalance);
  return d;
 }
@@ -4141,6 +4141,10 @@ function resumeGame(saved){
  trackAnalytics('simulator_resumed');
  state = saved;
  state.hasEverOwnedProperty=state.hasEverOwnedProperty===true||(Array.isArray(state.properties)&&state.properties.length>0);
+ state.credit.bnpl=(Array.isArray(state.credit.bnpl)?state.credit.bnpl:[]).filter(p=>{
+  const total=Number(p.total),remaining=Number(p.remaining),instalments=Number(p.instalments),dueDay=Number(p.dueDay);
+  return Number.isFinite(total)&&total>0&&Number.isFinite(remaining)&&remaining>0&&Number.isInteger(instalments)&&instalments>=2&&instalments<=6&&Number.isFinite(dueDay);
+ }).map(p=>({...p,total:Number(p.total),remaining:Number(p.remaining),instalments:Number(p.instalments),dueDay:Number(p.dueDay),missedCount:Number(p.missedCount)||0}));
  if(state.lisaFirstHomePending===undefined)state.lisaFirstHomePending=null;
  const pendingLISA=state.lisaFirstHomePending;
  if(pendingLISA&&(!Number.isFinite(pendingLISA.homePrice)||pendingLISA.homePrice<=0||!Number.isFinite(pendingLISA.firstWithdrawalDay)||pendingLISA.firstWithdrawalDay>state.day||!Number.isFinite(pendingLISA.grossAmount)||pendingLISA.grossAmount<=0||pendingLISA.grossAmount>=pendingLISA.homePrice||!Number.isFinite(pendingLISA.netAmount)||pendingLISA.netAmount<0||pendingLISA.netAmount>pendingLISA.grossAmount||!Number.isFinite(pendingLISA.charge)||pendingLISA.charge<0)){
