@@ -150,16 +150,13 @@ Deno.serve(async (request: Request) => {
   }
 
   const userId = await verifiedUserId(request.headers.get("Authorization") ?? "");
+  if (!userId) return json({ error: "Sign in to use Penny chat." }, 401);
+
   // Only trust the edge-provided Cloudflare address. Never accept caller-supplied
   // x-forwarded-for or x-real-ip values as an identity signal.
   const edgeIp = request.headers.get("cf-connecting-ip")?.trim();
-  if (!userId && !edgeIp) {
-    return json({ error: "Sign in to use Penny when a secure guest limit cannot be applied." }, 401);
-  }
   try {
-    const limits = userId
-      ? [consumePersistentLimit(await hashRateKey("user:" + userId), 8)]
-      : [consumePersistentLimit(await hashRateKey("guest:" + edgeIp), 4)];
+    const limits = [consumePersistentLimit(await hashRateKey("user:" + userId), 8)];
     if (edgeIp) limits.push(consumePersistentLimit(await hashRateKey("ip:" + edgeIp), 12));
     if (!(await Promise.all(limits)).every(Boolean)) {
       return json({ error: "Penny needs a short pause. Please try again in a minute." }, 429);
