@@ -1938,6 +1938,9 @@ function depositLISA(amount,openingAge){
   ageAtOpening=Number(openingAge);
   if(!Number.isInteger(ageAtOpening)||ageAtOpening<18||ageAtOpening>39){toast('Enter the age you were when the LISA was first opened (18–39).','warn');return;}
  }
+ const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:null;
+ const simulatedAge=openedDay===null?ageAtOpening:ageAtOpening+Math.floor(Math.max(0,state.day-openedDay)/365);
+ if(simulatedAge>=50){toast('Lifetime ISA contributions stop at age 50. You can still use an eligible LISA for a qualifying first-home purchase or withdraw without a charge from age 60.','warn');return;}
  const bonus=amount*0.25;
  state.lisaOpeningAge=ageAtOpening;
  if(state.lisaOpenedDay==null)state.lisaOpenedDay=state.day;
@@ -3066,7 +3069,7 @@ function renderBankISAs(){
    <div class="big-num pos">${fmt2(state.isa.lifetime.balance)}</div>
    <div class="faint">£${state.lisaYearContributed}/£4,000 used this year · 25% government bonus on contributions</div>
    ${state.lisaFirstHomePending?`<div class="card-row" style="margin-top:10px;"><span>Reserved for first-home deposit</span><strong>${fmt2(state.lisaFirstHomePending.netAmount)}</strong></div><p class="faint">Planned property: ${fmt2(state.lisaFirstHomePending.homePrice)} · Gross withdrawals: ${fmt2(state.lisaFirstHomePending.grossAmount)} · Charge: ${fmt2(state.lisaFirstHomePending.charge)} · ${Math.max(0,90-(state.day-state.lisaFirstHomePending.firstWithdrawalDay))} days left to complete.</p><button class="btn danger" onclick="cancelLISAFirstHomePurchase()">Cancel planned purchase and return funds to LISA</button>`:''}
-   ${state.lisaOpeningAge==null?'<div class="field" style="margin-top:8px;"><label for="lisa-opening-age">Age when this LISA was first opened (18–39)</label><input type="number" id="lisa-opening-age" min="18" max="39" step="1" placeholder="e.g. 25"></div>':`<p class="faint">LISA opening age recorded: ${state.lisaOpeningAge}.</p>`}
+   ${state.lisaOpeningAge==null?'<div class="field" style="margin-top:8px;"><label for="lisa-opening-age">Age when this LISA was first opened (18–39)</label><input type="number" id="lisa-opening-age" min="18" max="39" step="1" placeholder="e.g. 25"></div>':`<p class="faint">LISA opening age: ${state.lisaOpeningAge} · Simulated current age: ${state.lisaOpeningAge+Math.floor(Math.max(0,state.day-(state.lisaOpenedDay||state.day))/365)}.</p>`}
    <div class="inline-field" style="margin-top:8px;">
     <div class="field"><label for="lisa-amt">Contribute</label><input type="number" id="lisa-amt" min="0.01" step="0.01" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="depositLISA(document.getElementById('lisa-amt').value,document.getElementById('lisa-opening-age')?.value)">Contribute (+25%)</button>
@@ -3083,7 +3086,7 @@ function renderBankISAs(){
    <div class="btn-row" style="margin-top:8px;">
     <button class="btn" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'first-home',document.getElementById('lisa-home-price').value,document.getElementById('lisa-home-mortgage').checked,document.getElementById('lisa-first-time-buyer').checked,document.getElementById('lisa-home-main').checked,document.getElementById('lisa-home-conveyancer').checked,document.getElementById('lisa-age-60').checked)">Reserve first-home withdrawal</button>
     <button class="btn danger" onclick="withdrawLISA(document.getElementById('lisa-w-amt').value,'other',null,false,false,false,false,document.getElementById('lisa-age-60').checked)">Other withdrawal (25% before age 60)</button>
-   </div>   <p class="faint" style="margin-top:6px;">A qualifying purchase requires a first-time buyer, a LISA held for at least 12 months, a mortgage, a main residence and a conveyancer. Multiple withdrawals are allowed for one purchase, but it must complete within 90 days. Homes up to £450,000 have no charge; homes above £450,000 incur a 20% charge. Other withdrawals normally incur 25% before age 60; some exceptions are not modelled here. Funds stay reserved until you buy a matching property; in real life the provider pays your conveyancer directly.</p>`}
+   </div>   <p class="faint" style="margin-top:6px;">You must open a LISA between ages 18 and 39; contributions stop at age 50. BasePay advances the recorded age by one year per 365 simulated days. A qualifying purchase requires a first-time buyer, a LISA held for at least 12 months, a mortgage, a main residence and a conveyancer. Multiple withdrawals are allowed for one purchase, but it must complete within 90 days. Homes up to £450,000 have no charge; homes above £450,000 incur a 20% charge. Other withdrawals normally incur 25% before age 60; some exceptions are not modelled here. Funds stay reserved until you buy a matching property; in real life the provider pays your conveyancer directly.</p>`}
   </div>
 
   <div class="section-title"><h2>Innovative Finance ISA</h2></div>
