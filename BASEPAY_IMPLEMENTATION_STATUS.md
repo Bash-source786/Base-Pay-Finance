@@ -1,4 +1,4 @@
-# BasePay implementation status — 16 December 2026
+# BasePay implementation status — 22 December 2026
 
 This status file records what has actually been committed and what still needs live verification. It is not a claim that every browser journey has been manually tested.
 
@@ -9,13 +9,13 @@ This status file records what has actually been committed and what still needs l
 ## Implemented in GitHub
 
 ### Learning and retention
-- Daily Dilemma: one date-keyed question, guest voting, PIP reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
+- Daily Dilemma: one date-keyed question, guest voting, Penny reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
 - Private three-question friend challenge: same seeded questions for sender and recipient, local guest play, score comparison and onward sharing.
 - Lesson confidence check after the applied question, stored in the learner's save.
 - Shareable lesson-completion, achievement and Turn 18 moments, with a full-screen transition summary.
 - Private progress card with current/personal-best streak, best simulated net worth, optional display name and avatar, plus an opt-in summary share that excludes balances.
 - Under-18 mission set is age-appropriate; adult missions are not rendered or answerable in Youth mode.
-- PIP chat is available to guests, has a short usage limit, uses mode-aware tone and seasonal expressions.
+- Penny is a static mascot and learning guide. The experimental AI chat UI/client has been removed from the app; Penny and legacy Barnaby endpoints return 410 and make no OpenAI API calls.
 
 ### Simulator and accuracy
 - New youth saves start at £160; existing saved balances are preserved.
@@ -40,7 +40,7 @@ This status file records what has actually been committed and what still needs l
 - Daily Dilemma aggregate-voting table and two RPC functions are live.
 - Table RLS is enabled. The anonymous role cannot directly read or insert vote rows; it can only call the aggregate/vote RPC functions.
 - A rollback-only test confirmed that vote and aggregate RPCs work.
-- PIP Edge Function deployed with JWT verification disabled for guest access. It applies a lower guest rate limit (4 requests/minute) and a higher signed-in limit (8/minute) using an in-memory per-instance limiter. This is a basic abuse control, not a durable global rate limiter.
+- Penny and legacy Barnaby AI Edge Functions are retired. Both return 410, have JWT verification enabled, and contain no OpenAI API calls. The separate SkySource runtime function was left untouched.
 
 ## Automated validation
 
@@ -61,11 +61,11 @@ This status file records what has actually been committed and what still needs l
 9. Add a durable server-side rate limiter for PIP if guest traffic grows; the current Edge Function map is instance-local.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
-## Deployment note — 20 December 2026
+## Deployment note — 22 December 2026
 
 - The GitHub repository's automatic Pages workflow successfully published commit `4cc4fc9c9623b7dae26450a13c024d0966926a7f` to `https://bash-source786.github.io/Base-Pay-Finance/`. This is a separate GitHub Pages address, not proof that the custom production domain has updated.
-- The intended production host for `https://basepay.org.uk` is Cloudflare Pages. The expected build command is `node scripts/build.mjs` and the output directory is `dist`; the Cloudflare Pages Functions handler is in `functions/index.js`.
-- The custom domain was still returning an older indexed snapshot during the 20 December review, and the newly added calculator URLs could not be independently opened there. Cloudflare deployment status and custom-domain routing therefore remain unverified.
-- Do not change DNS or add a GitHub Pages CNAME as a workaround: that could take the production domain away from its intended Cloudflare host.
-- Before announcing the release, inspect the Cloudflare Pages production deployment for the latest `main` commit, confirm the build command/output directory, then test `/`, `/plan5-estimator.html`, `/payslip-checker.html`, `/minimum-wage-checker.html`, `/isa-guide.html` and a dated `/?dilemma=YYYY-MM-DD` link on a real phone and desktop.
+- The production host for `https://basepay.org.uk` is a Cloudflare Worker with static assets. `wrangler.jsonc` points to `functions/index.js` and the generated `dist` directory; Cloudflare Workers Builds runs `node scripts/build.mjs` followed by `npx wrangler deploy`.
+- The latest production deployment on 22 December 2026 published commit `6ebd6dd54972ecf66faf27461024dab969f760a0` (Worker version `6d495f87-d2cb-4672-a4e3-d80a3404bd8b`). Live homepage verification confirmed Penny is visible and the old PIP chat is absent.
+- Do not change DNS or add a GitHub Pages CNAME as a workaround: the custom domain is attached to the Cloudflare Worker.
+- Remaining live checks: verify every policy/static-page route, test `/plan5-estimator.html`, `/payslip-checker.html`, `/minimum-wage-checker.html`, `/isa-guide.html` and a dated `/?dilemma=YYYY-MM-DD` link on a real phone and desktop.
 - GitHub automated validation is being extended to syntax-check each standalone calculator/guide and assert the current Plan 5 and minimum-wage figures.
