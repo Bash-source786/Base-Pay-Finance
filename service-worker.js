@@ -1,9 +1,9 @@
-const CACHE_NAME = 'basepay-shell-v21';
+const CACHE_NAME = 'basepay-shell-v22';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
   '/analytics-config.js', '/supabase-config.js', '/basepay-progression.js', '/basepay-completion.js', '/basepay-missions.js', '/basepay-daily-dilemma.js', '/basepay-review-fixes.js', '/basepay-challenges.js', '/site.webmanifest',
-  '/favicon.ico', '/apple-touch-icon.png', '/penny.js', '/penny-chat.js', '/plan5-estimator.html', '/payslip-checker.html', '/minimum-wage-checker.html', '/isa-guide.html', '/assets/penny.svg'
+  '/favicon.ico', '/apple-touch-icon.png', '/penny.js', '/plan5-estimator.html', '/payslip-checker.html', '/minimum-wage-checker.html', '/isa-guide.html', '/assets/penny.svg'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
