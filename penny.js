@@ -58,10 +58,6 @@
     if(document.getElementById('penny-styles'))return;
     const style=document.createElement('style');style.id='penny-styles';style.textContent=css;document.head.appendChild(style);
   }
-  function askPenny(question){
-    if(typeof window.openPennyWithQuestion==='function')window.openPennyWithQuestion(question);
-    else if(typeof window.switchTab==='function')window.switchTab('penny');
-  }
   function addTip(panel){
     if(!panel||panel.querySelector('.penny-tip'))return;
     const tip=lessons[panel.id];if(!tip)return;
@@ -72,9 +68,7 @@
     const kicker=document.createElement('span');kicker.className='penny-tip-kicker';kicker.textContent='Penny’s tip';
     const title=document.createElement('strong');title.textContent=tip.title;
     const p=document.createElement('p');p.textContent=tip.text;
-    const actions=document.createElement('div');actions.className='penny-tip-actions';
-    const ask=document.createElement('button');ask.type='button';ask.className='btn ghost sm';ask.textContent='Ask Penny about this';ask.addEventListener('click',()=>askPenny(tip.title+' '+tip.text+' Explain this in the context of the BasePay simulator.'));
-    actions.appendChild(ask);copy.append(kicker,title,p,actions);card.append(artEl,copy);
+    copy.append(kicker,title,p);card.append(artEl,copy);
     const heading=panel.querySelector('.page-heading');
     if(heading)heading.insertAdjacentElement('afterend',card);else panel.insertBefore(card,panel.firstChild);
   }
