@@ -14,36 +14,61 @@ const dilemmas = [
   { q: "You receive an unexpected £100. What is your first move?", a: "Check upcoming costs", b: "Spend it straight away" },
   { q: "A subscription you barely use renews tomorrow. What do you do?", a: "Cancel or review it", b: "Leave it running" }
 ];
+
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
 }
-export async function onRequest(context) {
-  const response = await context.next();
-  const url = new URL(context.request.url);
-  const requested = url.searchParams.get("dilemma");
-  if (context.request.method !== "GET" || url.pathname !== "/" || !requested || !/^\d{4}-\d{2}-\d{2}$/.test(requested)) return response;
+
+function withDilemmaMetadata(response, url, requested) {
   const date = new Date(requested + "T00:00:00Z");
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== requested) return response;
+
   const day = Math.floor(date.getTime() / 86400000);
   const item = dilemmas[((day % dilemmas.length) + dilemmas.length) % dilemmas.length];
   const title = "Daily Money Dilemma: " + item.q + " | BasePay";
   const description = "Vote as a guest on BasePay's daily money dilemma: " + item.q + " Choose an answer and compare the discussion. No account or real money required.";
-  let html = await response.text();
-  const meta = (key, value) => '<meta ' + key + ' content="' + escapeHtml(value) + '">';
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(title) + "</title>");
-  html = html.replace(/<meta property="og:title"[^>]*>/i, meta('property="og:title"', title));
-  html = html.replace(/<meta property="og:description"[^>]*>/i, meta('property="og:description"', description));
-  html = html.replace(/<meta name="twitter:title"[^>]*>/i, meta('name="twitter:title"', title));
-  html = html.replace(/<meta name="twitter:description"[^>]*>/i, meta('name="twitter:description"', description));
-  html = html.replace(/<meta property="og:image:alt"[^>]*>/i, meta('property="og:image:alt"', 'Daily Dilemma: ' + item.q));
-  html = html.replace(/<meta name="twitter:image:alt"[^>]*>/i, meta('name="twitter:image:alt"', 'Daily Dilemma: ' + item.q));
-  const canonical = url.origin + '/?dilemma=' + encodeURIComponent(requested);
-  html = html.replace(/<meta property="og:url"[^>]*>/i, meta('property="og:url"', canonical));
-  html = html.replace(/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '">');
-  const headers = new Headers(response.headers);
-  headers.delete("content-length");
-  headers.delete("etag");
-  headers.delete("content-encoding");
-  headers.set("cache-control", "public, max-age=300, s-maxage=300");
-  return new Response(html, { status: response.status, statusText: response.statusText, headers });
+
+  return response.text().then(source => {
+    const meta = (key, value) => '<meta ' + key + ' content="' + escapeHtml(value) + '">';
+    let html = source;
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(title) + "</title>");
+    html = html.replace(/<meta property="og:title"[^>]*>/i, meta('property="og:title"', title));
+    html = html.replace(/<meta property="og:description"[^>]*>/i, meta('property="og:description"', description));
+    html = html.replace(/<meta name="twitter:title"[^>]*>/i, meta('name="twitter:title"', title));
+    html = html.replace(/<meta name="twitter:description"[^>]*>/i, meta('name="twitter:description"', description));
+    html = html.replace(/<meta property="og:image:alt"[^>]*>/i, meta('property="og:image:alt"', 'Daily Dilemma: ' + item.q));
+    html = html.replace(/<meta name="twitter:image:alt"[^>]*>/i, meta('name="twitter:image:alt"', 'Daily Dilemma: ' + item.q));
+    const canonical = url.origin + '/?dilemma=' + encodeURIComponent(requested);
+    html = html.replace(/<meta property="og:url"[^>]*>/i, meta('property="og:url"', canonical));
+    html = html.replace(/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '">');
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("etag");
+    headers.delete("content-encoding");
+    headers.set("cache-control", "public, max-age=300, s-maxage=300");
+    return new Response(html, { status: response.status, statusText: response.statusText, headers });
+  });
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const response = await env.ASSETS.fetch(request);
+    const requested = url.searchParams.get("dilemma");
+
+    if (
+      request.method !== "GET" ||
+      url.pathname !== "/" ||
+      !requested ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(requested) ||
+      !response.ok ||
+      !response.headers.get("content-type")?.includes("text/html")
+    ) {
+      return response;
+    }
+
+    return withDilemmaMetadata(response, url, requested);
+  }
+};
