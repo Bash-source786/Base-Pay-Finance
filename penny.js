@@ -8,7 +8,7 @@
     curious: '/assets/penny.svg'
   };
   const lessons = {
-    'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m Penny. Explore BasePay at your own pace, learn how everyday money decisions work and ask questions whenever you need a hand.'},
+    'tab-home': {pose:'curious', title:'Your money guide is here', text:'I’m Penny. Explore BasePay at your own pace, learn how everyday money decisions work and use the guides whenever you need a hand.'},
     'tab-learn': {pose:'curious', title:'Let’s work through it together', text:'Start with the situation, think about your options and learn from the consequences. You do not need to know everything before you begin.'},
     'tab-missions': {pose:'encouraging', title:'Every mission is a chance to practise', text:'Take your time, make a decision and look at what happens. Understanding why is more important than chasing a perfect score.'},
     'tab-bank': {pose:'presenting', title:'Look beyond the headline rate', text:'Compare access, fees, protection and what the account is designed for. The biggest number is not automatically the best fit.'},
@@ -21,7 +21,7 @@
   const css = `
     /* One consistent Penny illustration everywhere. Pose classes add only a
        restrained visual variation; the source image itself is never cropped. */
-    .penny-tip-art img,.penny-lesson-guide img,.penny-chat-intro img,.penny-home-intro img{
+    .penny-tip-art img,.penny-lesson-guide img,.penny-home-intro img{
       display:block;object-fit:contain;object-position:center;width:100%;height:auto;
       border:0;outline:0;box-shadow:none;clip-path:none;-webkit-clip-path:none;
       mask-image:none;-webkit-mask-image:none;filter:none;
@@ -35,23 +35,15 @@
     .penny-tip-kicker{display:block;margin-bottom:4px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
     .penny-tip-copy strong{display:block;color:var(--text);font-size:13px;line-height:1.4;margin-bottom:4px}
     .penny-tip-copy p{margin:0}
-    .penny-tip-actions{margin-top:8px}
-    .penny-tip-actions button{font-size:11px;padding:6px 10px;min-height:30px}
     .penny-lesson-guide{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;margin:14px 0;border:1px solid var(--border-soft);border-radius:12px;background:var(--surface);overflow:visible}
     .penny-lesson-guide img{width:76px;height:auto;max-height:none}
     .penny-lesson-guide strong{display:block;font-size:11px;color:var(--text);margin-bottom:3px}
     .penny-lesson-guide p{font-size:11px;line-height:1.55;color:var(--text-dim);margin:0}
-    .penny-landing-card{display:flex;align-items:center;gap:16px;max-width:680px;margin:0 auto 30px;padding:14px 20px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface)}
-    .penny-landing-card img{width:82px;height:auto;flex:0 0 82px}
-    .penny-landing-card strong{display:block;color:var(--text);font-size:14px;margin-bottom:3px}
-    .penny-landing-card p{margin:0;color:var(--text-dim);font-size:12px;line-height:1.55}
     @media(max-width:520px){
       .penny-tip{grid-template-columns:78px minmax(0,1fr);gap:9px;padding:10px}
       .penny-tip-art{width:78px;min-height:88px}
       .penny-lesson-guide{grid-template-columns:64px minmax(0,1fr);gap:9px}
       .penny-lesson-guide img{width:64px}
-      .penny-landing-card{margin:0 20px 24px;padding:12px;gap:10px}
-      .penny-landing-card img{width:66px;flex-basis:66px}
     }`;
 
   function addStyle(){
