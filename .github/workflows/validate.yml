@@ -110,7 +110,7 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert 'basepay-shell-v21' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v22' in worker, 'Interface update must invalidate the previous offline shell'
           assert "fetch(request, { cache: 'no-cache' })" in worker, 'Static assets must refresh before using offline cache'
           assert "Cache-Control: no-cache, no-store, must-revalidate" in Path('_headers').read_text(), 'App shell must not be cached as stale HTML'
           assert 'savedTheme' in html and "setAttribute('data-theme', theme)" in html, 'Theme must be applied before first paint'
@@ -148,33 +148,23 @@ jobs:
               assert feature in completion, f'Missing feature: {feature}'
           assert 'LESSON_STEPS.splice' in completion, 'Applied learning stages missing'
           dilemma=Path('basepay-daily-dilemma.js').read_text()
-          chat=Path('penny-chat.js').read_text()
           assert 'total<30' in dilemma and 'total>=30' in dilemma, 'Daily Dilemma low-vote display rules missing'
           assert 'bp-dilemma-standalone' in dilemma, 'Direct guest dilemma landing missing'
           assert 'bp-challenge-standalone' in Path('basepay-challenges.js').read_text(), 'Direct guest challenge landing missing'
-          assert 'if(!signedIn())' in chat, 'Guest Penny chat must be hidden until available'
-          assert 'Penny is unavailable right now' in chat, 'Penny fallback must not expose setup details'
           mascot=Path('penny.js').read_text()
-          chat=Path('penny-chat.js').read_text()
-          edge=Path('supabase/functions/penny-chat/index.ts').read_text()
-          assert 'Penny' in html and 'id="tab-penny"' in html, 'Penny landing identity or chat tab missing'
-          assert 'renderPennyChat' in html and 'PennyArtwork' in html, 'Penny chat or artwork wiring missing'
-          assert 'PIP' not in html and 'Barnaby' not in html and 'barnaby' not in html, 'Legacy mascot name remains in the app shell'
-          assert 'I’m Penny.' in mascot and 'PIP' not in mascot and 'Barnaby' not in mascot, 'Mascot guide identity is inconsistent'
-          assert 'Hello, I\'m Penny.' in chat and 'PIP' not in chat and 'Barnaby' not in chat, 'Chat identity is inconsistent'
-          assert 'You are Penny' in edge and 'PIP' not in edge, 'AI assistant instructions still use the old name'
-          assert 'PENNY_CONFIGURATION_MISSING' in edge and 'Penny_CONFIGURATION_MISSING' not in edge, 'Penny configuration error code is inconsistent'
-          assert "Deno.env.get('PENNY_MODEL')" in edge or 'Deno.env.get("PENNY_MODEL")' in edge, 'Penny model configuration is missing'
-          assert "functions.invoke('penny-chat'" in chat, 'Penny frontend endpoint is not wired'
-          assert Path('supabase/functions/penny-chat/index.ts').exists() and not Path('supabase/functions/barnaby-chat/index.ts').exists(), 'Legacy backend function path remains'
-          assert not Path('barnaby.js').exists() and not Path('barnaby-chat.js').exists(), 'Legacy mascot scripts remain in the build source'
+          worker=Path('service-worker.js').read_text()
+          build=Path('scripts/build.mjs').read_text()
+          assert 'Meet Penny' in html and '/assets/penny.svg' in html, 'Penny mascot is missing from the landing page'
+          assert 'id="tab-penny"' not in html and 'renderPennyChat' not in html, 'AI chat navigation or renderer must stay removed'
+          assert 'I’m Penny.' in mascot and 'PIP' not in mascot and 'Barnaby' not in mascot, 'Mascot identity is inconsistent'
+          assert '/assets/penny.svg' in mascot and '/assets/penny.svg' in worker, 'Penny mascot artwork must be present in the app and offline cache'
+          assert 'penny-chat.js' not in worker and 'penny-chat.js' not in build, 'Deleted AI chat must not be cached or copied into production'
+          assert not Path('penny-chat.js').exists(), 'Deleted Penny AI chat source must remain absent'
+          assert 'Penny AI' not in html and 'Ask Penny' not in html, 'AI chat copy must not remain on the landing page'
           assert Path('dist/assets/penny.svg').is_file(), 'Missing single built Penny mascot asset'
-          assert '/assets/penny.svg' in html and '/assets/penny.svg' in mascot and '/assets/penny.svg' in chat, 'Penny surfaces must use the same mascot artwork'
           legacy_assets = ['/assets/penny.webp','/assets/penny-analysing.webp','/assets/penny-encouraging.webp','/assets/penny-curious.webp']
-          assert all(asset not in html+mascot+chat+Path('service-worker.js').read_text() for asset in legacy_assets), 'Legacy Penny image variants must not be used'
-          assert '/assets/penny.svg' in Path('service-worker.js').read_text(), 'Offline cache is missing Penny artwork'
-          print('Penny build assets and offline cache checks passed')
-          print('Penny mascot rename checks passed')
-          print('Reach review checks passed')
+          assert all(asset not in html+mascot+worker for asset in legacy_assets), 'Legacy Penny image variants must not be used'
+          print('Penny mascot build assets and offline cache checks passed')
+          print('Unavailable Penny AI is fully excluded from production')
           print('Completion wiring and feature checks passed')
           PY
