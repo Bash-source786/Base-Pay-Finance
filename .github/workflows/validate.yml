@@ -70,6 +70,19 @@ jobs:
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
           test -f functions/index.js || { echo 'Missing dynamic dilemma metadata function'; exit 1; }
+          node --check functions/index.js
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path('wrangler.jsonc').read_text())
+          assert config['main'] == 'functions/index.js', 'Worker entrypoint is not configured'
+          assert config['assets']['directory'] == './dist', 'Static asset directory must be the generated dist folder'
+          assert config['assets']['binding'] == 'ASSETS', 'Worker static asset binding is missing'
+          worker = Path('functions/index.js').read_text()
+          assert 'export default' in worker and 'env.ASSETS.fetch(request)' in worker, 'Worker must serve static assets'
+          assert 'export async function onRequest' not in worker, 'Legacy Pages Functions entrypoint must not remain'
+          print('Cloudflare Workers static assets configuration and metadata route passed')
+          PY
       - name: Check HTML structure and local assets
         run: |
           python3 - <<'PY'
