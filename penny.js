@@ -1,4 +1,4 @@
-/* Penny — BasePay's consistent brand mascot and learning guide. */
+/* Penny — BasePay's consistent, non-AI brand mascot and learning guide. */
 (() => {
   'use strict';
   const art = {
