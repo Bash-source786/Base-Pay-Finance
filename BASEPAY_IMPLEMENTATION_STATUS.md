@@ -54,18 +54,18 @@ This status file records what has actually been committed and what still needs l
 2. Browser-test guest first run, returning guest resume, sign-in, all three save slots, reset, Under-18 and Adult mode, and all four starting scenarios.
 3. Test tab switching and dialogs at 390px, 540px and desktop widths, including keyboard-only and screen-reader checks.
 4. Test Daily Dilemma on two separate browsers/devices and confirm the aggregate split appears only after each visitor votes.
-5. Test guest PIP end-to-end against the deployed Edge Function and confirm the usage limit behaves as expected.
+5. Confirm the retired Penny and Barnaby AI endpoints continue to return 410 and make no external AI requests.
 6. Test Turn 18 with a real Youth save, including balances, Junior ISA transfer, full-screen dialog and sharing.
 7. Test challenge links end-to-end on a fresh browser and confirm the exact seeded questions and score comparison.
 8. Test QR scanning and printing on a real phone. The QR image currently uses an external QR image service.
-9. Add a durable server-side rate limiter for PIP if guest traffic grows; the current Edge Function map is instance-local.
+9. If an AI assistant is proposed for a future release, design durable global rate limiting and a clear privacy review before implementation.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
 ## Deployment note — 22 December 2026
 
 - The GitHub repository's automatic Pages workflow successfully published commit `4cc4fc9c9623b7dae26450a13c024d0966926a7f` to `https://bash-source786.github.io/Base-Pay-Finance/`. This is a separate GitHub Pages address, not proof that the custom production domain has updated.
 - The production host for `https://basepay.org.uk` is a Cloudflare Worker with static assets. `wrangler.jsonc` points to `functions/index.js` and the generated `dist` directory; Cloudflare Workers Builds runs `node scripts/build.mjs` followed by `npx wrangler deploy`.
-- The latest production deployment on 22 December 2026 published commit `6ebd6dd54972ecf66faf27461024dab969f760a0` (Worker version `6d495f87-d2cb-4672-a4e3-d80a3404bd8b`). Live homepage verification confirmed Penny is visible and the old PIP chat is absent.
+- The latest production deployment on 22 December 2026 published commit `6ebd6dd54972ecf66faf27461024dab969f760a0` (Worker version `6d495f87-d2cb-4672-a4e3-d80a3404bd8b`). Live homepage verification confirmed Penny is visible and the retired AI chat is absent.
 - Do not change DNS or add a GitHub Pages CNAME as a workaround: the custom domain is attached to the Cloudflare Worker.
 - Remaining live checks: verify every policy/static-page route, test `/plan5-estimator.html`, `/payslip-checker.html`, `/minimum-wage-checker.html`, `/isa-guide.html` and a dated `/?dilemma=YYYY-MM-DD` link on a real phone and desktop.
 - GitHub automated validation is being extended to syntax-check each standalone calculator/guide and assert the current Plan 5 and minimum-wage figures.
