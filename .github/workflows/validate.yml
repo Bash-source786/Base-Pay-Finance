@@ -161,6 +161,9 @@ jobs:
           assert 'penny-chat.js' not in worker and 'penny-chat.js' not in build, 'Deleted AI chat must not be cached or copied into production'
           assert not Path('penny-chat.js').exists(), 'Deleted Penny AI chat source must remain absent'
           assert 'Penny AI' not in html and 'Ask Penny' not in html, 'AI chat copy must not remain on the landing page'
+          endpoint=Path('supabase/functions/penny-chat/index.ts').read_text()
+          assert 'PENNY_AI_DISABLED' in endpoint and 'status: 410' in endpoint, 'Penny AI endpoint must stay disabled until ready'
+          assert 'api.openai.com' not in endpoint and 'OPENAI_API_KEY' not in endpoint, 'Disabled Penny endpoint must not make billable AI requests'
           assert Path('dist/assets/penny.svg').is_file(), 'Missing single built Penny mascot asset'
           legacy_assets = ['/assets/penny.webp','/assets/penny-analysing.webp','/assets/penny-encouraging.webp','/assets/penny-curious.webp']
           assert all(asset not in html+mascot+worker for asset in legacy_assets), 'Legacy Penny image variants must not be used'
