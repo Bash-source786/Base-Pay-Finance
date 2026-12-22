@@ -9,7 +9,7 @@ BasePay is a free, interactive UK financial education simulator. Practise real-l
 - Budget and money tools: Practise a fictional first-job budget or save a separate personal budget in your browser, with spending categories, recurring costs and a savings goal.
 - Invest and trade: Practise long-term investing and day trading with simulated money.
 - Work through short lessons and scenarios, then try what you learnt in the simulator.
-- Ask Penny, BasePay’s AI learning guide, questions about the simulator and general UK financial concepts. The chat is available to signed-in users and is not saved to your account.
+- Use Penny, BasePay’s mascot and static learning guide, for in-app tips and help finding the right lesson. BasePay does not currently offer AI chat.
 
 ## How to start
 
