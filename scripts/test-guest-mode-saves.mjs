@@ -28,9 +28,9 @@ const youth = { mode: "youth", day: 4, cash: 210 };
 const adult = { mode: "adult", day: 7, cash: 1450 };
 const cloud = window.BasePayCloud;
 
-assert.deepEqual(cloud.activateGuest("youth"), {});
+assert.equal(Object.keys(cloud.activateGuest("youth")).length, 0);
 cloud.enqueue(youth);
-assert.deepEqual(cloud.activateGuest("adult"), {});
+assert.equal(Object.keys(cloud.activateGuest("adult")).length, 0);
 cloud.enqueue(adult);
 assert.equal(cloud.activateGuest("youth").save.cash, 210);
 assert.equal(cloud.activateGuest("adult").save.cash, 1450);
