@@ -42,15 +42,18 @@
     if(client) return client;
     const lib=window.supabase;
     if(!lib?.createClient || !window.BASEPAY_SUPABASE_URL || !window.BASEPAY_SUPABASE_PUBLISHABLE_KEY) return null;
-    client=lib.createClient(window.BASEPAY_SUPABASE_URL,window.BASEPAY_SUPABASE_PUBLISHABLE_KEY);
+    client=lib.createClient(window.BASEPAY_SUPABASE_URL,window.BASEPAY_SUPABASE_PUBLISHABLE_KEY,{
+      auth:{storageKey:'basepay-dilemma-auth:v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
+    });
     return client;
   }
-  function voterId(){
-    try {
-      let id=localStorage.getItem('basepay-dilemma-voter');
-      if(!id){id=crypto.randomUUID();localStorage.setItem('basepay-dilemma-voter',id);}
-      return id;
-    } catch(_){ return null; }
+  async function voterId(db){
+    const {data:{session},error:sessionError}=await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(session?.user?.is_anonymous) return session.user.id;
+    const {data,error}=await db.auth.signInAnonymously();
+    if(error) throw error;
+    return data.user?.is_anonymous ? data.user.id : null;
   }
   function cardMarkup(){
     const selected=voteState?.choice;
@@ -71,7 +74,7 @@
           <p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. One vote per browser per day; no public player rankings.</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser; shared totals use a guest session and may be unavailable if guest access is disabled.</p>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p></section>`;
   }
   async function loadVote(){
@@ -80,8 +83,8 @@
       if(saved&&[0,1].includes(saved.choice)) voteState={choice:saved.choice,counts:null};
     }catch(_){}
     if(voteState){
-      const db=getClient(),id=voterId();
-      if(db&&id){
+      const db=getClient();
+      if(db){
         try{const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
       }
     }
@@ -91,9 +94,15 @@
     voteState={choice,counts:null};
     try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
-    const db=getClient(),id=voterId();
-    if(db&&id){
-      try{const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
+    const db=getClient();
+    if(db){
+      try{
+        const id=await voterId(db);
+        if(id){
+          const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});
+          if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+        }
+      }catch(_){/* Guest sign-in may be disabled; keep the local choice usable without publishing a spoofable vote. */}
     }
     render();
   }
