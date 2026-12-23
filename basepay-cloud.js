@@ -4,7 +4,8 @@
   'use strict';
   let account = null;
   let guest = false;
-  const guestKey = 'basepayGuestSave:v1';
+  const legacyGuestKey = 'basepayGuestSave:v1';
+  const guestKeyFor = mode => 'basepayGuestSave:' + (mode === 'adult' ? 'adult' : 'youth') + ':v1';
   const restartKey = 'basepayGuestRestart:v1';
   const slotCount = 3;
   const emptySlots = () => Array(slotCount).fill(null);
@@ -17,21 +18,38 @@
     el.textContent = label;
     el.style.color = error ? 'var(--red)' : 'var(--text-dim)';
   }
-  function readGuestSave() {
+  function readGuestSave(mode = 'youth') {
+    const requestedMode = mode === 'adult' ? 'adult' : 'youth';
     let raw;
-    try { raw = localStorage.getItem(guestKey); }
-    catch (_) { return { issue: 'Browser storage is unavailable. Guest progress cannot be saved.' }; }
-    if (raw === null) return {};
+    try {
+      raw = localStorage.getItem(guestKeyFor(requestedMode));
+      if (raw === null) {
+        const legacy = localStorage.getItem(legacyGuestKey);
+        if (legacy === null) return {};
+        const legacySave = JSON.parse(legacy);
+        if (!isSave(legacySave) || !window.basepayIsGuestSave(legacySave)) {
+          return { issue: 'Your guest save could not be read. It is still stored in this browser.', damaged: true };
+        }
+        // Migrate the original single guest save without discarding it when the
+        // visitor chooses the other mode.
+        localStorage.setItem(guestKeyFor(legacySave.mode), JSON.stringify(legacySave));
+        localStorage.removeItem(legacyGuestKey);
+        if (legacySave.mode === requestedMode) return { save: legacySave };
+        return {};
+      }
+    } catch (_) {
+      return { issue: 'Browser storage is unavailable or your guest save could not be read.', damaged: true };
+    }
     try {
       const save = JSON.parse(raw);
-      if (isSave(save) && window.basepayIsGuestSave(save)) return { save };
+      if (isSave(save) && save.mode === requestedMode && window.basepayIsGuestSave(save)) return { save };
     } catch (_) {}
     return { issue: 'Your guest save could not be read. It is still stored in this browser.', damaged: true };
   }
-  function activateGuest() {
+  function activateGuest(mode = 'youth') {
     logout();
     guest = true;
-    const result = readGuestSave();
+    const result = readGuestSave(mode);
     status(result.issue || 'Guest — this browser only', !!result.issue);
     return result;
   }
@@ -39,7 +57,9 @@
     if (!guest) throw new Error('Guest access required.');
     sessionStorage.setItem(restartKey, '1');
     try {
-      localStorage.removeItem(guestKey);
+      localStorage.removeItem(legacyGuestKey);
+      localStorage.removeItem(guestKeyFor('youth'));
+      localStorage.removeItem(guestKeyFor('adult'));
     } catch (error) {
       sessionStorage.removeItem(restartKey);
       throw error;
@@ -122,14 +142,14 @@
   function enqueue(save) {
     if (!save) return;
     if (guest) {
-      const {issue, damaged} = readGuestSave();
+      const {issue, damaged} = readGuestSave(save.mode);
       if (damaged) {
         status('Guest — temporary progress. The unreadable save is still stored in this browser.', true);
         return;
       }
       if (issue) { status(issue, true); return; }
       try {
-        localStorage.setItem(guestKey, JSON.stringify(save));
+        localStorage.setItem(guestKeyFor(save.mode), JSON.stringify(save));
         status('Guest — saved in this browser only');
       } catch (_) { status('Guest — storage unavailable; progress will be lost when you leave', true); }
       return;
