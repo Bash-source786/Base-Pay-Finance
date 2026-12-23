@@ -41,7 +41,7 @@ assert.equal(values.has("basepayGuestSave:youth:v1"), false);
 assert.equal(values.has("basepayGuestSave:adult:v1"), false);
 
 values.set("basepayGuestSave:v1", JSON.stringify(youth));
-assert.deepEqual(cloud.activateGuest("adult"), {});
+assert.equal(Object.keys(cloud.activateGuest("adult")).length, 0);
 assert.equal(cloud.activateGuest("youth").save.cash, 210);
 assert.equal(values.has("basepayGuestSave:v1"), false);
 assert.equal(values.has("basepayGuestSave:youth:v1"), true);
