@@ -165,7 +165,7 @@
           <input id="bp-auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
           <div id="bp-password-wrap">
             <label for="bp-auth-password">Password</label>
-            <div class="bp-password-field"><input id="bp-auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+            <div class="bp-password-field"><input id="bp-auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Your password">
             <button id="bp-password-toggle" class="btn ghost" type="button" aria-label="Show password" aria-controls="bp-auth-password" aria-pressed="false">Show</button></div>
           </div>
           <button id="bp-auth-submit" class="btn primary" type="submit">Sign in</button>
@@ -280,6 +280,9 @@
     $('bp-auth-password').disabled = next === 'reset';
     $('bp-auth-email').disabled = next === 'new-password';
     $('bp-auth-password').autocomplete = (next === 'signup' || next === 'new-password') ? 'new-password' : 'current-password';
+    const passwordMinLength = (next === 'signup' || next === 'new-password') ? 8 : 6;
+    $('bp-auth-password').minLength = passwordMinLength;
+    $('bp-auth-password').placeholder = passwordMinLength === 8 ? 'At least 8 characters' : 'Your password';
     $('bp-auth-submit').textContent = next === 'signup' ? 'Create account' : next === 'reset' ? 'Send reset link' : next === 'new-password' ? 'Save new password' : 'Sign in';
     $('bp-auth-switch').textContent = (next === 'signup' || emailSent) ? 'Already have an account? Sign in' : 'Create an account';
     $('bp-auth-reset').classList.toggle('hide',emailSent);
