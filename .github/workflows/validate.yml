@@ -167,6 +167,8 @@ jobs:
           dilemma=Path('basepay-daily-dilemma.js').read_text()
           assert 'total<30' in dilemma and 'total>=30' in dilemma, 'Daily Dilemma low-vote display rules missing'
           assert 'signInAnonymously' in dilemma and 'crypto.randomUUID' not in dilemma, 'Daily Dilemma votes must use authenticated anonymous identities, not caller-chosen UUIDs'
+          auth=Path('basepay-auth.js').read_text()
+          assert "const passwordMinLength = (next === 'signup' || next === 'new-password') ? 8 : 6" in auth, 'New passwords must be stronger without blocking existing shorter-password sign-ins'
           assert 'bp-dilemma-standalone' in dilemma, 'Direct guest dilemma landing missing'
           assert 'bp-challenge-standalone' in Path('basepay-challenges.js').read_text(), 'Direct guest challenge landing missing'
           mascot=Path('penny.js').read_text()
