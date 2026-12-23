@@ -22,7 +22,7 @@ on public.basepay_dilemma_votes for update to authenticated
 using (voter_id = (select auth.uid()))
 with check (voter_id = (select auth.uid()));
 
-grant select (dilemma_date, voter_id) on public.basepay_dilemma_votes to authenticated;
+grant select on public.basepay_dilemma_votes to authenticated;
 grant insert (dilemma_date, voter_id, choice) on public.basepay_dilemma_votes to authenticated;
 grant update (choice, updated_at) on public.basepay_dilemma_votes to authenticated;
 
