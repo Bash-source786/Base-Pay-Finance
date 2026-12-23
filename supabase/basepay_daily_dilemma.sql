@@ -26,18 +26,68 @@ grant select (dilemma_date, voter_id) on public.basepay_dilemma_votes to authent
 grant insert (dilemma_date, voter_id, choice) on public.basepay_dilemma_votes to authenticated;
 grant update (choice, updated_at) on public.basepay_dilemma_votes to authenticated;
 
-create or replace view public.basepay_dilemma_aggregates
-with (security_invoker = false)
-as
+drop view if exists public.basepay_dilemma_aggregates;
+create table if not exists public.basepay_dilemma_aggregates (
+  dilemma_date date primary key,
+  save_votes bigint not null default 0 check (save_votes >= 0),
+  other_votes bigint not null default 0 check (other_votes >= 0),
+  updated_at timestamptz not null default now()
+);
+alter table public.basepay_dilemma_aggregates enable row level security;
+revoke all on table public.basepay_dilemma_aggregates from public, anon, authenticated;
+drop policy if exists "public can read dilemma aggregates" on public.basepay_dilemma_aggregates;
+create policy "public can read dilemma aggregates"
+on public.basepay_dilemma_aggregates for select to anon, authenticated
+using (true);
+grant select on public.basepay_dilemma_aggregates to anon, authenticated;
+
+insert into public.basepay_dilemma_aggregates(dilemma_date, save_votes, other_votes)
 select
   dilemma_date,
-  count(*) filter (where choice = 0)::bigint as save_votes,
-  count(*) filter (where choice = 1)::bigint as other_votes
+  count(*) filter (where choice = 0),
+  count(*) filter (where choice = 1)
 from public.basepay_dilemma_votes
-group by dilemma_date;
+group by dilemma_date
+on conflict (dilemma_date) do update
+set save_votes = excluded.save_votes,
+    other_votes = excluded.other_votes,
+    updated_at = now();
 
-revoke all on public.basepay_dilemma_aggregates from public;
-grant select on public.basepay_dilemma_aggregates to anon, authenticated;
+create or replace function private.sync_basepay_dilemma_aggregate()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  save_delta integer := 0;
+  other_delta integer := 0;
+begin
+  if tg_op = 'INSERT' then
+    save_delta := case when new.choice = 0 then 1 else 0 end;
+    other_delta := case when new.choice = 1 then 1 else 0 end;
+  elsif tg_op = 'UPDATE' then
+    save_delta := (case when new.choice = 0 then 1 else 0 end)
+      - (case when old.choice = 0 then 1 else 0 end);
+    other_delta := (case when new.choice = 1 then 1 else 0 end)
+      - (case when old.choice = 1 then 1 else 0 end);
+  end if;
+
+  insert into public.basepay_dilemma_aggregates(dilemma_date, save_votes, other_votes)
+  values (new.dilemma_date, greatest(save_delta, 0), greatest(other_delta, 0))
+  on conflict (dilemma_date) do update
+  set save_votes = greatest(0, public.basepay_dilemma_aggregates.save_votes + save_delta),
+      other_votes = greatest(0, public.basepay_dilemma_aggregates.other_votes + other_delta),
+      updated_at = now();
+
+  return new;
+end;
+$$;
+revoke all on function private.sync_basepay_dilemma_aggregate() from public, anon, authenticated;
+drop trigger if exists sync_basepay_dilemma_aggregate on public.basepay_dilemma_votes;
+create trigger sync_basepay_dilemma_aggregate
+after insert or update on public.basepay_dilemma_votes
+for each row execute function private.sync_basepay_dilemma_aggregate();
 
 create or replace function public.basepay_dilemma_vote(
   p_dilemma_date date,
@@ -68,13 +118,7 @@ begin
   on conflict (dilemma_date, voter_id)
   do update set choice = excluded.choice, updated_at = now();
 
-  select json_build_object(
-    'save_votes', coalesce(sum(save_votes), 0),
-    'other_votes', coalesce(sum(other_votes), 0)
-  ) into result
-  from public.basepay_dilemma_aggregates
-  where dilemma_date = p_dilemma_date;
-
+  select public.basepay_dilemma_results(p_dilemma_date) into result;
   return result;
 end;
 $$;
@@ -86,12 +130,17 @@ stable
 security invoker
 set search_path = ''
 as $$
-  select json_build_object(
-    'save_votes', coalesce(sum(save_votes), 0),
-    'other_votes', coalesce(sum(other_votes), 0)
-  )
-  from public.basepay_dilemma_aggregates
-  where dilemma_date = p_dilemma_date;
+  select coalesce(
+    (
+      select json_build_object(
+        'save_votes', save_votes,
+        'other_votes', other_votes
+      )
+      from public.basepay_dilemma_aggregates
+      where dilemma_date = p_dilemma_date
+    ),
+    json_build_object('save_votes', 0, 'other_votes', 0)
+  );
 $$;
 
 revoke all on function public.basepay_dilemma_vote(date, smallint, uuid) from public, anon;
