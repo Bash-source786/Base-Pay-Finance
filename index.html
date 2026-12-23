@@ -3979,6 +3979,7 @@ let landingStartPromise = null;
 let landingStartMode = 'youth';
 function startBasePayForLanding(mode){
  landingStartMode = mode === 'adult' ? 'adult' : 'youth';
+ window.basepayRequestedMode = landingStartMode;
  window.startBasePay();
 }
 function finishLandingDestination(){

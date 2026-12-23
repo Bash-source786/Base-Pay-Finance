@@ -165,7 +165,7 @@
           <input id="bp-auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
           <div id="bp-password-wrap">
             <label for="bp-auth-password">Password</label>
-            <div class="bp-password-field"><input id="bp-auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Your password">
+            <div class="bp-password-field"><input id="bp-auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
             <button id="bp-password-toggle" class="btn ghost" type="button" aria-label="Show password" aria-controls="bp-auth-password" aria-pressed="false">Show</button></div>
           </div>
           <button id="bp-auth-submit" class="btn primary" type="submit">Sign in</button>
@@ -228,13 +228,13 @@
     return root;
   }
   let mode = 'signin';
-  function continueAsGuest() {
+  function continueAsGuest(requestedMode = 'youth') {
     if (submitting || user || entering || mode === 'new-password') return;
     if (guest) { allowAccess(); return; }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
-    const result = window.BasePayCloud.activateGuest();
+    const result = window.BasePayCloud.activateGuest(requestedMode);
     window.basepayLoadGuestSave(result);
     updateButtons();
     allowAccess();
@@ -244,7 +244,9 @@
   window.startBasePay = () => {
     if (restoringSession || entering || user) return;
     trackAuth('landing_start_clicked');
-    if (continueAsGuest()) trackAuth('guest_entered');
+    const requestedMode = window.basepayRequestedMode === 'adult' ? 'adult' : 'youth';
+    window.basepayRequestedMode = null;
+    if (continueAsGuest(requestedMode)) trackAuth('guest_entered');
   };
   function setPasswordVisible(visible) {
     const input = $('bp-auth-password'), toggle = $('bp-password-toggle');
