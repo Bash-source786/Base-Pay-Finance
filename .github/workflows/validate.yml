@@ -142,6 +142,8 @@ jobs:
           assert 'basepay-shell-v16' not in worker, 'Previous offline shell cache is still active'
           print('Responsive layout, safe-area, dialog and offline-cache safeguards passed')
           PY
+      - name: Test separate Youth and Adult guest saves
+        run: node scripts/test-guest-mode-saves.mjs
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
