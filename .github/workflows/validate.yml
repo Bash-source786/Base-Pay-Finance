@@ -90,7 +90,10 @@ jobs:
           worker = Path('functions/index.js').read_text()
           assert 'export default' in worker and 'env.ASSETS.fetch(request)' in worker, 'Worker must serve static assets'
           assert 'export async function onRequest' not in worker, 'Legacy Pages Functions entrypoint must not remain'
-          print('Cloudflare Workers static assets configuration and metadata route passed')
+          assert 'withSecurityHeaders' in worker, 'Worker must attach security headers to static and dynamic responses'
+          for header in ['Strict-Transport-Security','X-Content-Type-Options','X-Frame-Options','Referrer-Policy','Permissions-Policy','Content-Security-Policy']:
+              assert header in worker, f'Missing Worker security header: {header}'
+          print('Cloudflare Workers static assets configuration, metadata route and security headers passed')
           PY
       - name: Check HTML structure and local assets
         run: |
