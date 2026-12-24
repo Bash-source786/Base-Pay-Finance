@@ -1,6 +1,3 @@
--- Durable, atomic per-minute rate limits for the Penny Edge Function.
--- The private table is not exposed through PostgREST; only a server-side RPC
--- callable by service_role can consume a limit.
 create schema if not exists private authorization postgres;
 revoke all on schema private from public, anon, authenticated, service_role;
 
@@ -11,16 +8,12 @@ create table if not exists private.penny_chat_rate_limits (
 );
 
 alter table private.penny_chat_rate_limits enable row level security;
-revoke all on table private.penny_chat_rate_limits from public, anon, authenticated;
-grant usage on schema private to service_role;
-grant select, insert, update, delete on table private.penny_chat_rate_limits to service_role;
-create index if not exists penny_chat_rate_limits_window_started_at_idx
-  on private.penny_chat_rate_limits(window_started_at);
+revoke all on table private.penny_chat_rate_limits from public, anon, authenticated, service_role;
 
 create or replace function public.penny_chat_consume_limit(p_rate_key text, p_limit integer)
 returns boolean
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $function$
 declare
@@ -35,10 +28,6 @@ begin
     return false;
   end if;
 
-  -- Keep only recent windows so rotating IPs cannot grow this table forever.
-  delete from private.penny_chat_rate_limits
-  where window_started_at < v_now - interval '1 day';
-
   insert into private.penny_chat_rate_limits as existing_window
     (rate_key, window_started_at, request_count)
   values
@@ -50,7 +39,7 @@ begin
         end,
         request_count = case
           when existing_window.window_started_at <= v_now - interval '1 minute' then 1
-          else least(existing_window.request_count + 1, p_limit + 1)
+          else existing_window.request_count + 1
         end
   returning request_count into v_count;
 

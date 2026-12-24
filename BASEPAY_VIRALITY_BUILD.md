@@ -9,18 +9,16 @@ BasePay must not ship a live all-user leaderboard, global ranking, public XP tab
 ## Implemented in this repository
 
 - Added `basepay-daily-dilemma.js`: one UTC-calendar-day dilemma selected deterministically for every player, guest-first voting, PIP response, optional share/copy link, and a deep link back to the date's dilemma.
-- Added `supabase/basepay_daily_dilemma.sql`: anonymous aggregate vote storage and RPCs. It stores a random browser voter UUID, date and choice only; no names, email addresses, save data, balances or XP.
+- Daily Dilemma database changes are managed through versioned migrations. The production vote flow uses verified Supabase identities, RLS-protected vote and aggregate tables, and server-controlled aggregate maintenance.
 - Wired the feature into the Home renderer.
 - The UI reveals the community split only after the player votes. If the database migration has not been applied or the service is unavailable, the player can still answer and share; the UI does not fabricate a percentage split.
 - The existing progression layer displays personal bests as save-file records and explicitly says there are no public rankings.
 
-## Required setup for shared vote percentages
+## Database setup and migration ownership
 
-1. Open the BasePay Supabase project.
-2. Open SQL Editor and run `supabase/basepay_daily_dilemma.sql`.
-3. Deploy the latest GitHub commit through the connected Cloudflare Pages project (or wait for its GitHub-connected build).
-4. Test from two separate browsers/devices: vote on the same date, confirm each sees the same aggregate split only after voting.
-5. Confirm no individual vote records are readable through the public table API.
+The production Supabase project already has the Daily Dilemma migrations applied. The complete 22-file migration history in `supabase/migrations` is the source of truth for the shared BasePay/SkySource project.
+
+Do not run the former one-off SQL Editor script or manually recreate the tables. For a fresh preview or development environment, use the versioned migration workflow and verify that local and remote migration versions match before promotion.
 
 ## Remaining work, in order
 
