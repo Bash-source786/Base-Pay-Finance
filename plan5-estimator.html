@@ -28,7 +28,7 @@
 </div>
 <p class="notice"><strong>Educational estimate only, not financial advice.</strong> Your actual deduction can differ because payroll applies the rules to each pay period and rounds deductions. Check your payslip and Student Loans Company account.</p>
 <details><summary>Details: assumptions and calculation</summary>
-<ul><li>Tax year: <span data-tax-year>2026/27</span>.</li><li>Plan 5 annual threshold: <span id="annual-threshold">£25,000</span>.</li><li>Repayment rate: 9% of earnings above the threshold.</li><li>Monthly estimate: annual salary divided by 12, less the £2,083.33 monthly threshold, multiplied by 9%, then rounded down to a whole pound.</li><li>The annual figure is a simple annualised estimate before payroll-period rounding.</li></ul>
+<ul><li>Tax year: <span data-tax-year>2026/27</span>.</li><li>Plan 5 annual threshold: <span id="annual-threshold">£25,000</span>.</li><li>Repayment rate: 9% of earnings above the threshold.</li><li>Monthly estimate: annual salary divided by 12, less the <span id="monthly-threshold">£2,083.33</span> monthly threshold, multiplied by 9%, then rounded down to a whole pound.</li><li>The annual figure is a simple annualised estimate before payroll-period rounding.</li></ul>
 <p>These figures do not model bonuses, multiple jobs, changes during the year or other payroll-specific circumstances.</p>
 <p>Official source: <a id="source-link" href="https://www.gov.uk/repaying-your-student-loan/what-you-pay" rel="noopener">GOV.UK student-loan repayment guidance</a>.</p>
 </details>
@@ -43,7 +43,7 @@
  document.getElementById('tax-year').textContent=rules.taxYear;
  document.querySelectorAll('[data-tax-year]').forEach(el=>el.textContent=rules.taxYear);
  document.getElementById('reviewed-date').textContent=rules.lastReviewed;
- document.getElementById('annual-threshold').textContent=money(rules.plan5.annualThreshold);
+ document.getElementById('annual-threshold').textContent=money(rules.plan5.annualThreshold);\n document.getElementById('monthly-threshold').textContent=money(rules.plan5.monthlyPayrollThreshold);
  document.getElementById('source-link').href=rules.sources.studentLoans;
  function calculate(){
    const result=calculators.calculatePlan5(salary.value);
