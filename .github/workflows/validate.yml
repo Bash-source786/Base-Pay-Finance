@@ -158,6 +158,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html=Path('index.html').read_text()
+          assert not Path('assets/apple-touch-icon.png').exists(), 'Unused duplicate Apple touch icon asset must not be retained'
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
@@ -182,6 +183,8 @@ jobs:
           PY
       - name: Test separate Youth and Adult guest saves
         run: node scripts/test-guest-mode-saves.mjs
+      - name: Test canonical scenario data and selection
+        run: node scripts/test-scenario-source-of-truth.mjs
       - name: Test 2026/27 student-loan calculations
         run: node scripts/test-student-loan-plans.mjs
       - name: Test Plan 5, minimum wage and payslip calculators

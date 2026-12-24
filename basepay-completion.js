@@ -8,7 +8,7 @@ const scenarioData={
  adult:{employed:{label:'Working',income:2800,cash:900,kind:'employment'},student:{label:'University student',income:1100,cash:400,kind:'student'}}
 };
 function normalScenario(mode,key){return scenarioData[mode]?.[key]?key:(mode==='youth'?'allowance':'employed');}
-defaultState=function(mode){const save=originalDefaultState(mode),key=normalScenario(mode,pendingScenario);save.startScenario=key;save.cash=scenarioData[mode][key].cash;return save;};
+defaultState=function(mode){const save=originalDefaultState(mode),key=normalScenario(mode,pendingScenario),scenario=scenarioData[mode][key];save.startScenario=key;save.cash=scenario.cash;save.monthlyGross=scenario.income;return save;};
 const originalStartGame=startGame;
 startGame=function(mode,key){pendingScenario=normalScenario(mode,key);const result=originalStartGame(mode);if(result&&result.finally)return result.finally(()=>{pendingScenario=null;});pendingScenario=null;return result;};
 window.BasePayScenarioOptions=scenarioData;

@@ -20,6 +20,7 @@ This status file records what has actually been committed and what still needs l
 ### Simulator and accuracy
 - New youth saves start at £160; existing saved balances are preserved.
 - Starting scenario picker: pocket money, part-time work, working and university. Adult monthly gross is scenario-specific and remains explicitly simulated.
+- The same canonical scenario map drives the picker, new-save starting balances, monthly income and payday treatment; there is no second conflicting scenario selector or option map.
 - Adult-mode student-loan selector supports Plans 1, 2, 4, 5 and postgraduate loans using the published 2026/27 annual thresholds and 9% / 6% repayment rates. Plan 5 is selected by default when the learner enables student-loan repayments; the selector can be changed to match their actual plan. The payslip labels the selected plan and clearly distinguishes BasePay's annualised estimate from payroll-period rounding.
 - 2026 minimum-wage rates are shown in the app with official guidance.
 - Under-18 overdraft simulator tab is hidden and overdraft availability is labelled unavailable in Youth mode.
@@ -44,7 +45,7 @@ This status file records what has actually been committed and what still needs l
 
 ## Automated validation
 
-- The latest merged main commit `b1947d14951148d7b1171d0d82eeb86ab74ce928` passed GitHub Actions validation.
+- The latest merged main commit `f8ce7da8a7c192f3c52d15e6ed783634f3469da9` passed GitHub Actions validation.
 - The successful run checked every JavaScript file, inline application scripts, standalone calculator scripts, HTML IDs and local assets, responsive safeguards, the Cloudflare Worker static-asset build, separate Youth/Adult guest saves, all five 2026/27 student-loan calculations, Lifetime ISA withdrawal rules, Supabase migration source/security checks and completion-feature wiring.
 - The standalone Plan 5 estimator source uses the exact £2,083.33 monthly threshold and whole-pound payroll rounding.
 - The latest GitHub Pages build/deployment workflow completed successfully. The separate Cloudflare Workers workflow ran its credential check but skipped the actual Wrangler build/deploy steps because the GitHub repository does not have CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID configured. Cloudflare Workers Builds may also be connected directly in the Cloudflare dashboard; that external deployment cannot be confirmed from GitHub Actions alone.
@@ -65,7 +66,7 @@ This status file records what has actually been committed and what still needs l
 
 ## Deployment note — 24 December 2026
 
-- Latest merged source: b1947d14951148d7b1171d0d82eeb86ab74ce928.
+- Latest merged source: f8ce7da8a7c192f3c52d15e6ed783634f3469da9.
 - GitHub Actions validation passed and the GitHub Pages build/deployment job completed successfully.
 - The custom production domain https://basepay.org.uk responds and serves the BasePay app. The web crawler may show a cached standalone-calculator snapshot; the repository source currently contains the exact £2,083.33 monthly Plan 5 threshold and the 20% Lifetime ISA charge rule.
 - The GitHub Actions Cloudflare Workers workflow did not publish a new Worker: its Wrangler build/deploy steps were skipped because CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not configured as repository secrets/variables. If Cloudflare Workers Builds is the active production integration, confirm the latest commit in the Cloudflare dashboard before treating the custom domain as updated.
@@ -75,7 +76,7 @@ This status file records what has actually been committed and what still needs l
 
 ## Calculator hardening release — 24 December 2026
 
-- Merged release commit: `b1947d14951148d7b1171d0d82eeb86ab74ce928`.
+- Merged release commit: `f8ce7da8a7c192f3c52d15e6ed783634f3469da9`.
 - Added `basepay-financial-rules.js` as the shared source for tax-year text, student-loan thresholds/rates, PAYE bands, National Insurance thresholds/rates, ISA allowances and minimum-wage rates.
 - Added `basepay-calculators.js` with strict validation and shared Plan 5, minimum-wage and payslip calculation functions.
 - Plan 5 no longer displays a different initial amount from its whole-pound payroll estimate. At £30,000, the monthly payroll estimate is £37; the simple annualised figure remains £450 before payroll-period rounding.
