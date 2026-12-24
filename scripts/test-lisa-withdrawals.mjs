@@ -5,7 +5,7 @@ const html=readFileSync("index.html","utf8");
 const match=html.match(/function withdrawLISA\(amount, reason, homePrice, hasMortgage\)\{[\s\S]*?\n\}/);
 assert.ok(match,"Lifetime ISA withdrawal function must exist.");
 const messages=[];
-const context={state:null,messages,toast(message){messages.push(message)},saveState(){},renderAll(){}};
+const context={state:null,messages,toast(message){messages.push(message)},saveState(){},renderAll(){},adultToolsAvailable(){return this.state?.mode==='adult'}};
 vm.runInNewContext(match[0]+"\nglobalThis.run=withdrawLISA;",context);
 function scenario(homePrice,amount,reason="first-home"){
  const state={mode:"adult",day:400,lisaOpenedDay:1,properties:[],cash:100,isa:{lifetime:{balance:5000}}};
