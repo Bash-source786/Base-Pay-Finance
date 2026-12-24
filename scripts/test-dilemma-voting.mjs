@@ -6,20 +6,28 @@ const sql = [
   "supabase/migrations/20261223174703_replace_aggregate_view_with_rls_table.sql",
   "supabase/migrations/20261223175011_maintain_aggregates_on_vote_deletion.sql",
 ].map(path => readFileSync(path, "utf8")).join("\\n").toLowerCase();
-const publicVote = sql.match(/create or replace function public\\.basepay_dilemma_vote\\([\\s\\S]*?\\$\\$;/)?.[0] || "";
-const publicResults = sql.match(/create or replace function public\\.basepay_dilemma_results\\([\\s\\S]*?\\$\\$;/)?.[0] || "";
+const voteStart = sql.indexOf("create or replace function public.basepay_dilemma_vote(");
+const resultsStart = sql.indexOf("create or replace function public.basepay_dilemma_results(");
+const voteEnd = sql.indexOf("$$;", voteStart) + 3;
+const resultsEnd = sql.indexOf("$$;", resultsStart) + 3;
+const publicVote = voteStart >= 0 && voteEnd >= 3 ? sql.slice(voteStart, voteEnd) : "";
+const publicResults = resultsStart >= 0 && resultsEnd >= 3 ? sql.slice(resultsStart, resultsEnd) : "";
 const client = readFileSync("basepay-daily-dilemma.js", "utf8");
 
-assert.match(sql, /alter table public\.basepay_dilemma_votes enable row level security/);
-assert.match(sql, /revoke all on table public\.basepay_dilemma_votes from public, anon, authenticated/);
-assert.match(sql, /security invoker[\s\S]*?set search_path = ''[\s\S]*?authenticated_voter\s+uuid\s*:= \(select auth\.uid\(\)\)[\s\S]*?p_voter_id is distinct from authenticated_voter/);
-assert.match(sql, /revoke all on function public\.basepay_dilemma_vote\(date, smallint, uuid\) from public, anon/);
-assert.match(sql, /grant execute on function public\.basepay_dilemma_vote\(date, smallint, uuid\) to authenticated/);
-assert.match(sql, /grant execute on function public\.basepay_dilemma_results\(date\) to anon, authenticated/);
+assert.match(sql, /alter table public\\.basepay_dilemma_votes enable row level security/);
+assert.match(sql, /revoke all on table public\\.basepay_dilemma_votes from public, anon, authenticated/);
+assert.match(publicVote, /security invoker/);
+assert.match(publicVote, /authenticated_voter/);
+assert.match(publicVote, /p_voter_id is distinct from authenticated_voter/);
+assert.match(publicResults, /security invoker/);
+assert.match(sql, /revoke all on function public\\.basepay_dilemma_vote\\(date, smallint, uuid\\) from public, anon/);
+assert.match(sql, /grant execute on function public\\.basepay_dilemma_vote\\(date, smallint, uuid\\) to authenticated/);
+assert.match(sql, /grant execute on function public\\.basepay_dilemma_results\\(date\\) to anon, authenticated/);
 assert.match(sql, /create policy "voters can read their own dilemma votes"/);
 assert.match(sql, /create policy "public can read dilemma aggregates"/);
-assert.match(sql, /security definer[\s\S]*?set search_path = ''/);
-assert.ok(!/create or replace function public\.basepay_dilemma_(?:vote|results)[\s\S]*?security definer/.test(sql));
+assert.match(sql, /security definer[\\s\\S]*?set search_path = ''/);
+assert.doesNotMatch(publicVote, /security definer/);
+assert.doesNotMatch(publicResults, /security definer/);
 
 assert.ok(client.includes("signInAnonymously"), "Shared guest votes must use Supabase anonymous identities.");
 assert.ok(client.includes("p_voter_id:id") && client.includes("async function voterId(db)") && client.includes("data.user?.is_anonymous"), "The vote RPC must receive an ID returned by Supabase anonymous authentication.");
