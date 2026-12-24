@@ -57,7 +57,7 @@ jobs:
           isa = pathlib.Path('isa-guide.html').read_text()
           assert 'First Time Buyer ISA' in isa and 'April 2029' in isa, '2029 First Time Buyer ISA update missing'
           plan = pathlib.Path('plan5-estimator.html').read_text()
-          assert '2083.33' in plan and 'Math.floor' in plan, 'Plan 5 monthly payroll threshold and whole-pound rounding missing'
+          rules = pathlib.Path('basepay-financial-rules.js').read_text()\n          calculator = pathlib.Path('basepay-calculators.js').read_text()\n          assert '2083.33' in rules and 'Math.floor' in calculator, 'Plan 5 threshold and whole-pound rounding must live in shared rules/calculator code'
           app = pathlib.Path('index.html').read_text()
           for plan in ['plan1','plan2','plan4','plan5','postgraduate']:
               assert f'{plan}:' in app, f'Student-loan repayment plan {plan} is missing'
@@ -66,12 +66,12 @@ jobs:
           minimum = pathlib.Path('minimum-wage-checker.html').read_text()
           for rate in ['12.71','10.85','8.00','13.21','11.27','8.31']:
               assert rate in minimum, f'Minimum wage rate {rate} missing'
-          print('Standalone tool scripts and core rate checks passed')
+          print('Standalone tool scripts, shared financial rules and accessibility hooks passed')
           PY
       - name: Build Cloudflare Pages output
         run: |
           node scripts/build.mjs
-          for file in basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html plan5-estimator.html payslip-checker.html minimum-wage-checker.html isa-guide.html _redirects; do
+          for file in basepay-financial-rules.js basepay-calculators.js about-calculations.html basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html plan5-estimator.html payslip-checker.html minimum-wage-checker.html isa-guide.html _redirects; do
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
           test -f functions/index.js || { echo 'Missing dynamic dilemma metadata function'; exit 1; }
@@ -120,6 +120,32 @@ jobs:
               if Path(old).exists(): raise SystemExit('Unused legacy artwork remains: '+old)
           print(f'Landing page has {len(audit.ids)} unique IDs and all local references resolve.')
           PY
+      - name: Check calculator accessibility and local links
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html','about-calculations.html']
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.labels=set(); self.controls=[]; self.live=False; self.alert=False
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag == 'label' and a.get('for'): self.labels.add(a['for'])
+                  if tag in ('input','select','textarea') and a.get('type') not in ('hidden','submit','button'):
+                      self.controls.append((a.get('id'),a.get('aria-label'),a.get('aria-labelledby')))
+                  if a.get('aria-live') == 'polite': self.live=True
+                  if a.get('role') == 'alert': self.alert=True
+          for page in pages:
+              parser=Check(); parser.feed(Path(page).read_text())
+              missing=[item for item in parser.controls if not (item[0] in parser.labels or item[1] or item[2])]
+              if missing: raise SystemExit(f'{page} has unlabelled controls: {missing}')
+              if page in ('plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html') and not parser.live:
+                  raise SystemExit(f'{page} is missing a polite live result region')
+              if page in ('plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html') and not parser.alert:
+                  raise SystemExit(f'{page} is missing an announced validation error region')
+          print('Calculator controls have accessible labels, live results and error announcements.')
+          PY
       - name: Check responsive interface safeguards
         run: |
           python3 - <<'PY'
@@ -128,7 +154,7 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert 'basepay-shell-v25' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v26' in worker, 'Interface update must invalidate the previous offline shell'
           assert "fetch(request, { cache: 'no-cache' })" in worker, 'Static assets must refresh before using offline cache'
           assert "Cache-Control: no-cache, no-store, must-revalidate" in Path('_headers').read_text(), 'App shell must not be cached as stale HTML'
           redirects=Path('_redirects').read_text()
