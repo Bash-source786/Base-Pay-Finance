@@ -1,13 +1,6 @@
 /* BasePay review fixes: reliability, age-safe flows and UK accuracy. */
 (() => {
   'use strict';
-  const originalDefaultState = defaultState;
-  defaultState = function(mode) {
-    const save = originalDefaultState(mode);
-    save.studentLoanPlan = 'plan5';
-    return save;
-  };
-
   const originalResumeGame = resumeGame;
   resumeGame = function(saved) {
     if (saved && typeof saved === 'object') {
