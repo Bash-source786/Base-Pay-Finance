@@ -16,7 +16,7 @@ for (const value of ["-1", "1e6", "1,000", "12345678", null, {}, Infinity]) asse
 
 const rowMatch = source.match(/function safeBudgetRow\(value\) \{[\s\S]*?\n  \}/);
 assert.ok(rowMatch, "safeBudgetRow must exist.");
-const safeBudgetRow = runInNewContext("(" + rowMatch[0] + ")", { frequency: { monthly: 12, weekly: 52, yearly: 1 }, Object, Array });
+const safeBudgetRow = runInNewContext("(" + rowMatch[0] + ")", { frequency: { monthly: 12, weekly: 52, yearly: 1 }, safeMoneyInput, Object, Array });
 assert.equal(safeBudgetRow(null), null);
 assert.equal(safeBudgetRow({ name: "  ", planned: "10" }), null);
 assert.deepEqual(JSON.parse(JSON.stringify(safeBudgetRow({ name: "  Food  ", planned: "10.25", actual: "-5", frequency: "bad", savingsGoal: 1 }))), {
