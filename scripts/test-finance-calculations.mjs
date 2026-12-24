@@ -134,7 +134,7 @@ scoreState.day = 120;
 recalcCreditScore(true);
 scoreState.day = 150;
 recalcCreditScore(true);
-assert.equal(scoreState.credit.score, 616, "on-time payment improvements accrue monthly, not daily");
+assert.equal(scoreState.credit.score, 616, "fractional on-time improvements accumulate between monthly reviews");
 const ageState = {
   day: 30, applications: [], properties: [],
   credit: { score: 640, card: null, loan: null, bnpl: [], firstProductDay: 1, scoredAccountAgeBonus: 0, scoredMissedPayments: 0 },
@@ -152,11 +152,14 @@ const missedDebtState = {
 const missedDebtScore = runInNewContext("(" + scoreSource + ")", { state: missedDebtState });
 missedDebtScore(false);
 assert.equal(missedDebtState.credit.score, 565, "BNPL and mortgage misses are included in the score penalty");
+const closedAccountState = {
+  day: 30, applications: [], properties: [],
+  credit: { score: 640, card: null, loan: null, bnpl: [], totalMissedPayments: 1, scoredMissedPayments: 0 },
+};
+const closedAccountScore = runInNewContext("(" + scoreSource + ")", { state: closedAccountState });
+closedAccountScore(false);
+assert.equal(closedAccountState.credit.score, 615, "cumulative missed payments remain scored after an account is closed");
 
-const adultToolsAvailable = runInNewContext(
-  "(" + extractFunction(html, "adultToolsAvailable", "\nfunction creditGateOK") + ")",
-  { state: { mode: "youth" } },
-);
 const youthState = {
   mode: "youth", cash: 100,
   isa: {
@@ -177,9 +180,9 @@ for (const [name, end] of [
   ["withdrawStocksISA", "\nfunction buyIFISALoan"],
   ["buyIFISALoan", "\nfunction sellIFISALoan"],
   ["sellIFISALoan", "\nfunction withdrawIFISA"],
-  ["withdrawIFISA", "\n/* ---------------- PENSION */"],
+  ["withdrawIFISA", "\nfunction setPensionPct"],
   ["setPensionPct", "\nfunction pensionTopUp"],
-  ["pensionTopUp", "\n/* ---------------- SHARIAH"],
+  ["pensionTopUp", "\nfunction toggleShariah"],
 ]) {
   const fn = runInNewContext("(" + extractFunction(html, name, end) + ")", shared);
   fn(name === "sellIFISALoan" ? 1 : name === "setPensionPct" ? 5 : 50, "other", 300000, true);
@@ -208,30 +211,13 @@ assert.equal(youthState.investments.length, 0);
 youthState.mode = "adult";
 buyAsset("not-a-real-asset", "invalid-wrapper", 50);
 assert.equal(youthState.investments.length, 0, "An invalid investment wrapper cannot create free holdings.");
-
-const loanState = { mode: "adult", cash: 1000, credit: { loan: { balance: 500 } } };
-const payLoanExtraChecked = runInNewContext(
-  "(" + extractFunction(html, "payLoanExtra", "\nfunction makeBNPLPurchase") + ")",
-  { state: loanState, adultToolsAvailable: () => true, toast: () => {}, saveState: () => {}, renderAll: () => {} },
+const sellAsset = runInNewContext(
+  "(" + extractFunction(html, "sellAsset", "\nfunction bankOf") + ")",
+  { ...shared, state: youthState, toast: m => notices.push(m) },
 );
-payLoanExtraChecked(600);
-assert.equal(loanState.cash, 1000, "Overpaying a personal loan cannot take more cash than the balance.");
-assert.equal(loanState.credit.loan.balance, 500);
-payLoanExtraChecked(500);
-assert.equal(loanState.cash, 500);
-assert.equal(loanState.credit.loan.balance, 0);
-
-const mortgageState = { mode: "adult", cash: 1000, properties: [{ id: 1, name: "Test home", mortgageBalance: 700 }] };
-const overpayMortgage = runInNewContext(
-  "(" + extractFunction(html, "overpayMortgage", "\nfunction sellProperty") + ")",
-  { state: mortgageState, adultToolsAvailable: () => true, toast: () => {}, saveState: () => {}, renderAll: () => {}, checkAchievements: () => {} },
-);
-overpayMortgage(1, 800);
-assert.equal(mortgageState.cash, 1000, "Overpaying a mortgage cannot take more cash than the balance.");
-assert.equal(mortgageState.properties[0].mortgageBalance, 700);
-overpayMortgage(1, 700);
-assert.equal(mortgageState.cash, 300);
-assert.equal(mortgageState.properties[0].mortgageBalance, 0);
+youthState.mode = "youth";
+sellAsset("not-a-real-asset", "isaStocks", "all");
+assert.equal(youthState.investments.length, 0, "Youth Mode cannot sell from adult investment wrappers.");
 
 const loanApplicationState = { mode: "adult", credit: { loan: null }, cash: 1000, applications: [], day: 1 };
 const applyLoan = runInNewContext(
@@ -251,6 +237,30 @@ buyProperty("test", 4, 25);
 buyProperty("test", 10, 41);
 assert.equal(propertyState.cash, 10000, "Invalid mortgage deposits and terms must not spend cash.");
 assert.equal(propertyState.properties.length, 0, "Invalid mortgage applications must not create a property.");
+
+const loanState = { mode: "adult", cash: 1000, credit: { loan: { balance: 500 } } };
+const payLoanExtra = runInNewContext(
+  "(" + extractFunction(html, "payLoanExtra", "\nfunction makeBNPLPurchase") + ")",
+  { state: loanState, adultToolsAvailable: () => true, toast: () => {}, saveState: () => {}, renderAll: () => {} },
+);
+payLoanExtra(600);
+assert.equal(loanState.cash, 1000, "Overpaying a personal loan cannot take more cash than the balance.");
+assert.equal(loanState.credit.loan.balance, 500);
+payLoanExtra(500);
+assert.equal(loanState.cash, 500);
+assert.equal(loanState.credit.loan.balance, 0);
+
+const mortgageState = { mode: "adult", cash: 1000, properties: [{ id: 1, name: "Test home", mortgageBalance: 700 }] };
+const overpayMortgage = runInNewContext(
+  "(" + extractFunction(html, "overpayMortgage", "\nfunction sellProperty") + ")",
+  { state: mortgageState, adultToolsAvailable: () => true, toast: () => {}, saveState: () => {}, renderAll: () => {}, checkAchievements: () => {} },
+);
+overpayMortgage(1, 800);
+assert.equal(mortgageState.cash, 1000, "Overpaying a mortgage cannot take more cash than the balance.");
+assert.equal(mortgageState.properties[0].mortgageBalance, 700);
+overpayMortgage(1, 700);
+assert.equal(mortgageState.cash, 300);
+assert.equal(mortgageState.properties[0].mortgageBalance, 0);
 
 const paydaySource = extractFunction(html, "payday", "\n/* ---------------- CREDIT SCORE */");
 function paydayState(employeePct) {
