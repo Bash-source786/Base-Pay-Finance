@@ -24,7 +24,7 @@ const plans = {
 };
 const computePAYE = runInNewContext(
   "(" + extractFunction(html, "computePAYE", "\nfunction creditTierFor") + ")",
-  { STUDENT_LOAN_PLANS: plans },
+  { STUDENT_LOAN_PLANS: plans, window: { BASEPAY_FINANCIAL_RULES: { incomeTax: { standardPersonalAllowance: 12570, basicRateUpperThreshold: 50270, higherRateThreshold: 125140 } } } },
 );
 let payslip = computePAYE(33600, true, "plan2");
 close(payslip.incomeTax, 4206, "£33,600 income tax");
