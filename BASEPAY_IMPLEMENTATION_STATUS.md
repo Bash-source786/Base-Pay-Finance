@@ -84,7 +84,7 @@ This status file records what has actually been committed and what still needs l
 - Added `about-calculations.html` and `FINANCIAL_RULES_UPDATE_CHECKLIST.md`.
 - Added calculator unit tests for £0, £25,000, £25,001, £30,000, £50,000, decimal salaries, invalid inputs and payroll rounding boundaries, plus minimum-wage and payslip validation.
 - Updated the main simulator to consume the central student-loan, income-tax, National Insurance and ISA configuration.
-- Added security-header directives to `_headers` and updated the service-worker cache to v27.
+- Added security-header directives to `_headers`, added the same headers to the Worker response wrapper, and updated the service-worker cache to v27.
 - GitHub Actions validation passed on the release source, including the new calculator and accessibility checks. GitHub Pages build and deployment completed successfully for the release commit.
 - The separate Cloudflare Workers deployment workflow passed its credential check but skipped the Worker deployment job. The production response headers and custom-domain delivery still require verification at the active hosting layer.
 - Manual VoiceOver, physical-device, 200% zoom and full colour-contrast testing remain outstanding; automated markup checks do not replace those checks.
