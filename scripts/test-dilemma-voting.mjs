@@ -6,7 +6,7 @@ const client = readFileSync("basepay-daily-dilemma.js", "utf8");
 
 assert.match(sql, /alter table public\.basepay_dilemma_votes enable row level security/);
 assert.match(sql, /revoke all on table public\.basepay_dilemma_votes from public, anon, authenticated/);
-assert.match(sql, /security invoker[\s\S]*?set search_path = ''[\s\S]*?p_voter_id is distinct from \(select auth\.uid\(\)\)/);
+assert.match(sql, /security invoker[\s\S]*?set search_path = ''[\s\S]*?authenticated_voter := \(select auth\.uid\(\)\)[\s\S]*?p_voter_id is distinct from authenticated_voter/);
 assert.match(sql, /revoke all on function public\.basepay_dilemma_vote\(date, smallint, uuid\) from public, anon/);
 assert.match(sql, /grant execute on function public\.basepay_dilemma_vote\(date, smallint, uuid\) to authenticated/);
 assert.match(sql, /grant execute on function public\.basepay_dilemma_results\(date\) to anon, authenticated/);
@@ -16,7 +16,7 @@ assert.match(sql, /security definer[\s\S]*?set search_path = ''/);
 assert.ok(!/create or replace function public\.basepay_dilemma_(?:vote|results)[\s\S]*?security definer/.test(sql));
 
 assert.ok(client.includes("signInAnonymously"), "Shared guest votes must use Supabase anonymous identities.");
-assert.ok(client.includes("p_voter_id:user.id"), "The vote RPC must receive the verified Supabase user ID.");
+assert.ok(client.includes("p_voter_id:id") && client.includes("async function voterId(db)") && client.includes("data.user?.is_anonymous"), "The vote RPC must receive an ID returned by Supabase anonymous authentication.");
 assert.ok(!client.includes("crypto.randomUUID"), "Caller-chosen UUIDs must never be trusted as voter identities.");
 assert.ok(client.includes("Saved on this device") || client.includes("saved on this device"), "Local guest voting must remain available.");
 assert.ok(client.includes("shared vote split") || client.includes("Community split"), "The UI must explain when shared vote totals are unavailable or how they are sourced.");
