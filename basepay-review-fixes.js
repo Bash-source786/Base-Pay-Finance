@@ -224,7 +224,7 @@
 
 
 
-  function installScenarioPicker(){
+  function installSharedLinkLanding(){
     const params=new URLSearchParams(location.search);
     const landing=document.getElementById('landing');
     if(landing&&(params.has('dilemma')||params.has('challenge'))&&!landing.querySelector('.bp-shared-landing-note')){
@@ -250,8 +250,8 @@
   const originalResumeForLink=resumeGame;
   resumeGame=function(saved){const result=originalResumeForLink(saved);routeSharedLink();return result;};
   const originalStartBasePay=window.startBasePay;
-  if(typeof originalStartBasePay==='function') window.startBasePay=function(){const r=originalStartBasePay.apply(this,arguments);installScenarioPicker();return r;};
-  document.addEventListener('DOMContentLoaded',installScenarioPicker);
+  if(typeof originalStartBasePay==='function') window.startBasePay=function(){const r=originalStartBasePay.apply(this,arguments);installSharedLinkLanding();return r;};
+  document.addEventListener('DOMContentLoaded',installSharedLinkLanding);
 
   const style=document.createElement('style');
   style.textContent=`
