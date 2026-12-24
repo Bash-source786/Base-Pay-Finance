@@ -43,7 +43,8 @@
  document.getElementById('tax-year').textContent=rules.taxYear;
  document.querySelectorAll('[data-tax-year]').forEach(el=>el.textContent=rules.taxYear);
  document.getElementById('reviewed-date').textContent=rules.lastReviewed;
- document.getElementById('annual-threshold').textContent=money(rules.plan5.annualThreshold);\n document.getElementById('monthly-threshold').textContent=money(rules.plan5.monthlyPayrollThreshold);
+ document.getElementById('annual-threshold').textContent=money(rules.plan5.annualThreshold);
+ document.getElementById('monthly-threshold').textContent=money(rules.plan5.monthlyPayrollThreshold);
  document.getElementById('source-link').href=rules.sources.studentLoans;
  function calculate(){
    const result=calculators.calculatePlan5(salary.value);
