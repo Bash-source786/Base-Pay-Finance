@@ -35,7 +35,7 @@
   function safeMoneyInput(value) {
     if (typeof value !== 'string' && typeof value !== 'number') return '';
     const text = String(value);
-    if (!/^\\d{1,7}(?:\\.\\d{0,2})?$/.test(text)) return '';
+    if (!/^\d{1,7}(?:\.\d{0,2})?$/.test(text)) return '';
     const number = Number(text);
     return Number.isFinite(number) && number <= 1000000 ? text : '';
   }
@@ -55,7 +55,7 @@
   }
 
   function loadMonth(month) {
-    if (!/^\\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) month = currentMonth();
+    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) month = currentMonth();
     selectedMonth = month;
     dirty = false;
     let saved;
