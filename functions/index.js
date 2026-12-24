@@ -1,3 +1,22 @@
+const SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://eu-assets.i.posthog.com https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.i.posthog.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+};
+
+function withSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 const dilemmas = [
   { q: "You get £200 birthday money. Save it or upgrade your phone?", a: "Save", b: "Upgrade" },
   { q: "Trainers drop today. Buy now, pay later — or wait until payday?", a: "Buy now, pay later", b: "Wait" },
@@ -66,9 +85,9 @@ export default {
       !response.ok ||
       !response.headers.get("content-type")?.includes("text/html")
     ) {
-      return response;
+      return withSecurityHeaders(response);
     }
 
-    return withDilemmaMetadata(response, url, requested);
+    return withSecurityHeaders(await withDilemmaMetadata(response, url, requested));
   }
 };
