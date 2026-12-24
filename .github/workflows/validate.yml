@@ -149,6 +149,8 @@ jobs:
           PY
       - name: Test separate Youth and Adult guest saves
         run: node scripts/test-guest-mode-saves.mjs
+      - name: Test 2026/27 student-loan calculations
+        run: node scripts/test-student-loan-plans.mjs
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
