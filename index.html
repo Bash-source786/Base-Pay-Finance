@@ -1650,7 +1650,6 @@ function advanceDay(n){
   state.netWorthHistory.push({day:state.day, value: netWorth()});
   if(state.netWorthHistory.length>200) state.netWorthHistory.shift();
  }
- recalcCreditScore();
  checkAchievements();
  saveState();
  renderAll();
@@ -1684,6 +1683,7 @@ function processBNPLInstalments(){
 }
 
 function payday(){
+ let creditPaymentMade=false, creditPaymentMissed=false;
  const gross = state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) : YOUTH_MONTHLY_INCOME;
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
  if(state.mode==='adult'){
@@ -1739,8 +1739,8 @@ function payday(){
   c.balance *= (1 + c.apr/100/12);
   const minPay = Math.max(25, c.balance*0.03);
   const pay = Math.min(minPay, c.balance);
-  if(state.cash + bankOf().od >= pay){ state.cash -= pay; c.balance -= pay; state.credit.onTimeStreak=(state.credit.onTimeStreak||0)+1; }
-  else { c.missed=(c.missed||0)+1; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
+  if(state.cash + bankOf().od >= pay){ state.cash -= pay; c.balance -= pay; creditPaymentMade=true; }
+  else { c.missed=(c.missed||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
   if(c.balance<=0.5){ c.balance=0; }
  }
  // personal loan
@@ -1750,21 +1750,23 @@ function payday(){
    const interest = l.balance*(l.apr/100/12);
    const principalPortion = l.monthlyPayment - interest;
    if(state.cash + bankOf().od >= l.monthlyPayment){
-    state.cash -= l.monthlyPayment; l.balance -= principalPortion; l.remainingMonths--;
-   } else { l.missed=(l.missed||0)+1; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
+    state.cash -= l.monthlyPayment; l.balance -= principalPortion; l.remainingMonths--; creditPaymentMade=true;
+   } else { l.missed=(l.missed||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
    if(l.balance<0) l.balance=0;
   }
  }
  // BNPL: process every due instalment, including when the simulator skips forward.
- processBNPLInstalments();
+ const bnplResult=processBNPLInstalments();
+ if(bnplResult.paid>0)creditPaymentMade=true;
+ if(bnplResult.missed>0){creditPaymentMissed=true;state.credit.onTimeStreak=0;}
 
  // mortgages
  state.properties.forEach(pr=>{
   if(pr.mortgageBalance>0){
    const interest = pr.mortgageBalance*(pr.apr/100/12);
    const principalPortion = pr.monthlyPayment-interest;
-   if(state.cash + bankOf().od >=pr.monthlyPayment){ state.cash-=pr.monthlyPayment; pr.mortgageBalance-=principalPortion; }
-   else { addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
+   if(state.cash + bankOf().od >=pr.monthlyPayment){ state.cash-=pr.monthlyPayment; pr.mortgageBalance-=principalPortion; creditPaymentMade=true; }
+   else { pr.missedCount=(Number(pr.missedCount)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
    if(pr.mortgageBalance<1) pr.mortgageBalance=0;
   }
  });
@@ -1788,29 +1790,44 @@ function payday(){
    }
   }
  });
+
+ if(creditPaymentMissed)state.credit.onTimeStreak=0;
+ else if(creditPaymentMade)state.credit.onTimeStreak=(Number(state.credit.onTimeStreak)||0)+1;
+ recalcCreditScore(creditPaymentMade&&!creditPaymentMissed);
 }
 
 /* ---------------- CREDIT SCORE ---------------- */
-function recalcCreditScore(){
- if(state.credit.score===null) return; // Youth Mode — no credit score until 18
- let s = state.credit.score;
- // utilisation
- if(state.credit.card && state.credit.card.limit>0){
-  const util = state.credit.card.balance/state.credit.card.limit;
-  s += util<0.3 ? 0.6 : (util<0.7? 0 : -1.2);
+function recalcCreditScore(onTimePayment=false){
+ if(state.credit.score===null||state.credit.score===undefined)return; // Youth Mode — no credit score until 18
+ if(Number(state.credit.lastScoreDay)===Number(state.day))return;
+ state.credit.lastScoreDay=Number(state.day)||0;
+ let s=Number(state.credit.score)||0;
+ // Utilisation is reviewed monthly, not every simulated day.
+ if(state.credit.card&&Number(state.credit.card.limit)>0){
+  const util=Number(state.credit.card.balance)/Number(state.credit.card.limit);
+  s+=util<0.3?0.6:(util<0.7?0:-1.2);
  }
- // missed payments
- const missed = (state.credit.card&&state.credit.card.missed||0) + (state.credit.loan&&state.credit.loan.missed||0) + state.credit.bnpl.reduce((a,p)=>a+(p.missedCount||0),0);
- s += (state.credit.onTimeStreak? 0.4:0);
- // recent applications (last 30 days)
- const recentApps = state.applications.filter(d=>state.day-d<=30).length;
- s -= recentApps>1 ? (recentApps-1)*1.5 : 0;
- // account age
- if(state.credit.firstProductDay){ s += Math.min(0.5, (state.day-state.credit.firstProductDay)/365 * 8); }
- s = Math.max(0, Math.min(999, Math.round(s)));
- state.credit.score = s;
+ // Apply each newly recorded missed payment once; counters are cumulative.
+ const missed=(Number(state.credit.card?.missed)||0)+(Number(state.credit.loan?.missed)||0)
+  +(Array.isArray(state.credit.bnpl)?state.credit.bnpl.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0)
+  +(Array.isArray(state.properties)?state.properties.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0);
+ const scoredMissed=Math.max(0,Number(state.credit.scoredMissedPayments)||0);
+ const newMissed=Math.max(0,missed-scoredMissed);
+ s-=newMissed*25;
+ state.credit.scoredMissedPayments=Math.max(scoredMissed,missed);
+ if(onTimePayment)s+=0.4;
+ // Recent applications are reviewed monthly.
+ const recentApps=(Array.isArray(state.applications)?state.applications:[]).filter(d=>state.day-d<=30).length;
+ s-=recentApps>1?(recentApps-1)*1.5:0;
+ // Account age contributes a capped total bonus, not a repeated daily/monthly bonus.
+ if(state.credit.firstProductDay){
+  const ageBonus=Math.max(0,Math.min(0.5,(state.day-state.credit.firstProductDay)/365*8));
+  const previousAgeBonus=Math.max(0,Number(state.credit.scoredAccountAgeBonus)||0);
+  s+=Math.max(0,ageBonus-previousAgeBonus);
+  state.credit.scoredAccountAgeBonus=Math.max(previousAgeBonus,ageBonus);
+ }
+ state.credit.score=Math.max(0,Math.min(999,Math.round(s)));
 }
-
 /* ---------------- TRADING ---------------- */
 function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
 function buyAsset(assetId, wrapper, amount){
