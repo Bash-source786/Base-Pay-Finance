@@ -975,7 +975,7 @@ const LESSONS = [
  quiz:{q:"Which of these is a classic sign of a financial scam?",options:["Pressure to act immediately, with unrealistically high guaranteed returns","A regulated firm giving you time to think it over","A product you can verify on the FCA register"],correct:0,explain:"Urgency plus guaranteed high returns is the classic scam pattern — genuine investing always carries risk, and reputable firms don't rush you."}},
 {id:12,cat:'Saving',title:'Lifetime ISA: Free Money With Rules',gate:'adult_only',
  practiceAction:"goToBankIsas()", practiceLabel:"Bank → check the Lifetime ISA",
- body:"A Lifetime ISA adds a 25% government bonus on top of whatever you pay in, up to £4,000 a year — so £4,000 becomes £5,000. The catch is that it can only be used penalty-free for a first home or from age 60 onwards. Withdraw it for any other reason, and a 25% penalty is charged on the amount withdrawn — which claws back more than just the bonus, since it's 25% of the whole withdrawal, not just the government top-up.",
+ body:"A Lifetime ISA adds a 25% government bonus on top of what you pay in, up to £4,000 a year — so £4,000 becomes £5,000. For an otherwise qualifying first-home purchase at or below £450,000, there is no withdrawal charge. From 29 October 2026, an otherwise qualifying first-home purchase above £450,000 has a 20% withdrawal charge. Other unauthorised withdrawals are charged at 25% of the whole amount withdrawn, not just the government bonus. A first-home withdrawal also has eligibility rules, including the 12-month holding period and use of a mortgage.",
  quiz:{q:"You withdraw from your LISA at 35 for something other than a first home. What happens?",options:["No penalty at all","A 25% government penalty is charged on the amount withdrawn","You receive an extra bonus for withdrawing early"],correct:1,explain:"The 25% penalty applies to the whole withdrawal, not just the bonus — so it can leave you with less than you originally paid in."}},
 {id:13,cat:'Investing',title:'Investment Vehicles 101',gate:'risky_assets',
  practiceAction:"goToInvestTab()", practiceLabel:"Invest → compare asset types",
@@ -1290,7 +1290,7 @@ const GLOSSARY = [
 {t:"Personal Allowance",d:"The amount you can earn each year (£12,570) before paying any Income Tax."},
 {t:"ISA",d:"Individual Savings Account — a tax-free wrapper for cash or investments, £20,000/year for adults."},
 {t:"Junior ISA",d:"A tax-free account for under-18s. Cash and Stocks & Shares Junior ISAs share one £9,000 annual allowance; the money is normally locked until 18."},
-{t:"Lifetime ISA",d:"A 25%-bonus ISA for a first home or retirement from 60, with a 25% penalty on other withdrawals."},
+{t:"Lifetime ISA",d:"A 25%-bonus ISA. Qualifying first-home purchases above £450,000 have a 20% withdrawal charge from 29 October 2026; other unauthorised withdrawals normally have a 25% charge."},
 {t:"Innovative Finance ISA",d:"An ISA wrapper for peer-to-peer lending — higher advertised returns, but real default risk on each loan."},
 {t:"Premium Bonds",d:"An NS&I product where your capital is never at risk; instead of interest you're entered into a monthly tax-free prize draw."},
 {t:"Pensions (Workplace / Personal / State)",d:"Workplace and personal pensions are funded by you and/or an employer; the State Pension is a flat-rate government payment built from qualifying National Insurance years."},
@@ -1904,9 +1904,17 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
   if(!hasHeldFor12Months){toast('Your Lifetime ISA must have been open for at least 12 months before a penalty-free first-home withdrawal.','warn');return;}
   if(!firstTimeBuyer){toast('This simulation only allows the first-home withdrawal for a first-time buyer with no existing property.','warn');return;}
   if(!hasMortgage){toast('A qualifying first-home Lifetime ISA withdrawal must be used towards a home purchase with a mortgage.','warn');return;}
-  if(!Number.isFinite(homePrice)||homePrice<=0||homePrice>450000){toast('The first home must have a purchase price of £450,000 or less. Enter a valid property price.','warn');return;}
-  state.isa.lifetime.balance-=amount; state.cash+=amount;
-  toast('Eligible first-home withdrawal — no penalty. Check the full purchase and conveyancer requirements in real life.');
+  if(!Number.isFinite(homePrice)||homePrice<=0){toast('Enter a valid first-home purchase price.','warn');return;}
+  if(amount>=homePrice){toast('The LISA withdrawal must be less than the first-home purchase price.','warn');return;}
+  state.isa.lifetime.balance-=amount;
+  if(homePrice>450000){
+   const charge=amount*0.20;
+   state.cash+=amount-charge;
+   toast(`A 20% withdrawal charge applies to an otherwise qualifying first-home purchase above £450,000. You received £${(amount-charge).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn');
+  } else {
+   state.cash+=amount;
+   toast('Eligible first-home withdrawal — no charge. Check the full purchase and conveyancer requirements in real life.');
+  }
  } else {
   const penalty=amount*0.25; state.isa.lifetime.balance-=amount; state.cash += (amount-penalty);
   toast(`25% withdrawal charge applied: you received £${(amount-penalty).toLocaleString()} instead of £${amount.toLocaleString()}.`,'warn');
@@ -2938,7 +2946,7 @@ function renderBankISAs(){
   <div class="card">
    ${!state.lessonsCompleted.includes(12) ? `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Lifetime ISA: Free Money With Rules' in Learn</div>` : `
    <div class="big-num pos">${fmt2(state.isa.lifetime.balance)}</div>
-   <div class="faint">£${state.lisaYearContributed}/£4,000 used this year · 25% government bonus on contributions</div>
+   <div class="faint">£${state.lisaYearContributed}/£4,000 used this year · 25% government bonus. Eligible first homes up to £450,000: no charge; above £450,000: 20% charge; other unauthorised withdrawals: 25%.</div>
    <div class="inline-field" style="margin-top:8px;">
     <div class="field"><label for="lisa-amt">Contribute</label><input type="number" id="lisa-amt" placeholder="e.g. 100"></div>
     <button class="btn primary" onclick="depositLISA(document.getElementById('lisa-amt').value)">Contribute (+25%)</button>
