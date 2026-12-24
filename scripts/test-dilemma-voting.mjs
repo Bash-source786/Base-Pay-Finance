@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const sql = readFileSync("supabase/basepay_daily_dilemma.sql", "utf8").toLowerCase();
+const sql = [
+  "supabase/migrations/20261223174550_secure_basepay_daily_dilemma_votes.sql",
+  "supabase/migrations/20261223174703_replace_aggregate_view_with_rls_table.sql",
+  "supabase/migrations/20261223175011_maintain_aggregates_on_vote_deletion.sql",
+].map(path => readFileSync(path, "utf8")).join("\\n").toLowerCase();
+const publicVote = sql.match(/create or replace function public\\.basepay_dilemma_vote\\([\\s\\S]*?\\$\\$;/)?.[0] || "";
+const publicResults = sql.match(/create or replace function public\\.basepay_dilemma_results\\([\\s\\S]*?\\$\\$;/)?.[0] || "";
 const client = readFileSync("basepay-daily-dilemma.js", "utf8");
 
 assert.match(sql, /alter table public\.basepay_dilemma_votes enable row level security/);
