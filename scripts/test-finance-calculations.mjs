@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const html = readFileSync("index.html", "utf8");
+const rulesContext = { window: {} };
+runInNewContext(readFileSync("basepay-financial-rules.js", "utf8"), rulesContext);
 
 function extractFunction(source, name, followingMarker) {
   const start = source.indexOf("function " + name + "(");
@@ -24,7 +26,7 @@ const plans = {
 };
 const computePAYE = runInNewContext(
   "(" + extractFunction(html, "computePAYE", "\nfunction creditTierFor") + ")",
-  { STUDENT_LOAN_PLANS: plans },
+  { STUDENT_LOAN_PLANS: plans, window: rulesContext.window },
 );
 let payslip = computePAYE(33600, true, "plan2");
 close(payslip.incomeTax, 4206, "£33,600 income tax");

@@ -792,7 +792,7 @@ img,svg,video,canvas,iframe{max-width:100%}
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="text/markdown" href="basepay.md">
 <noscript><style>.requires-js{display:none}</style></noscript>
-</head>
+<script src="/basepay-financial-rules.js"></script>\n</head>
 <body>
 <a class="skip-link" href="#landing-main" onclick="skipToMain(event)">Skip to main content</a>
 <div class="wrap">
@@ -1441,14 +1441,8 @@ const SECTOR_NEWS = {
 /* ---------------- STATE ---------------- */
 const ADULT_MONTHLY_GROSS = 2800;
 const YOUTH_MONTHLY_INCOME = 160; // Default illustrative scenario; player starting scenarios can be added without changing existing saves.
-// HMRC 2026/27 annual repayment thresholds. Plan 1/2/4/5 repay 9%; postgraduate loans repay 6%.
-const STUDENT_LOAN_PLANS = {
- plan1: {label:'Plan 1', threshold:26900, rate:0.09},
- plan2: {label:'Plan 2', threshold:29385, rate:0.09},
- plan4: {label:'Plan 4 (Scotland)', threshold:33795, rate:0.09},
- plan5: {label:'Plan 5', threshold:25000, rate:0.09},
- postgraduate: {label:'Postgraduate Loan', threshold:21000, rate:0.06},
-};
+// Student-loan and tax-year figures are maintained in basepay-financial-rules.js.
+const STUDENT_LOAN_PLANS = window.BASEPAY_FINANCIAL_RULES.studentLoanPlans;
 let state = null;
 
 function defaultState(mode){
@@ -1507,18 +1501,20 @@ function wipeState(){
 function computePAYE(annualGross, hasStudentLoan, planId = 'plan5'){
  annualGross=Number(annualGross);
  if(!Number.isFinite(annualGross)||annualGross<0)annualGross=0;
- const STANDARD_PA=12570, BASIC_THRESHOLD=50270, HIGHER_THRESHOLD=125140;
- const personalAllowance=Math.max(0,STANDARD_PA-Math.max(0,annualGross-100000)/2);
+ const taxRules=window.BASEPAY_FINANCIAL_RULES.incomeTax;
+ const niRules=window.BASEPAY_FINANCIAL_RULES.nationalInsurance;
+ const {standardPersonalAllowance:STANDARD_PA,basicRateUpperThreshold:BASIC_THRESHOLD,higherRateThreshold:HIGHER_THRESHOLD}=taxRules;
+ const personalAllowance=Math.max(0,STANDARD_PA-Math.max(0,annualGross-taxRules.personalAllowanceTaperStart)*taxRules.personalAllowanceTaperRate);
  const taxableIncome=Math.max(0,annualGross-personalAllowance);
  const basicRateBand=BASIC_THRESHOLD-STANDARD_PA;
  const basicTaxable=Math.min(taxableIncome,basicRateBand);
  const higherRateCeiling=Math.max(0,HIGHER_THRESHOLD-personalAllowance);
  const higherTaxable=Math.min(Math.max(0,taxableIncome-basicRateBand),Math.max(0,higherRateCeiling-basicRateBand));
  const additionalTaxable=Math.max(0,taxableIncome-higherRateCeiling);
- const tax=basicTaxable*0.20+higherTaxable*0.40+additionalTaxable*0.45;
+ const tax=basicTaxable*taxRules.basicRate+higherTaxable*taxRules.higherRate+additionalTaxable*taxRules.additionalRate;
  // Employee National Insurance uses its own thresholds; it is not tapered with the Personal Allowance.
- const ni=Math.max(0,Math.min(annualGross,BASIC_THRESHOLD)-STANDARD_PA)*0.08
-  +Math.max(0,annualGross-BASIC_THRESHOLD)*0.02;
+ const ni=Math.max(0,Math.min(annualGross,niRules.upperEarningsLimit)-niRules.primaryThreshold)*niRules.mainRate
+  +Math.max(0,annualGross-niRules.upperEarningsLimit)*niRules.upperRate;
  let sl=0;
  if(hasStudentLoan){
   const plan=STUDENT_LOAN_PLANS[planId]||STUDENT_LOAN_PLANS.plan5;
@@ -1541,9 +1537,9 @@ function monthlyPaymentFor(principal, aprPct, termMonths){
  return principal * r / (1-Math.pow(1+r,-termMonths));
 }
 
-function isaAllowanceLeft(){ return Math.max(0, 20000-state.isaYearContributed); }
-function juniorAllowanceLeft(){ return Math.max(0, 9000-state.juniorYearContributed); }
-function lisaAllowanceLeft(){ return Math.max(0, 4000-state.lisaYearContributed); }
+function isaAllowanceLeft(){ return Math.max(0, window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult-state.isaYearContributed); }
+function juniorAllowanceLeft(){ return Math.max(0, window.BASEPAY_FINANCIAL_RULES.isaAllowances.junior-state.juniorYearContributed); }
+function lisaAllowanceLeft(){ return Math.max(0, window.BASEPAY_FINANCIAL_RULES.isaAllowances.lifetime-state.lisaYearContributed); }
 
 function tradeCapActive(){ return !state.lessonsCompleted.includes(8); }
 function tradeCapAmount(){ return 50; }
@@ -2740,7 +2736,7 @@ function renderHome(){
   <div class="card">
    ${state.mode==='adult'? '<div class="toggle-row"><span id="student-loan-label">I have a student loan</span><label class="switch"><input type="checkbox" aria-labelledby="student-loan-label" '+(state.studentLoan?'checked':'')+' onchange="toggleStudentLoan()"><span class="slider-el"></span></label></div>'+
    '<div class="field" style="margin-top:10px"><label for="student-loan-plan">Repayment plan</label><select id="student-loan-plan" onchange="setStudentLoanPlan(this.value)" '+(state.studentLoan?'':'disabled')+'>'+Object.entries(STUDENT_LOAN_PLANS).map(([id,plan])=>'<option value="'+id+'" '+((state.studentLoanPlan||'plan5')===id?'selected':'')+'>'+plan.label+'</option>').join('')+'</select></div>'+
-   '<p id="student-loan-help" class="faint">'+(function(){const plan=STUDENT_LOAN_PLANS[state.studentLoanPlan]||STUDENT_LOAN_PLANS.plan5;return plan.label+': '+fmt(plan.threshold)+' annual threshold, '+Math.round(plan.rate*100)+'% repayment rate for 2026/27. BasePay shows an annualised estimate to the penny; actual payroll deductions use pay-period thresholds and round down to whole pounds.'})()+'</p>' : ''}
+   '<p id="student-loan-help" class="faint">'+(function(){const plan=STUDENT_LOAN_PLANS[state.studentLoanPlan]||STUDENT_LOAN_PLANS.plan5;return plan.label+': '+fmt(plan.threshold)+' annual threshold, '+Math.round(plan.rate*100)+'% repayment rate for '+window.BASEPAY_FINANCIAL_RULES.taxYear+'. BasePay shows an annualised estimate to the penny; actual payroll deductions use pay-period thresholds and round down to whole pounds.'})()+'</p>' : ''}
    ${window.BasePayCloud?.userId()
      ? '<button type="button" class="btn" onclick="showSaveFiles()">Switch save file</button>'
      : '<button type="button" class="btn" onclick="confirmResetGuestProgress()">Reset guest progress</button>'}
@@ -2751,7 +2747,7 @@ function renderHome(){
 }
 function renderPayslipCard(){
  const p = state.lastPayslip;
- return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the 2026/27 tax year.</p>
+ return `<div class="section-title"><h2>Last payslip</h2><span class="faint">Day ${p.day}</span></div><p class="faint">Illustrative payroll estimate · Figures checked for the ${window.BASEPAY_FINANCIAL_RULES.taxYear} tax year.</p>
  <div class="payslip">
   <div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>
   <div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
@@ -2982,7 +2978,7 @@ function renderBankSavings(){
 function renderBankISAs(){
  const allowLeft = isaAllowanceLeft();
  let html = `<div class="section-title"><h2>ISA allowance this tax year</h2></div>
-  <div class="card tight"><div class="progress-bar"><div style="width:${(state.isaYearContributed/20000*100).toFixed(1)}%"></div></div>
+  <div class="card tight"><div class="progress-bar"><div style="width:${(state.isaYearContributed/window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult*100).toFixed(1)}%"></div></div>
   <div class="faint" style="margin-top:6px;">${fmt(state.isaYearContributed)} of £20,000 used${state.mode==='youth'?' (adult allowance — n/a until 18)':''}</div></div>`;
 
  if(state.mode==='youth'){
@@ -3104,7 +3100,7 @@ function renderInvest(){
  const cap = tradeCapActive();
  const tradingReady = state.lessonsCompleted.includes(8) && state.lessonsCompleted.includes(15);
  let html = `
-  <div class="card faint" role="note">Educational simulation only — not financial advice. Companies and prices are fictional. Figures checked for the 2026/27 tax year where applicable.</div>
+  <div class="card faint" role="note">Educational simulation only — not financial advice. Companies and prices are fictional. Figures checked for the '+window.BASEPAY_FINANCIAL_RULES.taxYear+' tax year where applicable.</div>
   ${renderGuideCard()}
   <div class="ticker-wrap" style="margin:0 0 12px 0; border-radius:12px; border:1px solid var(--border);"><div class="ticker-track" id="invest-ticker" style="animation-duration:34s;"></div></div>
   ${cap? `<div class="lock-row" style="margin-bottom:10px;">${iconSVG('lock',14)} Trades capped at £${tradeCapAmount()} until 'Diversification Basics' is complete. Bonds, REITs and Crypto stay locked until 'Investment Vehicles 101'.</div>`:''}
@@ -3876,17 +3872,17 @@ function previewBudget(){
 }
 function renderISATrackerTool(){
  const adultUsed = state.isaYearContributed;
- return `<p class="faint">ISA allowance figures checked for the 2026/27 tax year. Allowances and eligibility can change.</p><div class="card">
+ return `<p class="faint">ISA allowance figures checked for the ${window.BASEPAY_FINANCIAL_RULES.taxYear} tax year. Allowances and eligibility can change.</p><div class="card">
   <h4>Adult ISA allowance (combined)</h4>
-  <div class="progress-bar cyan"><div style="width:${Math.min(100,adultUsed/20000*100)}%"></div></div>
-  <div class="faint" style="margin:6px 0 14px 0;">${fmt(adultUsed)} of £20,000 used this tax year</div>
+  <div class="progress-bar cyan"><div style="width:${Math.min(100,adultUsed/window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult*100)}%"></div></div>
+  <div class="faint" style="margin:6px 0 14px 0;">${fmt(adultUsed)} of £${window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult.toLocaleString('en-GB')} used this tax year</div>
   <div class="card-row"><span class="muted">Cash ISA</span><span>${fmt(state.isa.cash.balance)}</span></div>
   <div class="card-row"><span class="muted">Stocks & Shares ISA</span><span>${fmt(state.isa.stocks.balance+totalInvestmentsValue('isaStocks'))}</span></div>
   <div class="card-row"><span class="muted">Lifetime ISA</span><span>${fmt(state.isa.lifetime.balance)}</span></div>
   <div class="card-row"><span class="muted">Innovative Finance ISA</span><span>${fmt(state.isa.innovative.balance + state.isa.innovative.loans.reduce((s,l)=>s+(l.defaulted?0:l.amount),0))}</span></div>
   <h4 style="margin-top:16px;">Junior ISA allowance</h4>
-  <div class="progress-bar purple"><div style="width:${Math.min(100,state.juniorYearContributed/9000*100)}%"></div></div>
-  <div class="faint" style="margin-top:6px;">${fmt(state.juniorYearContributed)} of £9,000 used</div>
+  <div class="progress-bar purple"><div style="width:${Math.min(100,state.juniorYearContributed/window.BASEPAY_FINANCIAL_RULES.isaAllowances.junior*100)}%"></div></div>
+  <div class="faint" style="margin-top:6px;">${fmt(state.juniorYearContributed)} of £${window.BASEPAY_FINANCIAL_RULES.isaAllowances.junior.toLocaleString('en-GB')} used</div>
  </div>`;
 }
 function renderGrowthTool(){
