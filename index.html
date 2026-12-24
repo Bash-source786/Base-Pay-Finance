@@ -1655,6 +1655,33 @@ function advanceDay(n){
  renderAll();
 }
 
+function processBNPLInstalments(){
+ if(!state.credit||!Array.isArray(state.credit.bnpl))return {paid:0,missed:0};
+ let paid=0,missed=0;
+ state.credit.bnpl.forEach(p=>{
+  const total=Number(p.total),remaining=Number(p.remaining),instalments=Number(p.instalments);
+  let dueDay=Number(p.dueDay),attempts=0;
+  if(!Number.isFinite(total)||total<=0||!Number.isFinite(remaining)||remaining<=0||!Number.isInteger(instalments)||instalments<2||instalments>6||!Number.isFinite(dueDay))return;
+  const instalment=total/instalments;
+  while(Number(p.remaining)>0.5&&dueDay<=state.day&&attempts<instalments){
+   const inst=Math.min(instalment,Number(p.remaining));
+   if(state.cash+bankOf().od>=inst){
+    state.cash-=inst;p.remaining=Math.max(0,Number(p.remaining)-inst);paid++;
+   }else{
+    p.missedCount=(Number(p.missedCount)||0)+1;
+    state.cash-=5;missed++;
+    addNews('crash','Missed a BNPL instalment — a £5 fee applies and it can hurt your credit score.');
+   }
+   dueDay+=14;p.dueDay=dueDay;attempts++;
+  }
+  // If several instalments became overdue during a time-skip, retry any
+  // remaining balance on a fortnightly cadence rather than charging daily.
+  if(Number(p.remaining)>0.5&&attempts>=instalments&&dueDay<=state.day)p.dueDay=state.day+14;
+ });
+ state.credit.bnpl=state.credit.bnpl.filter(p=>Number(p.remaining)>0.5);
+ return {paid,missed};
+}
+
 function payday(){
  const gross = state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) : YOUTH_MONTHLY_INCOME;
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
@@ -1727,15 +1754,8 @@ function payday(){
    if(l.balance<0) l.balance=0;
   }
  }
- // BNPL
- state.credit.bnpl.forEach(p=>{
-  if(p.remaining>0 && p.dueDay<=state.day){
-   const inst = p.total/p.instalments;
-   if(state.cash + bankOf().od >=inst){ state.cash-=inst; p.remaining-=inst; p.dueDay+=14; }
-   else { p.missedCount=(p.missedCount||0)+1; state.cash-= (p.remaining>0?5:0); addNews('crash','Missed a BNPL instalment — a fee applies and it can hurt your credit score.'); p.dueDay+=14; }
-  }
- });
- state.credit.bnpl = state.credit.bnpl.filter(p=>p.remaining>0.5);
+ // BNPL: process every due instalment, including when the simulator skips forward.
+ processBNPLInstalments();
 
  // mortgages
  state.properties.forEach(pr=>{
@@ -2058,12 +2078,15 @@ function payLoanExtra(amount){
 function makeBNPLPurchase(total){
  if(!creditGateOK()){ toast("Complete 'How Interest Really Works' and 'Credit Scores Explained' first.",'warn'); return; }
  total=Number(total);
- if(!total||total<=0){toast('Enter a purchase amount.','warn'); return;}
- state.cash += total; // item acquired, value now in "cash-equivalent" for simplicity
- state.credit.bnpl.push({id:Date.now(), total, instalments:3, remaining:total, dueDay:state.day+14, missedCount:0});
- if(!state.credit.firstProductDay) state.credit.firstProductDay=state.day;
- saveState(); renderAll();
- toast(`BNPL purchase of £${total.toLocaleString()} split into 3 instalments.`);
+ if(!Number.isFinite(total)||total<=0||total>5000){toast('Enter a purchase amount from £0.01 to £5,000 for this simulation.','warn');return;}
+ if(!Array.isArray(state.credit.bnpl))state.credit.bnpl=[];
+ if(state.credit.bnpl.length>=5){toast('You can have up to five active simulated BNPL plans. Clear one before adding another.','warn');return;}
+ // Treat the purchase as consumption, not liquid cash. Record the liability without
+ // inflating the user's cash or emergency-fund balance.
+ state.credit.bnpl.push({id:Date.now(),total,instalments:3,remaining:total,dueDay:state.day+14,missedCount:0});
+ if(!state.credit.firstProductDay)state.credit.firstProductDay=state.day;
+ saveState();renderAll();
+ toast(`BNPL purchase of £${total.toLocaleString()} split into 3 instalments. Your cash balance is unchanged; the outstanding amount is recorded as debt.`);
 }
 
 /* ---------------- PROPERTY ---------------- */
@@ -3723,7 +3746,7 @@ function renderCredit(){
 
   <div class="section-title"><h2>Buy Now Pay Later</h2></div>
   <div class="card">
-   <div class="inline-field"><div class="field"><label for="bnpl-amt">Purchase amount</label><input type="number" id="bnpl-amt" value="60"></div><button class="btn primary" ${gateOK?'':'disabled'} onclick="makeBNPLPurchase(document.getElementById('bnpl-amt').value)">Split into 3</button></div>
+   <div class="inline-field"><div class="field"><label for="bnpl-amt">Purchase amount</label><input type="number" id="bnpl-amt" min="0.01" max="5000" step="0.01" value="60"></div><button class="btn primary" ${gateOK?'':'disabled'} onclick="makeBNPLPurchase(document.getElementById('bnpl-amt').value)">Split into 3</button></div>
    ${state.credit.bnpl.map(p=>`<div class="card-row" style="margin-top:8px;"><span class="muted">Plan ${fmt(p.total)}</span><span>${fmt2(p.remaining)} left, next due day ${p.dueDay}</span></div>`).join('')}
   </div>
 
