@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-const html = readFileSync("index.html", "utf8");\nconst rulesContext = { window: {} };\nvm.runInNewContext(readFileSync("basepay-financial-rules.js", "utf8"), rulesContext);
+const html = readFileSync("index.html", "utf8");
+const rulesContext = { window: {} };
+runInNewContext(readFileSync("basepay-financial-rules.js", "utf8"), rulesContext);
 
 function extractFunction(source, name, followingMarker) {
   const start = source.indexOf("function " + name + "(");
