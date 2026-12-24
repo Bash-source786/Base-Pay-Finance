@@ -1807,7 +1807,7 @@ function recalcCreditScore(onTimePayment=false){
  if(state.credit.score===null||state.credit.score===undefined)return; // Youth Mode — no credit score until 18
  if(Number(state.credit.lastScoreDay)===Number(state.day))return;
  state.credit.lastScoreDay=Number(state.day)||0;
- let s=Number(state.credit.score)||0;
+ let s=(Number(state.credit.score)||0)+(Number(state.credit.scoreRemainder)||0);
  // Utilisation is reviewed monthly, not every simulated day.
  if(state.credit.card&&Number(state.credit.card.limit)>0){
   const util=Number(state.credit.card.balance)/Number(state.credit.card.limit);
@@ -1832,7 +1832,10 @@ function recalcCreditScore(onTimePayment=false){
   s+=Math.max(0,ageBonus-previousAgeBonus);
   state.credit.scoredAccountAgeBonus=Math.max(previousAgeBonus,ageBonus);
  }
- state.credit.score=Math.max(0,Math.min(999,Math.round(s)));
+ const bounded=Math.max(0,Math.min(999,s));
+ const rounded=Math.round(bounded);
+ state.credit.scoreRemainder=(bounded===0||bounded===999)?0:Number((bounded-rounded).toFixed(4));
+ state.credit.score=rounded;
 }
 /* ---------------- TRADING ---------------- */
 function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
