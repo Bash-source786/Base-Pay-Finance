@@ -371,6 +371,7 @@
     activeUid = null; entering = null; user = null;
     window.BasePayCloud?.logout();
     window.basepayClearForSignOut?.();
+    window.renderPennyChat?.();
     updateButtons();
     $('bp-start').disabled = false;
     allowAccess();
