@@ -76,6 +76,15 @@ This status file records what has actually been committed and what still needs l
 - Supabase's leaked-password protection warning remains because the BasePay Supabase organisation is on the Free tier; Supabase documents this HaveIBeenPwned feature as Pro+ only. BasePay's own signup still enforces an eight-character minimum while existing shorter-password users can sign in.
 
 
+
+## Source consolidation and migration repair — 24 December 2026
+
+- Merged scenario consolidation: `basepay-completion.js` owns the scenario definitions, selection, starting balance, monthly income and payday behaviour. The review-fixes layer no longer injects a second selector or wraps the same scenario start/default-state logic.
+- Added a CI regression test to prevent a second scenario map or conflicting selector from returning.
+- Restored the exact 22 applied migration files for the shared BasePay/SkySource Supabase project. The source-controlled migration directory is the single source of truth; obsolete one-off SQL scripts were removed. No production SQL or remote migration-history rows were changed during the repair.
+- Removed the unused duplicate Apple touch icon asset and renamed the shared-link landing helper to reflect its actual purpose.
+- Latest merged source validation and GitHub Pages build completed successfully. The Cloudflare Workers workflow's credential check passed, but its actual deploy job remains skipped; this does not prove that Cloudflare published the latest Worker.
+
 ## Calculator hardening release — 24 December 2026
 
 - Merged release commit: `9e38a7f906d0f2753d1b61cda6a03639cea3ba71`.
