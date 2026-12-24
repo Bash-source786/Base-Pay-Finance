@@ -26,7 +26,7 @@
  const rules=window.BASEPAY_FINANCIAL_RULES, calc=window.BasePayCalculators.calculateMinimumWage;
  const age=document.getElementById('age'), apprentice=document.getElementById('apprentice'), rate=document.getElementById('rate'), error=document.getElementById('rate-error');
  const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
- document.getElementById('tax-year').textContent=rules.taxYear;document.getElementById('reviewed-date').textContent=rules.lastReviewed;
+ document.getElementById('tax-year').textContent=rules.taxYear;document.getElementById('reviewed-date').textContent=rules.lastReviewed;document.getElementById('reviewed-date').dateTime=rules.lastReviewedISO;
  document.getElementById('current-period').textContent=rules.minimumWage.currentPeriod;document.getElementById('next-period').textContent=rules.minimumWage.nextPeriod;
  document.getElementById('source-link').href=rules.sources.minimumWage;
  const current=rules.minimumWage.current,next=rules.minimumWage.announced;
