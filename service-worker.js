@@ -1,5 +1,5 @@
 // The shell keeps Penny's mascot and guides; the AI chat client is intentionally absent.
-const CACHE_NAME = 'basepay-shell-v24';
+const CACHE_NAME = 'basepay-shell-v25';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
