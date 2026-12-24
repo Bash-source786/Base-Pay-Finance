@@ -56,5 +56,8 @@ assert.ok(rateLimitMigration.includes("window_started_at < v_now - interval '1 d
 assert.ok(rateLimitMigration.includes("penny_chat_rate_limits_window_started_at_idx"));
 
 assert.ok(auth.includes("window.renderPennyChat?.();"), "BasePay must clear the chat panel during sign-out cleanup.");
+assert.ok(html.includes("label:'Penny AI'") && html.includes("id=\"tab-penny\"") && html.includes("else if(id==='penny') window.renderPennyChat?.();"), "Penny AI must be reachable through the app navigation and rendered in its own tab.");
+assert.ok(html.includes("dataset.basepayMode = state.mode"), "Penny must receive the active Youth/Adult mode rather than an invalid guest mode.");
+assert.ok(html.includes("openPennyFromLanding()") && html.includes("aria-label=\"Open Penny AI chat\""), "The landing Penny call to action must open Penny AI.");
 
 process.stdout.write("Penny chat security and conversation-history tests passed.\n");
