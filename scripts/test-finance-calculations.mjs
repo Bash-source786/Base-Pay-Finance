@@ -86,7 +86,7 @@ const netWorthState = {
       { amount: 1300, defaulted: false, sold: true },
     ] },
   },
-  fixedTerm: { balance: 800 },
+  fixedTerm: { amount: 800 },
   credit: { card: { balance: 200 }, loan: { balance: 300 }, bnpl: [{ remaining: 50 }] },
   properties: [{ value: 2000, mortgageBalance: 1000 }],
   investments: [],
