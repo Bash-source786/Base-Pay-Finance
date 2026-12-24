@@ -5,12 +5,6 @@
   defaultState = function(mode) {
     const save = originalDefaultState(mode);
     save.studentLoanPlan = 'plan5';
-    save.startScenario = mode === 'youth' ? 'pocket-money' : 'working';
-    save.monthlyGross = mode === 'adult' ? 2800 : 0;
-    if (mode === 'youth') {
-      save.cash = 160;
-      save.netWorthHistory = [{day:1,value:160}];
-    }
     return save;
   };
 
@@ -236,23 +230,7 @@
   };
 
 
-  window.BasePayScenarioOptions={youth:{'pocket-money':{label:'Pocket money',monthlyGross:0}},adult:{'part-time':{label:'Part-time work',monthlyGross:1200},working:{label:'Working',monthlyGross:2800},university:{label:'University',monthlyGross:1000}}};
-  const originalStartGame=startGame;
-  startGame=async function(mode){
-    const selector=document.getElementById('bp-start-scenario');
-    let selected=selector?.value|| (mode==='youth'?'pocket-money':'working');
-    if(mode==='youth')selected='pocket-money';
-    if(mode==='adult'&&selected==='pocket-money')selected='working';
-    const result=await originalStartGame(mode);
-    if(state){
-      const options=window.BasePayScenarioOptions[mode]||{};
-      const scenario=options[selected]||Object.values(options)[0];
-      state.startScenario=selected;
-      if(mode==='adult'&&scenario) state.monthlyGross=scenario.monthlyGross;
-      saveState();renderAll();routeSharedLink();
-    }
-    return result;
-  };
+
   function installScenarioPicker(){
     const params=new URLSearchParams(location.search);
     const landing=document.getElementById('landing');
@@ -261,16 +239,6 @@
       note.textContent=params.has('challenge')?'A friend has sent you a private BasePay challenge. Start as a guest, then take the same three decisions.':'A friend has sent you today’s BasePay dilemma. Start as a guest and make your own choice.';
       landing.querySelector('.landing-start')?.insertAdjacentElement('beforebegin',note);
     }
-    const root=document.getElementById('mode-selection');
-    const cards=root?.querySelector('.mode-cards');
-    if(!cards||document.getElementById('bp-start-scenario'))return;
-    const field=document.createElement('div');field.className='field bp-start-scenario-field';
-    field.innerHTML='<label for="bp-start-scenario">Starting scenario</label><select id="bp-start-scenario"><option value="pocket-money">Pocket money · Under 18</option><option value="part-time">Part-time work · 18+</option><option value="working" selected>Working · 18+</option><option value="university">University · 18+</option></select><p class="faint">Choose the scenario that best matches what you want to practise. All figures are simulated.</p>';
-    cards.insertAdjacentElement('beforebegin',field);
-    const select=field.querySelector('select');
-    const youth=root.querySelector("[onclick=\"startGame('youth')\"]");
-    const adult=root.querySelector("[onclick=\"startGame('adult')\"]");
-    if(youth)youth.disabled=false;if(adult)adult.disabled=false;
   }
   function routeSharedLink(){
     const params=new URLSearchParams(location.search);
