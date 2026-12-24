@@ -100,6 +100,23 @@ await conflict.cloud.keepConflictBackup();
 assert.equal(conflict.db.row.save_data.slots[0].cash, 150, "Explicit recovery restores the local version to cloud.");
 assert.equal(conflict.cloud.getConflictBackup(), null, "Successful recovery clears the local conflict copy.");
 
+const newFileConflict = makeCloud({
+  save_data: { version: 2, slots: [original, null, null] },
+  updated_at: "2026-12-21T00:00:00.000Z",
+});
+await newFileConflict.cloud.activate(user, newFileConflict.client);
+newFileConflict.cloud.selectFile(1);
+newFileConflict.db.row.save_data.slots[1] = { mode: "youth", day: 1, cash: 25 };
+newFileConflict.db.row.updated_at = "2026-12-21T00:01:00.000Z";
+await assert.rejects(newFileConflict.cloud.createFile(localChange), /started on another device/i);
+assert.equal(newFileConflict.cloud.getConflictBackup().sourceSlot, 1, "A concurrently-created save must preserve the local new file.");
+assert.equal(newFileConflict.db.row.save_data.slots[1].cash, 25, "A concurrent new cloud file must not be overwritten.");
+await newFileConflict.cloud.beforeSignOut();
+newFileConflict.cloud.logout();
+await newFileConflict.cloud.activate(user, newFileConflict.client);
+await newFileConflict.cloud.keepConflictBackup();
+assert.equal(newFileConflict.db.row.save_data.slots[1].cash, 150, "Explicit recovery should restore the preserved new file.");
+
 const reorderedKeys = makeCloud({
   save_data: { version: 2, slots: [original, null, null] },
   updated_at: "2026-12-21T00:00:00.000Z",
