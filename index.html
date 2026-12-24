@@ -1441,7 +1441,7 @@ const SECTOR_NEWS = {
 /* ---------------- STATE ---------------- */
 const ADULT_MONTHLY_GROSS = 2800;
 const YOUTH_MONTHLY_INCOME = 160; // Default illustrative scenario; player starting scenarios can be added without changing existing saves.
-// HMRC 2026/27 annual repayment thresholds. Plan 1/2/4/5 repay 9%; postgraduate loans repay 6%.
+// Student-loan and tax-year figures are maintained in basepay-financial-rules.js.
 const STUDENT_LOAN_PLANS = window.BASEPAY_FINANCIAL_RULES.studentLoanPlans;
 let state = null;
 
@@ -1535,9 +1535,9 @@ function monthlyPaymentFor(principal, aprPct, termMonths){
  return principal * r / (1-Math.pow(1+r,-termMonths));
 }
 
-function isaAllowanceLeft(){ return Math.max(0, 20000-state.isaYearContributed); }
-function juniorAllowanceLeft(){ return Math.max(0, 9000-state.juniorYearContributed); }
-function lisaAllowanceLeft(){ return Math.max(0, 4000-state.lisaYearContributed); }
+function isaAllowanceLeft(){ return Math.max(0, window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult-state.isaYearContributed); }
+function juniorAllowanceLeft(){ return Math.max(0, window.BASEPAY_FINANCIAL_RULES.isaAllowances.junior-state.juniorYearContributed); }
+function lisaAllowanceLeft(){ return Math.max(0, window.BASEPAY_FINANCIAL_RULES.isaAllowances.lifetime-state.lisaYearContributed); }
 
 function tradeCapActive(){ return !state.lessonsCompleted.includes(8); }
 function tradeCapAmount(){ return 50; }
@@ -2976,7 +2976,7 @@ function renderBankSavings(){
 function renderBankISAs(){
  const allowLeft = isaAllowanceLeft();
  let html = `<div class="section-title"><h2>ISA allowance this tax year</h2></div>
-  <div class="card tight"><div class="progress-bar"><div style="width:${(state.isaYearContributed/20000*100).toFixed(1)}%"></div></div>
+  <div class="card tight"><div class="progress-bar"><div style="width:${(state.isaYearContributed/window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult*100).toFixed(1)}%"></div></div>
   <div class="faint" style="margin-top:6px;">${fmt(state.isaYearContributed)} of £20,000 used${state.mode==='youth'?' (adult allowance — n/a until 18)':''}</div></div>`;
 
  if(state.mode==='youth'){
@@ -3872,15 +3872,15 @@ function renderISATrackerTool(){
  const adultUsed = state.isaYearContributed;
  return `<p class="faint">ISA allowance figures checked for the ${window.BASEPAY_FINANCIAL_RULES.taxYear} tax year. Allowances and eligibility can change.</p><div class="card">
   <h4>Adult ISA allowance (combined)</h4>
-  <div class="progress-bar cyan"><div style="width:${Math.min(100,adultUsed/20000*100)}%"></div></div>
-  <div class="faint" style="margin:6px 0 14px 0;">${fmt(adultUsed)} of £20,000 used this tax year</div>
+  <div class="progress-bar cyan"><div style="width:${Math.min(100,adultUsed/window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult*100)}%"></div></div>
+  <div class="faint" style="margin:6px 0 14px 0;">${fmt(adultUsed)} of £${window.BASEPAY_FINANCIAL_RULES.isaAllowances.adult.toLocaleString('en-GB')} used this tax year</div>
   <div class="card-row"><span class="muted">Cash ISA</span><span>${fmt(state.isa.cash.balance)}</span></div>
   <div class="card-row"><span class="muted">Stocks & Shares ISA</span><span>${fmt(state.isa.stocks.balance+totalInvestmentsValue('isaStocks'))}</span></div>
   <div class="card-row"><span class="muted">Lifetime ISA</span><span>${fmt(state.isa.lifetime.balance)}</span></div>
   <div class="card-row"><span class="muted">Innovative Finance ISA</span><span>${fmt(state.isa.innovative.balance + state.isa.innovative.loans.reduce((s,l)=>s+(l.defaulted?0:l.amount),0))}</span></div>
   <h4 style="margin-top:16px;">Junior ISA allowance</h4>
-  <div class="progress-bar purple"><div style="width:${Math.min(100,state.juniorYearContributed/9000*100)}%"></div></div>
-  <div class="faint" style="margin-top:6px;">${fmt(state.juniorYearContributed)} of £9,000 used</div>
+  <div class="progress-bar purple"><div style="width:${Math.min(100,state.juniorYearContributed/window.BASEPAY_FINANCIAL_RULES.isaAllowances.junior*100)}%"></div></div>
+  <div class="faint" style="margin-top:6px;">${fmt(state.juniorYearContributed)} of £${window.BASEPAY_FINANCIAL_RULES.isaAllowances.junior.toLocaleString('en-GB')} used</div>
  </div>`;
 }
 function renderGrowthTool(){
