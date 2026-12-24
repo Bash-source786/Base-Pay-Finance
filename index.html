@@ -1675,6 +1675,7 @@ function processBNPLInstalments(){
     state.cash-=inst;p.remaining=Math.max(0,Number(p.remaining)-inst);paid++;
    }else{
     p.missedCount=(Number(p.missedCount)||0)+1;
+    state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1;
     state.cash-=5;missed++;
     addNews('crash','Missed a BNPL instalment — a £5 fee applies and it can hurt your credit score.');
    }
@@ -1746,7 +1747,7 @@ function payday(){
   const minPay = Math.max(25, c.balance*0.03);
   const pay = Math.min(minPay, c.balance);
   if(state.cash + bankOf().od >= pay){ state.cash -= pay; c.balance -= pay; creditPaymentMade=true; }
-  else { c.missed=(c.missed||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
+  else { c.missed=(c.missed||0)+1; state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
   if(c.balance<=0.5){ c.balance=0; }
  }
  // personal loan
@@ -1757,7 +1758,7 @@ function payday(){
    const principalPortion = l.monthlyPayment - interest;
    if(state.cash + bankOf().od >= l.monthlyPayment){
     state.cash -= l.monthlyPayment; l.balance -= principalPortion; l.remainingMonths--; creditPaymentMade=true;
-   } else { l.missed=(l.missed||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
+   } else { l.missed=(l.missed||0)+1; state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
    if(l.balance<0) l.balance=0;
   }
  }
@@ -1772,7 +1773,7 @@ function payday(){
    const interest = pr.mortgageBalance*(pr.apr/100/12);
    const principalPortion = pr.monthlyPayment-interest;
    if(state.cash + bankOf().od >=pr.monthlyPayment){ state.cash-=pr.monthlyPayment; pr.mortgageBalance-=principalPortion; creditPaymentMade=true; }
-   else { pr.missedCount=(Number(pr.missedCount)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
+   else { pr.missedCount=(Number(pr.missedCount)||0)+1; state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
    if(pr.mortgageBalance<1) pr.mortgageBalance=0;
   }
  });
@@ -1814,9 +1815,11 @@ function recalcCreditScore(onTimePayment=false){
   s+=util<0.3?0.6:(util<0.7?0:-1.2);
  }
  // Apply each newly recorded missed payment once; counters are cumulative.
- const missed=(Number(state.credit.card?.missed)||0)+(Number(state.credit.loan?.missed)||0)
+ const recordedMisses=(Number(state.credit.totalMissedPayments)||0);
+ const productMisses=(Number(state.credit.card?.missed)||0)+(Number(state.credit.loan?.missed)||0)
   +(Array.isArray(state.credit.bnpl)?state.credit.bnpl.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0)
   +(Array.isArray(state.properties)?state.properties.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0);
+ const missed=Math.max(recordedMisses,productMisses);
  const scoredMissed=Math.max(0,Number(state.credit.scoredMissedPayments)||0);
  const newMissed=Math.max(0,missed-scoredMissed);
  s-=newMissed*25;
