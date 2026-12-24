@@ -827,6 +827,7 @@ img,svg,video,canvas,iframe{max-width:100%}
     <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
     <p class="muted">Pick up where you left off or start a new simulation in an empty file. Each file saves separately to your account.</p>
     <div id="save-files-list" class="mode-cards"></div>
+    <div id="save-files-recovery" class="card faint hide" role="status" aria-live="polite"></div>
   </section>
   <div class="mode-select hide" id="mode-selection">
     <button type="button" id="back-to-save-files" class="btn ghost hide" onclick="showSaveFiles()">← Back to save files</button>
@@ -4072,6 +4073,23 @@ function formatSaveDate(value){
  const date=new Date(value);
  return value && Number.isFinite(date.getTime()) ? 'Saved '+date.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Saved progress';
 }
+function renderCloudSaveRecovery(){
+ const el=document.getElementById('save-files-recovery');
+ if(!el)return;
+ const backup=window.BasePayCloud?.getConflictBackup?.();
+ if(!backup){el.classList.add('hide');el.innerHTML='';return;}
+ const mode=backup.mode==='adult'?'Adult':'Youth';
+ el.classList.remove('hide');
+ el.innerHTML='<strong>Local recovery copy available</strong><p>Your device has a newer unsaved '+mode+' Mode copy from Day '+Number(backup.day)+' (Save file '+(Number(backup.sourceSlot)+1)+'). The cloud version has been kept separately. Choose which version to keep.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" onclick="restoreCloudSaveRecovery()">Restore this device&#39;s copy</button><button type="button" class="btn ghost" onclick="discardCloudSaveRecovery()">Keep the cloud copy</button></div>';
+}
+async function restoreCloudSaveRecovery(){
+ try{await window.BasePayCloud.keepConflictBackup();renderCloudSaveRecovery();await showSaveFiles();}
+ catch(error){toast(error.message||'Could not restore the local save.','warn');}
+}
+function discardCloudSaveRecovery(){
+ try{window.BasePayCloud.discardConflictBackup();renderCloudSaveRecovery();}
+ catch(error){toast(error.message||'Could not discard the local save.','warn');}
+}
 function basepayLoadAccountFiles(slots){
  basepayClearForSignOut();
  const landing = document.getElementById('landing');
@@ -4084,6 +4102,7 @@ function basepayLoadAccountFiles(slots){
    <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
+ renderCloudSaveRecovery();
  document.getElementById('save-files-title').focus();
 }
 async function showSaveFiles(){
