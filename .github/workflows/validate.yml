@@ -39,7 +39,7 @@ jobs:
               raise SystemExit('No inline application scripts were checked')
           print(f'Checked {checked} inline application script(s)')
           PY
-      - name: Check standalone tool scripts and key calculations
+      - name: Check standalone tool scripts and shared financial rules
         run: |
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
@@ -57,15 +57,19 @@ jobs:
           isa = pathlib.Path('isa-guide.html').read_text()
           assert 'First Time Buyer ISA' in isa and 'April 2029' in isa, '2029 First Time Buyer ISA update missing'
           plan = pathlib.Path('plan5-estimator.html').read_text()
-          rules = pathlib.Path('basepay-financial-rules.js').read_text()\n          calculator = pathlib.Path('basepay-calculators.js').read_text()\n          assert '2083.33' in rules and 'Math.floor' in calculator, 'Plan 5 threshold and whole-pound rounding must live in shared rules/calculator code'
+          rules = pathlib.Path('basepay-financial-rules.js').read_text()
+          calculator = pathlib.Path('basepay-calculators.js').read_text()
+          assert '2083.33' in rules and 'Math.floor' in calculator, 'Plan 5 threshold and whole-pound rounding must live in shared rules/calculator code'
           app = pathlib.Path('index.html').read_text()
-          for plan in ['plan1','plan2','plan4','plan5','postgraduate']:
-              assert f'{plan}:' in app, f'Student-loan repayment plan {plan} is missing'
+          for plan_id in ['plan1','plan2','plan4','plan5','postgraduate']:
+              assert plan_id in rules, f'Student-loan repayment plan {plan_id} is missing from shared rules'
+          assert 'window.BASEPAY_FINANCIAL_RULES.studentLoanPlans' in app, 'Simulator must consume shared student-loan rules'
           assert 'setStudentLoanPlan(this.value)' in app and 'studentLoanPlan' in app, 'Student-loan plan selector is not wired'
           assert 'Plan 2 student loan (estimate)' not in app, 'Payslip must display the selected repayment plan'
-          minimum = pathlib.Path('minimum-wage-checker.html').read_text()
           for rate in ['12.71','10.85','8.00','13.21','11.27','8.31']:
-              assert rate in minimum, f'Minimum wage rate {rate} missing'
+              assert rate in rules, f'Minimum wage rate {rate} missing from shared rules'
+          assert 'aria-live="polite"' in plan and 'role="alert"' in plan, 'Plan 5 results and validation errors need accessible announcements'
+          assert 'Details: assumptions and calculation' in plan and 'not financial advice' in plan, 'Plan 5 assumptions and educational status must be visible'
           print('Standalone tool scripts, shared financial rules and accessibility hooks passed')
           PY
       - name: Build Cloudflare Pages output
@@ -177,6 +181,8 @@ jobs:
         run: node scripts/test-guest-mode-saves.mjs
       - name: Test 2026/27 student-loan calculations
         run: node scripts/test-student-loan-plans.mjs
+      - name: Test Plan 5, minimum wage and payslip calculators
+        run: node scripts/test-plan5-estimator.mjs
       - name: Test Lifetime ISA withdrawal rules
         run: node scripts/test-lisa-withdrawals.mjs
       - name: Test Supabase migration history and database security
