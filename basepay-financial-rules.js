@@ -4,7 +4,8 @@
   'use strict';
   root.BASEPAY_FINANCIAL_RULES = Object.freeze({
     taxYear: '2026/27',
-    lastReviewed: '24 December 2026',\n    lastReviewedISO: '2026-12-24',
+    lastReviewed: '24 December 2026',
+    lastReviewedISO: '2026-12-24',
     sources: Object.freeze({
       studentLoans: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
       minimumWage: 'https://www.gov.uk/national-minimum-wage-rates',
