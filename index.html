@@ -4025,6 +4025,9 @@ async function startGame(mode){
 }
 function resumeGame(saved){
  trackAnalytics('simulator_resumed');
+ // Preserve the former Plan 2 calculation for existing saves; new adult saves default to Plan 5.
+ if(!saved.studentLoanPlan) saved.studentLoanPlan=saved.studentLoan?'plan2':'plan5';
+ if(!STUDENT_LOAN_PLANS[saved.studentLoanPlan]) saved.studentLoanPlan='plan5';
  state = saved;
  document.getElementById('landing').classList.add('hide');
  document.getElementById('app').classList.remove('hide');
