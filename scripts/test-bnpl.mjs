@@ -92,7 +92,7 @@ assert.equal(onePaidOneMissedState.credit.bnpl[0].missedCount, 1);
 
 const completedState = {
   cash: 200,
-  day: 31,
+  day: 45,
   credit: { bnpl: [{ total: 100, instalments: 3, remaining: 100, dueDay: 15, missedCount: 0 }] },
 };
 const completed = makeSandbox(completedState);
