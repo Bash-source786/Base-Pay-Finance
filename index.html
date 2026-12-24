@@ -818,10 +818,10 @@ img,svg,video,canvas,iframe{max-width:100%}
         <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
       </div>
     </section>
-    <aside class="penny-home-intro" role="note" aria-label="Meet Penny, the BasePay mascot">
-      <img src="/assets/penny.svg" alt="Penny, the BasePay mascot" width="48" height="48" fetchpriority="high">
-      <span><strong>Meet Penny</strong><span class="penny-home-description">Your BasePay mascot, here to make learning about money a little more welcoming.</span></span>
-    </aside>
+    <button class="penny-home-intro" type="button" onclick="openPennyFromLanding()" aria-label="Open Penny AI chat">
+      <img src="/assets/penny.svg" alt="" width="48" height="48" fetchpriority="high">
+      <span><strong>Ask Penny</strong><span class="penny-home-description">Your built-in guide to money and the simulator.</span></span>
+    </button>
   </main>
   <section class="save-files hide" id="save-files">
     <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
@@ -894,6 +894,7 @@ img,svg,video,canvas,iframe{max-width:100%}
     <div class="tabpanel" id="tab-tools"></div>
     <div class="tabpanel" id="tab-news"></div>
     <div class="tabpanel" id="tab-awards"></div>
+    <div class="tabpanel" id="tab-penny"></div>
   </main>
   <footer class="footer-note">
     <p>BasePay is an educational simulation. It is not financial advice.</p>
@@ -1332,6 +1333,7 @@ function iconSVG(name, size=18){
   medal:'<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1.2 9 5-3 5 3-1.2-9"/>',home:'<path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/>',
   graduation:'<path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c4 3 8 3 12 0v-5m4-2v7"/>',bank:'<path d="m3 10 9-6 9 6M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18"/>',
   credit:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>',calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/>',
+  chat:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/>,
   news:'<path d="M4 4h14v16H4z"/><path d="M8 8h6m-6 4h6m-6 4h3m7-10v14"/>',trophy:'<path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',
   lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',gift:'<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 6h20v3H2zM12 6v15m0-15H8a2 2 0 1 1 2-2l2 2Zm0 0h4a2 2 0 1 0-2-2l-2 2Z"/>',
   sparkles:'<path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Zm7 11 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8L19 14Z"/>',x:'<path d="m18 6-12 12M6 6l12 12"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
@@ -2338,7 +2340,7 @@ function svgGauge(value,max,color,size,sub){
 const TABS = [
  {id:'home', label:'Home', ic:'home'}, {id:'learn', label:'Learn', ic:'graduation'}, {id:'missions', label:'Missions', ic:'compass'}, {id:'bank', label:'Bank', ic:'bank'}, 
  {id:'invest', label:'Invest', ic:'chart'}, {id:'property', label:'Property', ic:'house'}, {id:'credit', label:'Credit', ic:'credit'},
- {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'}, 
+ {id:'tools', label:'Budget & Money Tools', ic:'calculator'}, {id:'news', label:'News', ic:'news'}, {id:'awards', label:'Awards', ic:'trophy'}, {id:'penny', label:'Penny AI', ic:'chat'}, 
 ];
 const MOBILE_PRIMARY_TABS = ['home','learn','missions','tools'];
 let currentTab='home';
@@ -2380,6 +2382,7 @@ function switchTab(id){
  if(appMain) appMain.scrollTop=0;
 }
 function renderAll(){
+ document.documentElement.dataset.basepayMode = state.mode;
  document.getElementById('pill-day').textContent = 'Day '+state.day;
  document.getElementById('pill-cash').textContent = fmt(state.cash) + (state.cash<0?' (overdrawn)':'');
  document.getElementById('pill-cash').className = 'pill ' + (state.cash<0?'':'cash');
@@ -2400,6 +2403,7 @@ function renderTab(id){
  else if(id==='tools') renderTools();
  else if(id==='news') renderNews();
  else if(id==='awards') renderAwards();
+ else if(id==='penny') window.renderPennyChat?.();
  const panel=document.getElementById('tab-'+id);
  const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
  panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Under 18':'18+'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
@@ -2431,6 +2435,10 @@ function goToBankTab(){ closeModal(); switchTab('bank'); }
 function goToTools(){ closeModal(); goToBudgetTool(); }
 function goToPropertyTab(){ closeModal(); switchTab('property'); }
 function goToNewsTab(){ closeModal(); switchTab('news'); }
+function openPennyFromLanding(){
+ if(state){ switchTab('penny'); document.getElementById('app-main')?.focus({preventScroll:true}); return; }
+ startGame('youth').then(()=>{ if(state){ switchTab('penny'); document.getElementById('app-main')?.focus({preventScroll:true}); } });
+}
 
 function youthNextStep(){
  const done = id => state.lessonsCompleted.includes(id);
@@ -4158,6 +4166,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <script src="/basepay-review-fixes.js" defer></script>
 <script src="/basepay-challenges.js" defer></script>
 <script src="/penny.js" defer></script>
+<script src="/penny-chat.js" defer></script>
 </body>
 </html>
 
