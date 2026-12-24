@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 
 const completion = readFileSync("basepay-completion.js", "utf8");
 const review = readFileSync("basepay-review-fixes.js", "utf8");
@@ -7,12 +8,11 @@ const html = readFileSync("index.html", "utf8");
 
 const scenarioBlock = completion.match(/const scenarioData=(\{[\s\S]*?\n\});/);
 assert.ok(scenarioBlock, "Completion must own the canonical scenario data.");
-const scenarioContext = {};
-new Function("context", `with (context) { const scenarioData = ${scenarioBlock[1]}; context.scenarioData = scenarioData; }`)(scenarioContext);
+const scenarioData = vm.runInNewContext(`(${scenarioBlock[1]})`);
 
-assert.deepEqual(Object.keys(scenarioContext.scenarioData.youth).sort(), ["allowance", "parttime"]);
-assert.deepEqual(Object.keys(scenarioContext.scenarioData.adult).sort(), ["employed", "student"]);
-for (const [mode, scenarios] of Object.entries(scenarioContext.scenarioData)) {
+assert.deepEqual(Object.keys(scenarioData.youth).sort(), ["allowance", "parttime"]);
+assert.deepEqual(Object.keys(scenarioData.adult).sort(), ["employed", "student"]);
+for (const [mode, scenarios] of Object.entries(scenarioData)) {
   for (const [key, scenario] of Object.entries(scenarios)) {
     assert.ok(Number.isFinite(scenario.income) && scenario.income >= 0, `${mode}/${key} must have a valid monthly income.`);
     assert.ok(Number.isFinite(scenario.cash) && scenario.cash >= 0, `${mode}/${key} must have a valid starting balance.`);
@@ -26,7 +26,8 @@ assert.match(completion, /save\.startScenario=key;save\.cash=scenario\.cash;save
 assert.doesNotMatch(review, /window\.BasePayScenarioOptions\s*=/, "Review fixes must not redefine scenario data.");
 assert.doesNotMatch(review, /startGame\s*=\s*async\s+function/, "Review fixes must not wrap the scenario start handler a second time.");
 assert.doesNotMatch(review, /bp-start-scenario/, "Review fixes must not inject a second, conflicting scenario picker.");
-assert.match(review, /save\.studentLoanPlan\s*=\s*'plan5'/, "The independent student-loan default must remain.");
+assert.doesNotMatch(review, /defaultState\\s*=\\s*function/, "Review fixes must not wrap defaultState a second time.");
+assert.match(readFileSync("index.html", "utf8"), /studentLoanPlan:\\x27plan5\\x27/, "The base state must own the default student-loan plan.");
 assert.equal((html.match(/src="\/basepay-completion\.js"/g) || []).length, 1, "Completion logic must load exactly once.");
 assert.equal((html.match(/src="\/basepay-review-fixes\.js"/g) || []).length, 1, "Review fixes must load exactly once.");
 
