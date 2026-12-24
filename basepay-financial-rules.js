@@ -28,7 +28,8 @@
       rate: 0.09,
       payrollRounding: 'down-to-whole-pound'
     }),
-    isaAllowances: Object.freeze({ adult: 20000, junior: 9000, lifetime: 4000 }),\n    incomeTax: Object.freeze({
+    isaAllowances: Object.freeze({ adult: 20000, junior: 9000, lifetime: 4000 }),
+    incomeTax: Object.freeze({
       standardPersonalAllowance: 12570,
       basicRateUpperThreshold: 50270,
       higherRateThreshold: 125140,
