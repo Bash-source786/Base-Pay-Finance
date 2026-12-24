@@ -1442,13 +1442,7 @@ const SECTOR_NEWS = {
 const ADULT_MONTHLY_GROSS = 2800;
 const YOUTH_MONTHLY_INCOME = 160; // Default illustrative scenario; player starting scenarios can be added without changing existing saves.
 // HMRC 2026/27 annual repayment thresholds. Plan 1/2/4/5 repay 9%; postgraduate loans repay 6%.
-const STUDENT_LOAN_PLANS = {
- plan1: {label:'Plan 1', threshold:26900, rate:0.09},
- plan2: {label:'Plan 2', threshold:29385, rate:0.09},
- plan4: {label:'Plan 4 (Scotland)', threshold:33795, rate:0.09},
- plan5: {label:'Plan 5', threshold:25000, rate:0.09},
- postgraduate: {label:'Postgraduate Loan', threshold:21000, rate:0.06},
-};
+const STUDENT_LOAN_PLANS = window.BASEPAY_FINANCIAL_RULES.studentLoanPlans;
 let state = null;
 
 function defaultState(mode){
