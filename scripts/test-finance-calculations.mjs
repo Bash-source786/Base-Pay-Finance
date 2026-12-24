@@ -106,7 +106,7 @@ const netWorth = runInNewContext(
 );
 close(netWorth(), 9950, "net worth includes ISA principal and excludes defaulted/sold IFISA loan parts");
 
-const scoreSource = extractFunction(html, "recalcCreditScore", "\n/* ---------------- TRADING */");
+const scoreSource = extractFunction(html, "recalcCreditScore", "\n/* ---------------- TRADING ---------------- */");
 const scoreState = {
   day: 30,
   applications: [],
@@ -262,7 +262,7 @@ overpayMortgage(1, 700);
 assert.equal(mortgageState.cash, 300);
 assert.equal(mortgageState.properties[0].mortgageBalance, 0);
 
-const paydaySource = extractFunction(html, "payday", "\n/* ---------------- CREDIT SCORE */");
+const paydaySource = extractFunction(html, "payday", "\n/* ---------------- CREDIT SCORE ---------------- */");
 function paydayState(employeePct) {
   return {
     mode: "adult", day: 30, monthlyGross: 2800, studentLoan: false, studentLoanPlan: "plan5", budget: null, cash: 0,
