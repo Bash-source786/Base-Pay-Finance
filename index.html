@@ -1831,10 +1831,13 @@ function recalcCreditScore(onTimePayment=false){
 /* ---------------- TRADING ---------------- */
 function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
 function buyAsset(assetId, wrapper, amount){
+ if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('Adult investment accounts are only available in Adult Mode.','warn');return;}
+ const a=assetById(assetId);
+ if(!a||!Number.isFinite(priceOf(assetId))||priceOf(assetId)<=0){toast('Choose a valid investment.','warn');return;}
  amount = Number(amount);
  if(!amount || amount<=0){ toast('Enter an amount to invest.','warn'); return; }
  if(tradeCapActive() && amount>tradeCapAmount()){ toast(`Trade size capped at £${tradeCapAmount()} until 'Diversification Basics' is complete.`,'warn'); return; }
- const a = assetById(assetId);
  if(state.shariah && (a.conventional)){ toast('This holding is filtered out in Shariah-compliant mode.','warn'); return; }
  let source;
  if(wrapper==='gia'){ if(state.cash<amount){toast('Not enough cash.','warn'); return;} state.cash-=amount; }
@@ -1848,6 +1851,8 @@ function buyAsset(assetId, wrapper, amount){
  toast(`Bought £${amount.toLocaleString()} of ${a.name}.`);
 }
 function sellAsset(assetId, wrapper, amount){
+ if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('Adult investment accounts are only available in Adult Mode.','warn');return;}
  const h = state.investments.find(x=>x.assetId===assetId && x.wrapper===wrapper);
  if(!h || h.units<=0){ toast('No holding to sell.','warn'); return; }
  const price = priceOf(assetId);
@@ -1899,12 +1904,16 @@ function withdrawPremiumBonds(amount){ amount=Number(amount); if(!amount||amount
 
 /* ---------------- ISAs ---------------- */
 function depositCashISA(amount){
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa.cash.balance+=amount; state.isaYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositStocksISA(amount){
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
@@ -1914,12 +1923,15 @@ function depositJuniorCashISA(amount){ depositJuniorAccount(amount,'juniorCash')
 function depositJuniorStocksISA(amount){ depositJuniorAccount(amount,'juniorStocks'); }
 function depositJuniorISA(amount){ depositJuniorCashISA(amount); }
 function depositJuniorAccount(amount,account){
+ if(!['juniorCash','juniorStocks'].includes(account)){toast('Choose a valid Junior ISA account.','warn');return;}
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>juniorAllowanceLeft()){toast(`Only £${juniorAllowanceLeft().toLocaleString()} of Junior ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositLISA(amount){
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>lisaAllowanceLeft()){toast(`Only £${lisaAllowanceLeft().toLocaleString()} of LISA allowance left this tax year (max £4,000).`,'warn'); return;}
@@ -1931,6 +1943,7 @@ function depositLISA(amount){
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
 function withdrawLISA(amount, reason, homePrice, hasMortgage){
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in Adult Mode.','warn');return;}
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
  if(reason==='first-home'){
@@ -1960,16 +1973,22 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
  saveState(); renderAll();
 }
 function withdrawCashISA(amount){
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.cash.balance){toast('Enter an amount available in your Cash ISA.','warn');return;}
  state.isa.cash.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function withdrawStocksISA(amount){
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.stocks.balance){toast('Enter an amount available as uninvested Stocks & Shares ISA cash.','warn');return;}
  state.isa.stocks.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function buyIFISALoan(amount){
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
@@ -1981,6 +2000,8 @@ function buyIFISALoan(amount){
  toast(`Funded a peer-to-peer loan part at an advertised ${yieldPct.toFixed(1)}% — remember, higher yield means real default risk.`);
 }
 function sellIFISALoan(id){
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+
  const loan=state.isa.innovative.loans.find(l=>l.id===id);
  if(!loan||loan.defaulted||loan.sold){toast('This loan part is no longer available to sell.','warn');return;}
  const principal=Number(loan.amount)||0;
@@ -1991,13 +2012,22 @@ function sellIFISALoan(id){
  toast(`Sold the loan part and returned ${fmt(principal)} to your Innovative Finance ISA cash balance.`);
 }
 function withdrawIFISA(amount){
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount); if(!Number.isFinite(amount)||amount<=0||amount>state.isa.innovative.balance){toast('Enter an amount available in your Innovative Finance ISA cash balance.','warn'); return;}
  state.isa.innovative.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 
 /* ---------------- PENSION ---------------- */
-function setPensionPct(pct){ state.pension.employeePct=Number(pct); saveState(); renderAll(); }
+function setPensionPct(pct){
+ if(!adultToolsAvailable()){toast('Pension tools are only available in Adult Mode.','warn');return;}
+ pct=Number(pct);
+ if(!Number.isFinite(pct)||pct<0||pct>20){toast('Choose a pension contribution between 0% and 20%.','warn');return;}
+ state.pension.employeePct=pct;saveState();renderAll();
+}
 function pensionTopUp(amount){
+ if(!adultToolsAvailable()){toast('Pension accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  const relief = amount*0.25;
