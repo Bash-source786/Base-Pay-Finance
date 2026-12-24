@@ -269,7 +269,7 @@
       if (isNew && slots[slot]) {
         throw new Error('This file was started on another device. Your progress here could not be uploaded.');
       }
-      if (!isNew && !force && stableStringify(slots[slot]) !== stableStringify(session.slots[slot])) {
+      if (!isNew && !(force && attempt === 0) && stableStringify(slots[slot]) !== stableStringify(session.slots[slot])) {
         throw new Error('This save file changed on another device. Reload the latest cloud copy before saving again to avoid overwriting progress.');
       }
       slots[slot] = save;
