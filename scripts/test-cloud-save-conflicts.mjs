@@ -117,6 +117,21 @@ await newFileConflict.cloud.activate(user, newFileConflict.client);
 await newFileConflict.cloud.keepConflictBackup();
 assert.equal(newFileConflict.db.row.save_data.slots[1].cash, 150, "Explicit recovery should restore the preserved new file.");
 
+const discard = makeCloud({
+  save_data: { version: 2, slots: [original, null, null] },
+  updated_at: "2026-12-21T00:00:00.000Z",
+});
+await discard.cloud.activate(user, discard.client);
+discard.cloud.selectFile(0);
+discard.db.row.save_data.slots[0] = remoteChange;
+discard.db.row.updated_at = "2026-12-21T00:01:00.000Z";
+discard.cloud.enqueue(localChange);
+await discard.cloud.flush();
+assert.ok(discard.cloud.getConflictBackup(), "The local version must be preserved before the user chooses the cloud copy.");
+await discard.cloud.discardConflictBackup();
+assert.equal(discard.cloud.getConflictBackup(), null);
+assert.equal(discard.cloud.selectFile(0).cash, 200, "Choosing the cloud copy must reload the latest remote state.");
+
 const reorderedKeys = makeCloud({
   save_data: { version: 2, slots: [original, null, null] },
   updated_at: "2026-12-21T00:00:00.000Z",
