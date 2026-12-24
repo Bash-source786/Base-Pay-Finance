@@ -1,0 +1,1 @@
+grant select on public.basepay_dilemma_votes to authenticated;
