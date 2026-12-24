@@ -2110,8 +2110,8 @@ function applyLoan(amount, termMonths){
  if(!creditGateOK()){ toast("Complete 'How Interest Really Works' and 'Credit Scores Explained' first.",'warn'); return; }
  if(state.credit.loan){ toast('You already have an active loan.','warn'); return; }
  amount=Number(amount); termMonths=Number(termMonths);
- if(!Number.isFinite(amount)||amount<=0){toast('Enter a personal loan amount greater than £0.','warn');return;}
- if(!Number.isInteger(termMonths)||termMonths<=0){toast('Enter a whole-number loan term of at least 1 month.','warn');return;}
+ if(!Number.isFinite(amount)||amount<=0||amount>50000){toast('Enter a personal loan amount from £0.01 to £50,000.','warn');return;}
+ if(!Number.isInteger(termMonths)||termMonths<6||termMonths>60){toast('Choose a whole-number loan term between 6 and 60 months.','warn');return;}
  const tier = creditTierFor(state.credit.score);
  const monthlyPayment = monthlyPaymentFor(amount, tier.loanApr, termMonths);
  state.credit.loan = {principal:amount, balance:amount, apr:tier.loanApr, termMonths, remainingMonths:termMonths, monthlyPayment, missed:0};
@@ -2124,7 +2124,7 @@ function applyLoan(amount, termMonths){
 function payLoanExtra(amount){
  if(!adultToolsAvailable()) return;
  amount=Number(amount);
- if(!state.credit.loan||!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!state.credit.loan||!Number.isFinite(amount)||amount<=0||amount>state.cash||amount>state.credit.loan.balance){toast('Enter an amount no greater than your available cash or outstanding loan balance.','warn'); return;}
  state.cash-=amount; state.credit.loan.balance-=amount;
  if(state.credit.loan.balance<=0){ state.credit.loan.balance=0; state.credit.loan.remainingMonths=0; }
  saveState(); renderAll();
@@ -2148,8 +2148,8 @@ function propertyGateOK(){ return adultToolsAvailable() && state.lessonsComplete
 function buyProperty(listingId, depositPct, termYears){
  if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (Adult Mode only).",'warn'); return; }
  depositPct=Number(depositPct); termYears=Number(termYears);
- if(!Number.isFinite(depositPct)||depositPct<0||depositPct>100){toast('Deposit percentage must be between 0% and 100%.','warn');return;}
- if(!Number.isFinite(termYears)||termYears<=0){toast('Enter a valid mortgage term greater than 0 years.','warn');return;}
+ if(!Number.isFinite(depositPct)||depositPct<5||depositPct>100){toast('Deposit percentage must be between 5% and 100%.','warn');return;}
+ if(!Number.isInteger(termYears)||termYears<5||termYears>40){toast('Choose a whole-number mortgage term between 5 and 40 years.','warn');return;}
  const listing = PROPERTY_LISTINGS.find(l=>l.id===listingId);
  if(!listing){toast('Choose a valid property listing.','warn');return;}
  const deposit = listing.price*(depositPct/100);
@@ -2167,7 +2167,7 @@ function overpayMortgage(propId, amount){
  if(!adultToolsAvailable()) return;
  amount=Number(amount);
  const p = state.properties.find(x=>x.id===propId);
- if(!p||!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!p||!Number.isFinite(amount)||amount<=0||amount>state.cash||amount>p.mortgageBalance){toast('Enter an amount no greater than your available cash or outstanding mortgage balance.','warn'); return;}
  state.cash-=amount; p.mortgageBalance=Math.max(0,p.mortgageBalance-amount);
  if(p.mortgageBalance===0) checkAchievements();
  saveState(); renderAll();
@@ -3721,8 +3721,8 @@ function renderProperty(){
    <div class="card-row"><b>${l.name}</b><span class="faint">${l.location}</span></div>
    <div class="card-row"><span class="muted">Price</span><span>${fmt(l.price)}</span></div>
    <div class="inline-field" style="margin-top:8px;">
-    <div class="field"><label for="dep-${l.id}">Deposit %</label><input type="number" id="dep-${l.id}" value="15"></div>
-    <div class="field"><label for="term-${l.id}">Term (years)</label><input type="number" id="term-${l.id}" value="25"></div>
+    <div class="field"><label for="dep-${l.id}">Deposit %</label><input type="number" id="dep-${l.id}" min="5" max="100" step="1" value="15"></div>
+    <div class="field"><label for="term-${l.id}">Term (years)</label><input type="number" id="term-${l.id}" min="5" max="40" step="1" value="25"></div>
    </div>
    <button class="btn primary block" onclick="buyPropertyUI('${l.id}')">Get mortgage & buy</button>
   </div>`;
@@ -3792,8 +3792,8 @@ function renderCredit(){
     <div class="inline-field" style="margin-top:8px;"><div class="field"><label for="loan-extra">Extra payment</label><input type="number" id="loan-extra"></div><button class="btn primary" onclick="payLoanExtra(document.getElementById('loan-extra').value)">Pay extra</button></div>
    ` : `
     <div class="inline-field">
-     <div class="field"><label for="loan-amt">Amount</label><input type="number" id="loan-amt" value="1000"></div>
-     <div class="field"><label for="loan-term">Term (months)</label><input type="number" id="loan-term" value="24"></div>
+     <div class="field"><label for="loan-amt">Amount</label><input type="number" id="loan-amt" min="0.01" max="50000" step="0.01" value="1000"></div>
+     <div class="field"><label for="loan-term">Term (months)</label><input type="number" id="loan-term" min="6" max="60" step="1" value="24"></div>
     </div>
     <button class="btn primary block" ${gateOK?'':'disabled'} onclick="applyLoan(document.getElementById('loan-amt').value, Number(document.getElementById('loan-term').value))">Apply at ${tier.loanApr}% APR</button>`}
   </div>
