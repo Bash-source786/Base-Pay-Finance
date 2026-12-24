@@ -86,7 +86,7 @@ const netWorthState = {
       { amount: 1300, defaulted: false, sold: true },
     ] },
   },
-  fixedTerm: { amount: 800 },
+  fixedTerm: { balance: 800 },
   credit: { card: { balance: 200 }, loan: { balance: 300 }, bnpl: [{ remaining: 50 }] },
   properties: [{ value: 2000, mortgageBalance: 1000 }],
   investments: [],
@@ -209,10 +209,6 @@ youthState.mode = "adult";
 buyAsset("not-a-real-asset", "invalid-wrapper", 50);
 assert.equal(youthState.investments.length, 0, "An invalid investment wrapper cannot create free holdings.");
 
-const payLoanExtra = runInNewContext(
-  "(" + extractFunction(html, "payLoanExtra", "\nfunction makeBNPLPurchase") + ")",
-  { ...shared, state: { mode: "adult", cash: 1000, credit: { loan: { balance: 500 } } }, adultToolsAvailable: () => true },
-);
 const loanState = { mode: "adult", cash: 1000, credit: { loan: { balance: 500 } } };
 const payLoanExtraChecked = runInNewContext(
   "(" + extractFunction(html, "payLoanExtra", "\nfunction makeBNPLPurchase") + ")",
@@ -236,6 +232,25 @@ assert.equal(mortgageState.properties[0].mortgageBalance, 700);
 overpayMortgage(1, 700);
 assert.equal(mortgageState.cash, 300);
 assert.equal(mortgageState.properties[0].mortgageBalance, 0);
+
+const loanApplicationState = { mode: "adult", credit: { loan: null }, cash: 1000, applications: [], day: 1 };
+const applyLoan = runInNewContext(
+  "(" + extractFunction(html, "applyLoan", "\nfunction payLoanExtra") + ")",
+  { state: loanApplicationState, creditGateOK: () => true, toast: () => {}, saveState: () => {}, renderAll: () => {}, creditTierFor: () => ({ loanApr: 10 }), monthlyPaymentFor: () => 100 },
+);
+applyLoan(50001, 24);
+applyLoan(1000, 61);
+assert.equal(loanApplicationState.credit.loan, null, "Invalid loan amounts and terms must be rejected.");
+
+const propertyState = { mode: "adult", cash: 10000, credit: { score: 640 }, properties: [], day: 1 };
+const buyProperty = runInNewContext(
+  "(" + extractFunction(html, "buyProperty", "\nfunction overpayMortgage") + ")",
+  { state: propertyState, propertyGateOK: () => true, PROPERTY_LISTINGS: [{ id: "test", name: "Test home", price: 100000 }], creditTierFor: () => ({ mortgageApr: 5 }), monthlyPaymentFor: () => 500, toast: () => {}, saveState: () => {}, renderAll: () => {}, checkAchievements: () => {} },
+);
+buyProperty("test", 4, 25);
+buyProperty("test", 10, 41);
+assert.equal(propertyState.cash, 10000, "Invalid mortgage deposits and terms must not spend cash.");
+assert.equal(propertyState.properties.length, 0, "Invalid mortgage applications must not create a property.");
 
 const paydaySource = extractFunction(html, "payday", "\n/* ---------------- CREDIT SCORE */");
 function paydayState(employeePct) {
