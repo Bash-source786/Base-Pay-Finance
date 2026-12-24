@@ -43,6 +43,7 @@
   function safeBudgetRow(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const name = typeof value.name === 'string' ? value.name.trim().slice(0, 50) : '';
+    if (!name) return null;
     const validFrequency = Object.prototype.hasOwnProperty.call(frequency, value.frequency);
     return {
       name,
