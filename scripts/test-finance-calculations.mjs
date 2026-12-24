@@ -23,10 +23,10 @@ function close(actual, expected, label) {
   assert.ok(Math.abs(actual - expected) < 0.000001, label + ": expected " + expected + ", received " + actual);
 }
 
-let payslip = computePAYE(33_600, true);
+let payslip = computePAYE(33_600, false);
 close(payslip.incomeTax, 4_206, "£33,600 income tax");
 close(payslip.ni, 1_682.4, "£33,600 National Insurance");
-close(payslip.studentLoan, 379.35, "£33,600 Plan 2 repayment");
+close(payslip.studentLoan, 0, "student-loan repayment is applied by the selected-plan wrapper");
 close(payslip.personalAllowance, 12_570, "standard Personal Allowance");
 
 payslip = computePAYE(100_000, false);
@@ -58,22 +58,6 @@ close(noPension.taxRelief, 0, "zero contribution receives no relief");
 const invalidPension = reliefAtSourceContribution(2_800, 16);
 close(invalidPension.employeeGross, 0, "invalid contribution rate is rejected");
 
-const applyLoanRepayment = runInNewContext(
-  "(" + extractFunction(html, "applyLoanRepayment", "\nfunction payday") + ")",
-);
-const missedLoan = applyLoanRepayment(1_000, 12, 100, 50);
-close(missedLoan.balance, 1_010, "loan interest accrues after a missed repayment");
-close(missedLoan.payment, 0, "missed repayment does not reduce principal");
-assert.equal(missedLoan.missed, true);
-const paidLoan = applyLoanRepayment(1_000, 12, 100, 100);
-close(paidLoan.balance, 910, "paid instalment covers interest then principal");
-close(paidLoan.payment, 100, "scheduled instalment is collected");
-assert.equal(paidLoan.missed, false);
-const finalLoanPayment = applyLoanRepayment(1_000, 12, 2_000, 2_000);
-close(finalLoanPayment.balance, 0, "final loan instalment is capped at amount owed");
-close(finalLoanPayment.payment, 1_010, "final loan payment does not overcharge");
-const invalidLoanRate = applyLoanRepayment(1_000, -1, 100, 100);
-assert.equal(invalidLoanRate.missed, true, "invalid loan APR is rejected");
 
 const debtState = {
   cash: -100,
@@ -116,7 +100,7 @@ const youthRecordCreditPaymentMonth = runInNewContext(
 youthRecordCreditPaymentMonth(1, 1);
 assert.equal(youthCreditState.credit.score, null, "Youth Mode has no credit score before age 18");
 
-const bnplProcessorSource = extractFunction(html, "processBNPLInstalments", "\nfunction applyLoanRepayment");
+const bnplProcessorSource = extractFunction(html, "processBNPLInstalments", "\nfunction payday");
 const bnplPaidState = {
   day: 10,
   cash: 100,
