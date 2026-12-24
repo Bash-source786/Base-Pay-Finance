@@ -1440,14 +1440,21 @@ const SECTOR_NEWS = {
 /* ---------------- STATE ---------------- */
 const ADULT_MONTHLY_GROSS = 2800;
 const YOUTH_MONTHLY_INCOME = 160; // Default illustrative scenario; player starting scenarios can be added without changing existing saves.
-const PLAN_2_ANNUAL_THRESHOLD = 29385;
+// HMRC 2026/27 annual repayment thresholds. Plan 1/2/4/5 repay 9%; postgraduate loans repay 6%.
+const STUDENT_LOAN_PLANS = {
+ plan1: {label:'Plan 1', threshold:26900, rate:0.09},
+ plan2: {label:'Plan 2', threshold:29385, rate:0.09},
+ plan4: {label:'Plan 4 (Scotland)', threshold:33795, rate:0.09},
+ plan5: {label:'Plan 5', threshold:25000, rate:0.09},
+ postgraduate: {label:'Postgraduate Loan', threshold:21000, rate:0.06},
+};
 let state = null;
 
 function defaultState(mode){
  const assetPrices = {}; ASSETS.forEach(a=>assetPrices[a.id]=a.price);
  return {
   mode: mode, day:1, taxYearStartDay:1, cash: mode==='youth'?160:900, xp:0,
-  studentLoan:false, electoralRoll:false, shariah:false,
+  studentLoan:false, studentLoanPlan:'plan5', electoralRoll:false, shariah:false,
   lessonsCompleted:[], lessonCheckpoints:[], freePlay:false, freePlayAnnounced:false,
   bankId:'nimbus', budget:null,
   savings:{balance:0}, fixedTerm:null, premiumBonds:{balance:0, wins:[]},
@@ -1496,7 +1503,7 @@ function wipeState(){
 }
 
 /* ---------------- CALCULATIONS ---------------- */
-function computePAYE(annualGross, hasStudentLoan){
+function computePAYE(annualGross, hasStudentLoan, planId = 'plan5'){
  const PA=12570, BASIC=50270, HIGHER=125140;
  let tax=0;
  if(annualGross>PA) tax += (Math.min(annualGross,BASIC)-PA)*0.20;
@@ -1506,7 +1513,10 @@ function computePAYE(annualGross, hasStudentLoan){
  if(annualGross>PA) ni += (Math.min(annualGross,BASIC)-PA)*0.08;
  if(annualGross>BASIC) ni += (annualGross-BASIC)*0.02;
  let sl=0;
- if(hasStudentLoan) sl=Math.max(0, annualGross-PLAN_2_ANNUAL_THRESHOLD)*0.09;
+ if(hasStudentLoan){
+  const plan = STUDENT_LOAN_PLANS[planId] || STUDENT_LOAN_PLANS.plan5;
+  sl = Math.max(0, annualGross-plan.threshold)*plan.rate;
+ }
  return {incomeTax:tax, ni:ni, studentLoan:sl};
 }
 function creditTierFor(score){
@@ -1650,7 +1660,7 @@ function payday(){
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
  if(state.mode==='adult'){
   const annual = gross*12;
-  const p = computePAYE(annual, state.studentLoan);
+  const p = computePAYE(annual, state.studentLoan, state.studentLoanPlan);
   incomeTax = p.incomeTax/12; ni = p.ni/12; sl = Math.round(p.studentLoan/12*100)/100;
   pensionEmployee = gross * (state.pension.employeePct/100);
   pensionEmployer = pensionEmployee>0 ? gross * 0.03 : 0;
@@ -1659,7 +1669,7 @@ function payday(){
  }
  const bankFee = state.mode==='adult' ? bankOf().fee : 0;
  let netPay = gross - incomeTax - ni - sl - pensionEmployee - bankFee;
- state.lastPayslip = {gross, incomeTax, ni, sl, pensionEmployee, pensionEmployeePct:state.mode==='adult'?state.pension.employeePct:0, pensionEmployer, pensionRelief, bankFee, netPay, day:state.day};
+ state.lastPayslip = {gross, incomeTax, ni, sl, studentLoanPlan:state.studentLoan?state.studentLoanPlan:null, pensionEmployee, pensionEmployeePct:state.mode==='adult'?state.pension.employeePct:0, pensionEmployer, pensionRelief, bankFee, netPay, day:state.day};
 
  if(state.budget){
   const growthAmt = netPay * (state.budget.growth/100);
@@ -2636,8 +2646,9 @@ function renderHome(){
   </div>` : ''}
   <div class="section-title"><h2 id="home-settings-title" tabindex="-1">Settings</h2></div>
   <div class="card">
-   ${state.mode==='adult'? `<div class="toggle-row"><span id="plan-2-label">I have a Plan 2 student loan</span><label class="switch"><input type="checkbox" aria-labelledby="plan-2-label" aria-describedby="plan-2-help" ${state.studentLoan?'checked':''} onchange="toggleStudentLoan()"><span class="slider-el"></span></label></div>
-   <p id="plan-2-help" class="faint">Applies from your next payday. The April 2026 threshold is ${fmt(PLAN_2_ANNUAL_THRESHOLD)} a year. BasePay shows the estimate to the penny. UK payroll rounds down to whole pounds.</p>` : ''}
+   ${state.mode==='adult'? '<div class="toggle-row"><span id="student-loan-label">I have a student loan</span><label class="switch"><input type="checkbox" aria-labelledby="student-loan-label" '+(state.studentLoan?'checked':'')+' onchange="toggleStudentLoan()"><span class="slider-el"></span></label></div>'+
+   '<div class="field" style="margin-top:10px"><label for="student-loan-plan">Repayment plan</label><select id="student-loan-plan" onchange="setStudentLoanPlan(this.value)" '+(state.studentLoan?'':'disabled')+'>'+Object.entries(STUDENT_LOAN_PLANS).map(([id,plan])=>'<option value="'+id+'" '+((state.studentLoanPlan||'plan5')===id?'selected':'')+'>'+plan.label+'</option>').join('')+'</select></div>'+
+   '<p id="student-loan-help" class="faint">'+(function(){const plan=STUDENT_LOAN_PLANS[state.studentLoanPlan]||STUDENT_LOAN_PLANS.plan5;return plan.label+': '+fmt(plan.threshold)+' annual threshold, '+Math.round(plan.rate*100)+'% repayment rate for 2026/27. BasePay shows an annualised estimate to the penny; actual payroll deductions use pay-period thresholds and round down to whole pounds.'})()+'</p>' : ''}
    ${window.BasePayCloud?.userId()
      ? '<button type="button" class="btn" onclick="showSaveFiles()">Switch save file</button>'
      : '<button type="button" class="btn" onclick="confirmResetGuestProgress()">Reset guest progress</button>'}
@@ -2653,7 +2664,7 @@ function renderPayslipCard(){
   <div class="payslip-row"><span>Gross pay</span><span>${fmt2(p.gross)}</span></div>
   <div class="payslip-row deduction"><span>Income Tax</span><span>-${fmt2(p.incomeTax)}</span></div>
   <div class="payslip-row deduction"><span>National Insurance (8%/2%)</span><span>-${fmt2(p.ni)}</span></div>
-  ${p.sl>0?`<div class="payslip-row deduction"><span>Plan 2 student loan (estimate)</span><span>-${fmt2(p.sl)}</span></div>`:''}
+  ${p.sl>0?`<div class="payslip-row deduction"><span>${STUDENT_LOAN_PLANS[p.studentLoanPlan]?.label||'Student loan'} (estimate)</span><span>-${fmt2(p.sl)}</span></div>`:''}
   <div class="payslip-row deduction"><span>Employee pension contribution (${p.pensionEmployeePct ?? Math.round(p.pensionEmployee/p.gross*100)}%)</span><span>-${fmt2(p.pensionEmployee)}</span></div>
   ${p.bankFee>0?`<div class="payslip-row deduction"><span>Bank fee</span><span>-${fmt2(p.bankFee)}</span></div>`:''}
   <div class="payslip-row total"><span>Net (take-home) pay</span><span>${fmt2(p.netPay)}</span></div>
@@ -2662,7 +2673,15 @@ function renderPayslipCard(){
 }
 function toggleStudentLoan(){
  state.studentLoan=!state.studentLoan;
+ if(!STUDENT_LOAN_PLANS[state.studentLoanPlan]) state.studentLoanPlan='plan5';
  saveState();
+ renderAll();
+}
+function setStudentLoanPlan(plan){
+ if(!Object.prototype.hasOwnProperty.call(STUDENT_LOAN_PLANS,plan)) return;
+ state.studentLoanPlan=plan;
+ saveState();
+ renderAll();
 }
 function confirmResetGuestProgress(){
  openModal(`<button type="button" class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
