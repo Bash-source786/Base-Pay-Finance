@@ -325,6 +325,7 @@
 
   function logout() {
     guest = false;
+    if (account?.pending) saveConflictBackup(account);
     clearTimeout(account?.timer);
     account = null;
     status('');
