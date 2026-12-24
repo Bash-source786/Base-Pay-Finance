@@ -291,6 +291,7 @@
       if (session === account) {
         if (error?.message?.includes('changed on another device')) {
           const preserved = saveConflictBackup(session);
+          if (preserved) session.pending = null;
           status(preserved
             ? error.message + ' A local recovery copy has been kept in this browser.'
             : error.message + ' The local copy could not be preserved. Keep this page open and do not sign out or refresh.',
