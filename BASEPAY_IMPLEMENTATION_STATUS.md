@@ -20,7 +20,7 @@ This status file records what has actually been committed and what still needs l
 ### Simulator and accuracy
 - New youth saves start at £160; existing saved balances are preserved.
 - Starting scenario picker: pocket money, part-time work, working and university. Adult monthly gross is scenario-specific and remains explicitly simulated.
-- Student-loan selector supports Plans 1, 2, 4, 5 and postgraduate; 2026/27 thresholds are displayed. Plan 5 is the default for new England starters, with the option to change it.
+- Adult-mode student-loan selector supports Plans 1, 2, 4, 5 and postgraduate loans using the published 2026/27 annual thresholds and 9% / 6% repayment rates. Plan 5 is selected by default when the learner enables student-loan repayments; the selector can be changed to match their actual plan. The payslip labels the selected plan and clearly distinguishes BasePay's annualised estimate from payroll-period rounding.
 - 2026 minimum-wage rates are shown in the app with official guidance.
 - Under-18 overdraft simulator tab is hidden and overdraft availability is labelled unavailable in Youth mode.
 - Junior Cash and Junior Stocks & Shares ISAs have separate balances, deposits and investment wrappers while sharing the £9,000 annual allowance. At 18, each matures into its matching adult ISA type.
