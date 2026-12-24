@@ -7,6 +7,7 @@
   const legacyGuestKey = 'basepayGuestSave:v1';
   const guestKeyFor = mode => 'basepayGuestSave:' + (mode === 'adult' ? 'adult' : 'youth') + ':v1';
   const restartKey = 'basepayGuestRestart:v1';
+  const conflictKey = 'basepayCloudConflict:v1:';
   const slotCount = 3;
   const emptySlots = () => Array(slotCount).fill(null);
   const isSave = save => ['adult', 'youth'].includes(save?.mode)
@@ -94,6 +95,81 @@
       localStorage.setItem('basepayAccountSave:' + session.userId, JSON.stringify({version: 2, slots}));
     } catch (_) {}
   }
+
+  function readConflictBackup(userId) {
+    try {
+      const value = JSON.parse(localStorage.getItem(conflictKey + userId) ?? 'null');
+      if (value?.version !== 1 || !Number.isInteger(value.sourceSlot)
+        || value.sourceSlot < 0 || value.sourceSlot >= slotCount || !isSave(value.save)) return null;
+      return value;
+    } catch (_) { return null; }
+  }
+
+  function saveConflictBackup(session) {
+    if (!session?.pending || !Number.isInteger(session.slot)) return false;
+    try {
+      localStorage.setItem(conflictKey + session.userId, JSON.stringify({
+        version: 1,
+        sourceSlot: session.slot,
+        save: structuredClone(session.pending),
+        createdAt: new Date().toISOString()
+      }));
+      session.conflictBackupSaved = true;
+      return true;
+    } catch (_) {
+      session.conflictBackupSaved = false;
+      return false;
+    }
+  }
+
+  function getConflictBackup() {
+    const backup = account ? readConflictBackup(account.userId) : null;
+    return backup ? {
+      sourceSlot: backup.sourceSlot,
+      mode: backup.save.mode,
+      day: Number(backup.save.day),
+      lessonsCompleted: Array.isArray(backup.save.lessonsCompleted) ? backup.save.lessonsCompleted.length : 0,
+      createdAt: backup.createdAt
+    } : null;
+  }
+
+  async function keepConflictBackup() {
+    const session = account;
+    if (!session) throw new Error('Sign in to restore this local save.');
+    const backup = readConflictBackup(session.userId);
+    if (!backup) throw new Error('No valid local recovery copy was found.');
+    if (session.pending) {
+      // The newest in-memory state is the one the user explicitly chose to recover.
+      saveConflictBackup(session);
+      session.pending = null;
+      clearTimeout(session.timer);
+    }
+    const latest = readConflictBackup(session.userId);
+    if (!latest) throw new Error('No valid local recovery copy was found.');
+    const slots = await writeFile(session, latest.sourceSlot, latest.save, false, true);
+    if (session !== account || !slots) throw new Error('Your session changed before the recovery copy could be saved.');
+    session.slots = slots;
+    cache(session, slots);
+    localStorage.removeItem(conflictKey + session.userId);
+    session.conflictBackupSaved = false;
+    status('Local recovery copy restored to cloud ✓');
+    return slots;
+  }
+
+  async function discardConflictBackup() {
+    const session = account;
+    if (!session) throw new Error('Sign in to manage this local recovery copy.');
+    const {slots} = await readFiles(session);
+    if (session !== account) throw new Error('Your session changed.');
+    session.slots = slots;
+    cache(session, slots);
+    clearTimeout(session.timer);
+    session.pending = null;
+    localStorage.removeItem(conflictKey + session.userId);
+    session.conflictBackupSaved = false;
+    status('Local recovery copy discarded. The latest cloud save has been reloaded.');
+    return slots;
+  }
   async function activate(user, client) {
     logout();
     const session = {userId: user.id, client, slots: emptySlots(), slot: null, pending: null, timer: null, writing: null};
@@ -133,11 +209,24 @@
     const session = account;
     const slot = session?.slot;
     if (!session || slot === null || session.slots[slot]) throw new Error('Choose an empty save file first.');
-    const slots = await writeFile(session, slot, save, true);
-    if (session !== account || !slots) throw new Error('Your session changed.');
-    session.slots = slots;
-    cache(session, slots);
-    status('Saved to cloud ✓');
+    try {
+      const slots = await writeFile(session, slot, save, true);
+      if (session !== account || !slots) throw new Error('Your session changed.');
+      session.slots = slots;
+      cache(session, slots);
+      status('Saved to cloud ✓');
+    } catch (error) {
+      if (session === account) {
+        session.pending = structuredClone(save);
+        const preserved = saveConflictBackup(session);
+        if (preserved) session.pending = null;
+        status(preserved
+          ? (error.message || 'Could not create the cloud save.') + ' A local recovery copy has been kept in this browser.'
+          : (error.message || 'Could not create the cloud save.') + ' Keep this page open; the local copy could not be preserved.',
+        true);
+      }
+      throw error;
+    }
   }
   function enqueue(save) {
     if (!save) return;
@@ -164,7 +253,13 @@
     clearTimeout(session.timer);
     session.timer = setTimeout(() => flush(session), 400);
   }
-  async function writeFile(session, slot, save, isNew) {
+  function stableStringify(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';
+  }
+
+  async function writeFile(session, slot, save, isNew, force = false) {
     const table = () => session.client.from('basepay_saves');
     // Apply this file to the latest row. A write to another file on a
     // different device must not be lost between this read and the update.
@@ -173,6 +268,9 @@
       if (session !== account) return null;
       if (isNew && slots[slot]) {
         throw new Error('This file was started on another device. Your progress here could not be uploaded.');
+      }
+      if (!isNew && !(force && attempt === 0) && stableStringify(slots[slot]) !== stableStringify(session.slots[slot])) {
+        throw new Error('This save file changed on another device. Reload the latest cloud copy before saving again to avoid overwriting progress.');
       }
       slots[slot] = save;
       const save_data = {version: 2, slots};
@@ -209,7 +307,18 @@
         session.timer = setTimeout(() => flush(session), 100);
       }
     }).catch(error => {
-      if (session === account) status(error.message || 'Could not save your progress. Please try again.', true);
+      if (session === account) {
+        if (error?.message?.includes('changed on another device')) {
+          const preserved = saveConflictBackup(session);
+          if (preserved) session.pending = null;
+          status(preserved
+            ? error.message + ' A local recovery copy has been kept in this browser.'
+            : error.message + ' The local copy could not be preserved. Keep this page open and do not sign out or refresh.',
+          true);
+        } else {
+          status(error.message || 'Could not save your progress. Please try again.', true);
+        }
+      }
     }).finally(() => { session.writing = null; });
     return session.writing;
   }
@@ -219,8 +328,24 @@
     for (let i = 0; i < 3 && session.pending; i++) await flush(session);
     if (session.pending) throw new Error('Your latest progress is waiting to upload. Check the save status and try again.');
   }
+  async function beforeSignOut() {
+    const session = account;
+    if (!session) return;
+    try {
+      await flushPending(session);
+    } catch (error) {
+      if (session.conflictBackupSaved) {
+        session.pending = null;
+        status('Your unsaved progress was preserved as a local recovery copy. Sign in again to restore it.', true);
+        return;
+      }
+      throw error;
+    }
+  }
+
   function logout() {
     guest = false;
+    if (account?.pending) saveConflictBackup(account);
     clearTimeout(account?.timer);
     account = null;
     status('');
@@ -229,7 +354,8 @@
     if (document.visibilityState === 'hidden') flush();
   });
   window.BasePayCloud = {
-    activate, activateGuest, enqueue, flush, beforeSignOut: flushPending, logout,
-    listFiles, selectFile, createFile, readGuestSave, resetGuest, takeGuestRestart, userId: () => account?.userId,
+    activate, activateGuest, enqueue, flush, beforeSignOut, logout,
+    listFiles, selectFile, createFile, readGuestSave, resetGuest, takeGuestRestart,
+    getConflictBackup, keepConflictBackup, discardConflictBackup, userId: () => account?.userId,
   };
 })();

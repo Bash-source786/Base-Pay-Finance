@@ -26,21 +26,49 @@
   }
 
   function readBudgets() {
-    const value = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+    const raw = localStorage.getItem(storageKey) ?? '{}';
+    if (raw.length > 100000) throw new Error('Saved budget is too large to read safely.');
+    const value = JSON.parse(raw);
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   }
 
+  function safeMoneyInput(value) {
+    if (typeof value !== 'string' && typeof value !== 'number') return '';
+    const text = String(value);
+    if (!/^\d{1,7}(?:\.\d{0,2})?$/.test(text)) return '';
+    const number = Number(text);
+    return Number.isFinite(number) && number <= 1000000 ? text : '';
+  }
+
+  function safeBudgetRow(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const name = typeof value.name === 'string' ? value.name.trim().slice(0, 50) : '';
+    if (!name) return null;
+    const validFrequency = Object.prototype.hasOwnProperty.call(frequency, value.frequency);
+    return {
+      name,
+      planned: safeMoneyInput(value.planned),
+      actual: safeMoneyInput(value.actual),
+      frequency: validFrequency ? value.frequency : 'monthly',
+      savingsGoal: value.savingsGoal === true
+    };
+  }
+
   function loadMonth(month) {
+    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) month = currentMonth();
     selectedMonth = month;
     dirty = false;
     let saved;
     try { saved = readBudgets()[month]; } catch (_) {}
+    const rows = Array.isArray(saved?.rows)
+      ? saved.rows.slice(0, 50).map(safeBudgetRow).filter(Boolean)
+      : starterCategories.map(name => ({ name, savingsGoal: name === 'Savings' }));
     draft = {
-      expected: saved?.expected ?? '',
-      received: saved?.received ?? '',
-      target: saved?.target ?? '',
-      alreadySaved: saved?.alreadySaved ?? '',
-      rows: Array.isArray(saved?.rows) ? saved.rows : starterCategories.map(name => ({ name, savingsGoal: name === 'Savings' }))
+      expected: safeMoneyInput(saved?.expected),
+      received: safeMoneyInput(saved?.received),
+      target: safeMoneyInput(saved?.target),
+      alreadySaved: safeMoneyInput(saved?.alreadySaved),
+      rows
     };
   }
 
@@ -269,6 +297,10 @@
     draft.rows.forEach(appendRow);
     refreshCategoryPicker();
     form.querySelector('.budget-add').onclick = () => {
+      if (draft.rows.length >= 50) {
+        status.textContent = 'You can add up to 50 budget categories.';
+        return;
+      }
       const name = categoryPicker.value;
       const row = { name, savingsGoal: name === 'Savings' };
       draft.rows.push(row);

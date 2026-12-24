@@ -827,6 +827,7 @@ img,svg,video,canvas,iframe{max-width:100%}
     <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
     <p class="muted">Pick up where you left off or start a new simulation in an empty file. Each file saves separately to your account.</p>
     <div id="save-files-list" class="mode-cards"></div>
+    <div id="save-files-recovery" class="card faint hide" role="status" aria-live="polite"></div>
   </section>
   <div class="mode-select hide" id="mode-selection">
     <button type="button" id="back-to-save-files" class="btn ghost hide" onclick="showSaveFiles()">← Back to save files</button>
@@ -1504,20 +1505,26 @@ function wipeState(){
 
 /* ---------------- CALCULATIONS ---------------- */
 function computePAYE(annualGross, hasStudentLoan, planId = 'plan5'){
- const PA=12570, BASIC=50270, HIGHER=125140;
- let tax=0;
- if(annualGross>PA) tax += (Math.min(annualGross,BASIC)-PA)*0.20;
- if(annualGross>BASIC) tax += (Math.min(annualGross,HIGHER)-BASIC)*0.40;
- if(annualGross>HIGHER) tax += (annualGross-HIGHER)*0.45;
- let ni=0;
- if(annualGross>PA) ni += (Math.min(annualGross,BASIC)-PA)*0.08;
- if(annualGross>BASIC) ni += (annualGross-BASIC)*0.02;
+ annualGross=Number(annualGross);
+ if(!Number.isFinite(annualGross)||annualGross<0)annualGross=0;
+ const STANDARD_PA=12570, BASIC_THRESHOLD=50270, HIGHER_THRESHOLD=125140;
+ const personalAllowance=Math.max(0,STANDARD_PA-Math.max(0,annualGross-100000)/2);
+ const taxableIncome=Math.max(0,annualGross-personalAllowance);
+ const basicRateBand=BASIC_THRESHOLD-STANDARD_PA;
+ const basicTaxable=Math.min(taxableIncome,basicRateBand);
+ const higherRateCeiling=Math.max(0,HIGHER_THRESHOLD-personalAllowance);
+ const higherTaxable=Math.min(Math.max(0,taxableIncome-basicRateBand),Math.max(0,higherRateCeiling-basicRateBand));
+ const additionalTaxable=Math.max(0,taxableIncome-higherRateCeiling);
+ const tax=basicTaxable*0.20+higherTaxable*0.40+additionalTaxable*0.45;
+ // Employee National Insurance uses its own thresholds; it is not tapered with the Personal Allowance.
+ const ni=Math.max(0,Math.min(annualGross,BASIC_THRESHOLD)-STANDARD_PA)*0.08
+  +Math.max(0,annualGross-BASIC_THRESHOLD)*0.02;
  let sl=0;
  if(hasStudentLoan){
-  const plan = STUDENT_LOAN_PLANS[planId] || STUDENT_LOAN_PLANS.plan5;
-  sl = Math.max(0, annualGross-plan.threshold)*plan.rate;
+  const plan=STUDENT_LOAN_PLANS[planId]||STUDENT_LOAN_PLANS.plan5;
+  sl=Math.max(0,annualGross-plan.threshold)*plan.rate;
  }
- return {incomeTax:tax, ni:ni, studentLoan:sl};
+ return {incomeTax:tax,ni,studentLoan:sl,personalAllowance};
 }
 function creditTierFor(score){
  if(score===null || score===undefined) return {label:'No score yet', cardApr:0, loanApr:0, mortgageApr:0, cardLimit:0};
@@ -1649,13 +1656,41 @@ function advanceDay(n){
   state.netWorthHistory.push({day:state.day, value: netWorth()});
   if(state.netWorthHistory.length>200) state.netWorthHistory.shift();
  }
- recalcCreditScore();
  checkAchievements();
  saveState();
  renderAll();
 }
 
+function processBNPLInstalments(){
+ if(!state.credit||!Array.isArray(state.credit.bnpl))return {paid:0,missed:0};
+ let paid=0,missed=0;
+ state.credit.bnpl.forEach(p=>{
+  const total=Number(p.total),remaining=Number(p.remaining),instalments=Number(p.instalments);
+  let dueDay=Number(p.dueDay),attempts=0;
+  if(!Number.isFinite(total)||total<=0||!Number.isFinite(remaining)||remaining<=0||!Number.isInteger(instalments)||instalments<2||instalments>6||!Number.isFinite(dueDay))return;
+  const instalment=total/instalments;
+  while(Number(p.remaining)>0.5&&dueDay<=state.day&&attempts<instalments){
+   const inst=Math.min(instalment,Number(p.remaining));
+   if(state.cash+bankOf().od>=inst){
+    state.cash-=inst;p.remaining=Math.max(0,Number(p.remaining)-inst);paid++;
+   }else{
+    p.missedCount=(Number(p.missedCount)||0)+1;
+    state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1;
+    state.cash-=5;missed++;
+    addNews('crash','Missed a BNPL instalment — a £5 fee applies and it can hurt your credit score.');
+   }
+   dueDay+=14;p.dueDay=dueDay;attempts++;
+  }
+  // If several instalments became overdue during a time-skip, retry any
+  // remaining balance on a fortnightly cadence rather than charging daily.
+  if(Number(p.remaining)>0.5&&attempts>=instalments&&dueDay<=state.day)p.dueDay=state.day+14;
+ });
+ state.credit.bnpl=state.credit.bnpl.filter(p=>Number(p.remaining)>0.5);
+ return {paid,missed};
+}
+
 function payday(){
+ let creditPaymentMade=false, creditPaymentMissed=false;
  const gross = state.mode==='adult' ? (Number(state.monthlyGross)||ADULT_MONTHLY_GROSS) : YOUTH_MONTHLY_INCOME;
  let incomeTax=0, ni=0, sl=0, pensionEmployee=0, pensionEmployer=0, pensionRelief=0;
  if(state.mode==='adult'){
@@ -1711,8 +1746,8 @@ function payday(){
   c.balance *= (1 + c.apr/100/12);
   const minPay = Math.max(25, c.balance*0.03);
   const pay = Math.min(minPay, c.balance);
-  if(state.cash + bankOf().od >= pay){ state.cash -= pay; c.balance -= pay; state.credit.onTimeStreak=(state.credit.onTimeStreak||0)+1; }
-  else { c.missed=(c.missed||0)+1; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
+  if(state.cash + bankOf().od >= pay){ state.cash -= pay; c.balance -= pay; creditPaymentMade=true; }
+  else { c.missed=(c.missed||0)+1; state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed credit card payment — this can hurt your credit score.`); }
   if(c.balance<=0.5){ c.balance=0; }
  }
  // personal loan
@@ -1722,28 +1757,23 @@ function payday(){
    const interest = l.balance*(l.apr/100/12);
    const principalPortion = l.monthlyPayment - interest;
    if(state.cash + bankOf().od >= l.monthlyPayment){
-    state.cash -= l.monthlyPayment; l.balance -= principalPortion; l.remainingMonths--;
-   } else { l.missed=(l.missed||0)+1; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
+    state.cash -= l.monthlyPayment; l.balance -= principalPortion; l.remainingMonths--; creditPaymentMade=true;
+   } else { l.missed=(l.missed||0)+1; state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a loan repayment — this can hurt your credit score.`); }
    if(l.balance<0) l.balance=0;
   }
  }
- // BNPL
- state.credit.bnpl.forEach(p=>{
-  if(p.remaining>0 && p.dueDay<=state.day){
-   const inst = p.total/p.instalments;
-   if(state.cash + bankOf().od >=inst){ state.cash-=inst; p.remaining-=inst; p.dueDay+=14; }
-   else { p.missedCount=(p.missedCount||0)+1; state.cash-= (p.remaining>0?5:0); addNews('crash','Missed a BNPL instalment — a fee applies and it can hurt your credit score.'); p.dueDay+=14; }
-  }
- });
- state.credit.bnpl = state.credit.bnpl.filter(p=>p.remaining>0.5);
+ // BNPL: process every due instalment, including when the simulator skips forward.
+ const bnplResult=processBNPLInstalments();
+ if(bnplResult.paid>0)creditPaymentMade=true;
+ if(bnplResult.missed>0){creditPaymentMissed=true;state.credit.onTimeStreak=0;}
 
  // mortgages
  state.properties.forEach(pr=>{
   if(pr.mortgageBalance>0){
    const interest = pr.mortgageBalance*(pr.apr/100/12);
    const principalPortion = pr.monthlyPayment-interest;
-   if(state.cash + bankOf().od >=pr.monthlyPayment){ state.cash-=pr.monthlyPayment; pr.mortgageBalance-=principalPortion; }
-   else { addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
+   if(state.cash + bankOf().od >=pr.monthlyPayment){ state.cash-=pr.monthlyPayment; pr.mortgageBalance-=principalPortion; creditPaymentMade=true; }
+   else { pr.missedCount=(Number(pr.missedCount)||0)+1; state.credit.totalMissedPayments=(Number(state.credit.totalMissedPayments)||0)+1; creditPaymentMissed=true; state.credit.onTimeStreak=0; addNews('crash', `Missed a mortgage payment on ${pr.name}.`); }
    if(pr.mortgageBalance<1) pr.mortgageBalance=0;
   }
  });
@@ -1767,36 +1797,60 @@ function payday(){
    }
   }
  });
+
+ if(creditPaymentMissed)state.credit.onTimeStreak=0;
+ else if(creditPaymentMade)state.credit.onTimeStreak=(Number(state.credit.onTimeStreak)||0)+1;
+ recalcCreditScore(creditPaymentMade&&!creditPaymentMissed);
 }
 
 /* ---------------- CREDIT SCORE ---------------- */
-function recalcCreditScore(){
- if(state.credit.score===null) return; // Youth Mode — no credit score until 18
- let s = state.credit.score;
- // utilisation
- if(state.credit.card && state.credit.card.limit>0){
-  const util = state.credit.card.balance/state.credit.card.limit;
-  s += util<0.3 ? 0.6 : (util<0.7? 0 : -1.2);
+function recalcCreditScore(onTimePayment=false){
+ if(state.credit.score===null||state.credit.score===undefined)return; // Youth Mode — no credit score until 18
+ if(Number(state.credit.lastScoreDay)===Number(state.day))return;
+ state.credit.lastScoreDay=Number(state.day)||0;
+ let s=(Number(state.credit.score)||0)+(Number(state.credit.scoreRemainder)||0);
+ // Utilisation is reviewed monthly, not every simulated day.
+ if(state.credit.card&&Number(state.credit.card.limit)>0){
+  const util=Number(state.credit.card.balance)/Number(state.credit.card.limit);
+  s+=util<0.3?0.6:(util<0.7?0:-1.2);
  }
- // missed payments
- const missed = (state.credit.card&&state.credit.card.missed||0) + (state.credit.loan&&state.credit.loan.missed||0) + state.credit.bnpl.reduce((a,p)=>a+(p.missedCount||0),0);
- s += (state.credit.onTimeStreak? 0.4:0);
- // recent applications (last 30 days)
- const recentApps = state.applications.filter(d=>state.day-d<=30).length;
- s -= recentApps>1 ? (recentApps-1)*1.5 : 0;
- // account age
- if(state.credit.firstProductDay){ s += Math.min(0.5, (state.day-state.credit.firstProductDay)/365 * 8); }
- s = Math.max(0, Math.min(999, Math.round(s)));
- state.credit.score = s;
+ // Apply each newly recorded missed payment once; counters are cumulative.
+ const recordedMisses=(Number(state.credit.totalMissedPayments)||0);
+ const productMisses=(Number(state.credit.card?.missed)||0)+(Number(state.credit.loan?.missed)||0)
+  +(Array.isArray(state.credit.bnpl)?state.credit.bnpl.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0)
+  +(Array.isArray(state.properties)?state.properties.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0);
+ const missed=Math.max(recordedMisses,productMisses);
+ state.credit.totalMissedPayments=missed;
+ const scoredMissed=Math.max(0,Number(state.credit.scoredMissedPayments)||0);
+ const newMissed=Math.max(0,missed-scoredMissed);
+ s-=newMissed*25;
+ state.credit.scoredMissedPayments=Math.max(scoredMissed,missed);
+ if(onTimePayment)s+=0.4;
+ // Recent applications are reviewed monthly.
+ const recentApps=(Array.isArray(state.applications)?state.applications:[]).filter(d=>state.day-d<=30).length;
+ s-=recentApps>1?(recentApps-1)*1.5:0;
+ // Account age contributes a capped total bonus, not a repeated daily/monthly bonus.
+ if(state.credit.firstProductDay){
+  const ageBonus=Math.max(0,Math.min(0.5,(state.day-state.credit.firstProductDay)/365*8));
+  const previousAgeBonus=Math.max(0,Number(state.credit.scoredAccountAgeBonus)||0);
+  s+=Math.max(0,ageBonus-previousAgeBonus);
+  state.credit.scoredAccountAgeBonus=Math.max(previousAgeBonus,ageBonus);
+ }
+ const bounded=Math.max(0,Math.min(999,s));
+ const rounded=Math.round(bounded);
+ state.credit.scoreRemainder=(bounded===0||bounded===999)?0:Number((bounded-rounded).toFixed(4));
+ state.credit.score=rounded;
 }
-
 /* ---------------- TRADING ---------------- */
 function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
 function buyAsset(assetId, wrapper, amount){
+ if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('Adult investment accounts are only available in Adult Mode.','warn');return;}
+ const a=assetById(assetId);
+ if(!a||!Number.isFinite(priceOf(assetId))||priceOf(assetId)<=0){toast('Choose a valid investment.','warn');return;}
  amount = Number(amount);
  if(!amount || amount<=0){ toast('Enter an amount to invest.','warn'); return; }
  if(tradeCapActive() && amount>tradeCapAmount()){ toast(`Trade size capped at £${tradeCapAmount()} until 'Diversification Basics' is complete.`,'warn'); return; }
- const a = assetById(assetId);
  if(state.shariah && (a.conventional)){ toast('This holding is filtered out in Shariah-compliant mode.','warn'); return; }
  let source;
  if(wrapper==='gia'){ if(state.cash<amount){toast('Not enough cash.','warn'); return;} state.cash-=amount; }
@@ -1810,6 +1864,8 @@ function buyAsset(assetId, wrapper, amount){
  toast(`Bought £${amount.toLocaleString()} of ${a.name}.`);
 }
 function sellAsset(assetId, wrapper, amount){
+ if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('Adult investment accounts are only available in Adult Mode.','warn');return;}
  const h = state.investments.find(x=>x.assetId===assetId && x.wrapper===wrapper);
  if(!h || h.units<=0){ toast('No holding to sell.','warn'); return; }
  const price = priceOf(assetId);
@@ -1861,12 +1917,16 @@ function withdrawPremiumBonds(amount){ amount=Number(amount); if(!amount||amount
 
 /* ---------------- ISAs ---------------- */
 function depositCashISA(amount){
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa.cash.balance+=amount; state.isaYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositStocksISA(amount){
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
@@ -1876,12 +1936,15 @@ function depositJuniorCashISA(amount){ depositJuniorAccount(amount,'juniorCash')
 function depositJuniorStocksISA(amount){ depositJuniorAccount(amount,'juniorStocks'); }
 function depositJuniorISA(amount){ depositJuniorCashISA(amount); }
 function depositJuniorAccount(amount,account){
+ if(!['juniorCash','juniorStocks'].includes(account)){toast('Choose a valid Junior ISA account.','warn');return;}
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>juniorAllowanceLeft()){toast(`Only £${juniorAllowanceLeft().toLocaleString()} of Junior ISA allowance left this tax year.`,'warn'); return;}
  state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositLISA(amount){
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>lisaAllowanceLeft()){toast(`Only £${lisaAllowanceLeft().toLocaleString()} of LISA allowance left this tax year (max £4,000).`,'warn'); return;}
@@ -1893,6 +1956,7 @@ function depositLISA(amount){
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
 function withdrawLISA(amount, reason, homePrice, hasMortgage){
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in Adult Mode.','warn');return;}
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
  if(reason==='first-home'){
@@ -1922,16 +1986,22 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
  saveState(); renderAll();
 }
 function withdrawCashISA(amount){
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.cash.balance){toast('Enter an amount available in your Cash ISA.','warn');return;}
  state.isa.cash.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function withdrawStocksISA(amount){
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.stocks.balance){toast('Enter an amount available as uninvested Stocks & Shares ISA cash.','warn');return;}
  state.isa.stocks.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function buyIFISALoan(amount){
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  if(amount>isaAllowanceLeft()){toast(`Only £${isaAllowanceLeft().toLocaleString()} of ISA allowance left this tax year.`,'warn'); return;}
@@ -1943,6 +2013,8 @@ function buyIFISALoan(amount){
  toast(`Funded a peer-to-peer loan part at an advertised ${yieldPct.toFixed(1)}% — remember, higher yield means real default risk.`);
 }
 function sellIFISALoan(id){
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+
  const loan=state.isa.innovative.loans.find(l=>l.id===id);
  if(!loan||loan.defaulted||loan.sold){toast('This loan part is no longer available to sell.','warn');return;}
  const principal=Number(loan.amount)||0;
@@ -1953,13 +2025,22 @@ function sellIFISALoan(id){
  toast(`Sold the loan part and returned ${fmt(principal)} to your Innovative Finance ISA cash balance.`);
 }
 function withdrawIFISA(amount){
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount); if(!Number.isFinite(amount)||amount<=0||amount>state.isa.innovative.balance){toast('Enter an amount available in your Innovative Finance ISA cash balance.','warn'); return;}
  state.isa.innovative.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 
 /* ---------------- PENSION ---------------- */
-function setPensionPct(pct){ state.pension.employeePct=Number(pct); saveState(); renderAll(); }
+function setPensionPct(pct){
+ if(!adultToolsAvailable()){toast('Pension tools are only available in Adult Mode.','warn');return;}
+ pct=Number(pct);
+ if(!Number.isFinite(pct)||pct<0||pct>20){toast('Choose a pension contribution between 0% and 20%.','warn');return;}
+ state.pension.employeePct=pct;saveState();renderAll();
+}
 function pensionTopUp(amount){
+ if(!adultToolsAvailable()){toast('Pension accounts are only available in Adult Mode.','warn');return;}
+
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
  const relief = amount*0.25;
@@ -2036,8 +2117,8 @@ function applyLoan(amount, termMonths){
  if(!creditGateOK()){ toast("Complete 'How Interest Really Works' and 'Credit Scores Explained' first.",'warn'); return; }
  if(state.credit.loan){ toast('You already have an active loan.','warn'); return; }
  amount=Number(amount); termMonths=Number(termMonths);
- if(!Number.isFinite(amount)||amount<=0){toast('Enter a personal loan amount greater than £0.','warn');return;}
- if(!Number.isInteger(termMonths)||termMonths<=0){toast('Enter a whole-number loan term of at least 1 month.','warn');return;}
+ if(!Number.isFinite(amount)||amount<=0||amount>50000){toast('Enter a personal loan amount from £0.01 to £50,000.','warn');return;}
+ if(!Number.isInteger(termMonths)||termMonths<6||termMonths>60){toast('Choose a whole-number loan term between 6 and 60 months.','warn');return;}
  const tier = creditTierFor(state.credit.score);
  const monthlyPayment = monthlyPaymentFor(amount, tier.loanApr, termMonths);
  state.credit.loan = {principal:amount, balance:amount, apr:tier.loanApr, termMonths, remainingMonths:termMonths, monthlyPayment, missed:0};
@@ -2050,7 +2131,7 @@ function applyLoan(amount, termMonths){
 function payLoanExtra(amount){
  if(!adultToolsAvailable()) return;
  amount=Number(amount);
- if(!state.credit.loan||!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!state.credit.loan||!Number.isFinite(amount)||amount<=0||amount>state.cash||amount>state.credit.loan.balance){toast('Enter an amount no greater than your available cash or outstanding loan balance.','warn'); return;}
  state.cash-=amount; state.credit.loan.balance-=amount;
  if(state.credit.loan.balance<=0){ state.credit.loan.balance=0; state.credit.loan.remainingMonths=0; }
  saveState(); renderAll();
@@ -2058,12 +2139,15 @@ function payLoanExtra(amount){
 function makeBNPLPurchase(total){
  if(!creditGateOK()){ toast("Complete 'How Interest Really Works' and 'Credit Scores Explained' first.",'warn'); return; }
  total=Number(total);
- if(!total||total<=0){toast('Enter a purchase amount.','warn'); return;}
- state.cash += total; // item acquired, value now in "cash-equivalent" for simplicity
- state.credit.bnpl.push({id:Date.now(), total, instalments:3, remaining:total, dueDay:state.day+14, missedCount:0});
- if(!state.credit.firstProductDay) state.credit.firstProductDay=state.day;
- saveState(); renderAll();
- toast(`BNPL purchase of £${total.toLocaleString()} split into 3 instalments.`);
+ if(!Number.isFinite(total)||total<=0||total>5000){toast('Enter a purchase amount from £0.01 to £5,000 for this simulation.','warn');return;}
+ if(!Array.isArray(state.credit.bnpl))state.credit.bnpl=[];
+ if(state.credit.bnpl.length>=5){toast('You can have up to five active simulated BNPL plans. Clear one before adding another.','warn');return;}
+ // Treat the purchase as consumption, not liquid cash. Record the liability without
+ // inflating the user's cash or emergency-fund balance.
+ state.credit.bnpl.push({id:Date.now(),total,instalments:3,remaining:total,dueDay:state.day+14,missedCount:0});
+ if(!state.credit.firstProductDay)state.credit.firstProductDay=state.day;
+ saveState();renderAll();
+ toast(`BNPL purchase of £${total.toLocaleString()} split into 3 instalments. Your cash balance is unchanged; the outstanding amount is recorded as debt.`);
 }
 
 /* ---------------- PROPERTY ---------------- */
@@ -2071,8 +2155,8 @@ function propertyGateOK(){ return adultToolsAvailable() && state.lessonsComplete
 function buyProperty(listingId, depositPct, termYears){
  if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (Adult Mode only).",'warn'); return; }
  depositPct=Number(depositPct); termYears=Number(termYears);
- if(!Number.isFinite(depositPct)||depositPct<0||depositPct>100){toast('Deposit percentage must be between 0% and 100%.','warn');return;}
- if(!Number.isFinite(termYears)||termYears<=0){toast('Enter a valid mortgage term greater than 0 years.','warn');return;}
+ if(!Number.isFinite(depositPct)||depositPct<5||depositPct>100){toast('Deposit percentage must be between 5% and 100%.','warn');return;}
+ if(!Number.isInteger(termYears)||termYears<5||termYears>40){toast('Choose a whole-number mortgage term between 5 and 40 years.','warn');return;}
  const listing = PROPERTY_LISTINGS.find(l=>l.id===listingId);
  if(!listing){toast('Choose a valid property listing.','warn');return;}
  const deposit = listing.price*(depositPct/100);
@@ -2090,7 +2174,7 @@ function overpayMortgage(propId, amount){
  if(!adultToolsAvailable()) return;
  amount=Number(amount);
  const p = state.properties.find(x=>x.id===propId);
- if(!p||!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
+ if(!p||!Number.isFinite(amount)||amount<=0||amount>state.cash||amount>p.mortgageBalance){toast('Enter an amount no greater than your available cash or outstanding mortgage balance.','warn'); return;}
  state.cash-=amount; p.mortgageBalance=Math.max(0,p.mortgageBalance-amount);
  if(p.mortgageBalance===0) checkAchievements();
  saveState(); renderAll();
@@ -3644,8 +3728,8 @@ function renderProperty(){
    <div class="card-row"><b>${l.name}</b><span class="faint">${l.location}</span></div>
    <div class="card-row"><span class="muted">Price</span><span>${fmt(l.price)}</span></div>
    <div class="inline-field" style="margin-top:8px;">
-    <div class="field"><label for="dep-${l.id}">Deposit %</label><input type="number" id="dep-${l.id}" value="15"></div>
-    <div class="field"><label for="term-${l.id}">Term (years)</label><input type="number" id="term-${l.id}" value="25"></div>
+    <div class="field"><label for="dep-${l.id}">Deposit %</label><input type="number" id="dep-${l.id}" min="5" max="100" step="1" value="15"></div>
+    <div class="field"><label for="term-${l.id}">Term (years)</label><input type="number" id="term-${l.id}" min="5" max="40" step="1" value="25"></div>
    </div>
    <button class="btn primary block" onclick="buyPropertyUI('${l.id}')">Get mortgage & buy</button>
   </div>`;
@@ -3715,15 +3799,15 @@ function renderCredit(){
     <div class="inline-field" style="margin-top:8px;"><div class="field"><label for="loan-extra">Extra payment</label><input type="number" id="loan-extra"></div><button class="btn primary" onclick="payLoanExtra(document.getElementById('loan-extra').value)">Pay extra</button></div>
    ` : `
     <div class="inline-field">
-     <div class="field"><label for="loan-amt">Amount</label><input type="number" id="loan-amt" value="1000"></div>
-     <div class="field"><label for="loan-term">Term (months)</label><input type="number" id="loan-term" value="24"></div>
+     <div class="field"><label for="loan-amt">Amount</label><input type="number" id="loan-amt" min="0.01" max="50000" step="0.01" value="1000"></div>
+     <div class="field"><label for="loan-term">Term (months)</label><input type="number" id="loan-term" min="6" max="60" step="1" value="24"></div>
     </div>
     <button class="btn primary block" ${gateOK?'':'disabled'} onclick="applyLoan(document.getElementById('loan-amt').value, Number(document.getElementById('loan-term').value))">Apply at ${tier.loanApr}% APR</button>`}
   </div>
 
   <div class="section-title"><h2>Buy Now Pay Later</h2></div>
   <div class="card">
-   <div class="inline-field"><div class="field"><label for="bnpl-amt">Purchase amount</label><input type="number" id="bnpl-amt" value="60"></div><button class="btn primary" ${gateOK?'':'disabled'} onclick="makeBNPLPurchase(document.getElementById('bnpl-amt').value)">Split into 3</button></div>
+   <div class="inline-field"><div class="field"><label for="bnpl-amt">Purchase amount</label><input type="number" id="bnpl-amt" min="0.01" max="5000" step="0.01" value="60"></div><button class="btn primary" ${gateOK?'':'disabled'} onclick="makeBNPLPurchase(document.getElementById('bnpl-amt').value)">Split into 3</button></div>
    ${state.credit.bnpl.map(p=>`<div class="card-row" style="margin-top:8px;"><span class="muted">Plan ${fmt(p.total)}</span><span>${fmt2(p.remaining)} left, next due day ${p.dueDay}</span></div>`).join('')}
   </div>
 
@@ -4049,6 +4133,23 @@ function formatSaveDate(value){
  const date=new Date(value);
  return value && Number.isFinite(date.getTime()) ? 'Saved '+date.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Saved progress';
 }
+function renderCloudSaveRecovery(){
+ const el=document.getElementById('save-files-recovery');
+ if(!el)return;
+ const backup=window.BasePayCloud?.getConflictBackup?.();
+ if(!backup){el.classList.add('hide');el.innerHTML='';return;}
+ const mode=backup.mode==='adult'?'Adult':'Youth';
+ el.classList.remove('hide');
+ el.innerHTML='<strong>Local recovery copy available</strong><p>Your device has a newer unsaved '+mode+' Mode copy from Day '+Number(backup.day)+' (Save file '+(Number(backup.sourceSlot)+1)+'). The cloud version has been kept separately. Choose which version to keep.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" onclick="restoreCloudSaveRecovery()">Restore this device&#39;s copy</button><button type="button" class="btn ghost" onclick="discardCloudSaveRecovery()">Keep the cloud copy</button></div>';
+}
+async function restoreCloudSaveRecovery(){
+ try{await window.BasePayCloud.keepConflictBackup();renderCloudSaveRecovery();await showSaveFiles();}
+ catch(error){toast(error.message||'Could not restore the local save.','warn');}
+}
+async function discardCloudSaveRecovery(){
+ try{await window.BasePayCloud.discardConflictBackup();renderCloudSaveRecovery();await showSaveFiles();}
+ catch(error){toast(error.message||'Could not discard the local save.','warn');}
+}
 function basepayLoadAccountFiles(slots){
  basepayClearForSignOut();
  const landing = document.getElementById('landing');
@@ -4061,6 +4162,7 @@ function basepayLoadAccountFiles(slots){
    <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
+ renderCloudSaveRecovery();
  document.getElementById('save-files-title').focus();
 }
 async function showSaveFiles(){

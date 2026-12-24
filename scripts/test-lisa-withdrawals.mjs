@@ -6,6 +6,7 @@ const match=html.match(/function withdrawLISA\(amount, reason, homePrice, hasMor
 assert.ok(match,"Lifetime ISA withdrawal function must exist.");
 const messages=[];
 const context={state:null,messages,toast(message){messages.push(message)},saveState(){},renderAll(){}};
+context.adultToolsAvailable=()=>context.state?.mode==='adult';
 vm.runInNewContext(match[0]+"\nglobalThis.run=withdrawLISA;",context);
 function scenario(homePrice,amount,reason="first-home"){
  const state={mode:"adult",day:400,lisaOpenedDay:1,properties:[],cash:100,isa:{lifetime:{balance:5000}}};

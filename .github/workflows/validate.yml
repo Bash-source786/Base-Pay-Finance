@@ -128,7 +128,7 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert 'basepay-shell-v24' in worker, 'Interface update must invalidate the previous offline shell'
+          assert 'basepay-shell-v25' in worker, 'Interface update must invalidate the previous offline shell'
           assert "fetch(request, { cache: 'no-cache' })" in worker, 'Static assets must refresh before using offline cache'
           assert "Cache-Control: no-cache, no-store, must-revalidate" in Path('_headers').read_text(), 'App shell must not be cached as stale HTML'
           redirects=Path('_redirects').read_text()
@@ -155,6 +155,16 @@ jobs:
         run: node scripts/test-lisa-withdrawals.mjs
       - name: Test Supabase migration history and database security
         run: node scripts/test-supabase-migration-history.mjs
+      - name: Test budget storage and input validation
+        run: node scripts/test-budget-storage.mjs
+      - name: Test Buy Now Pay Later calculations
+        run: node scripts/test-bnpl.mjs
+      - name: Test cloud save conflict recovery
+        run: node scripts/test-cloud-save-conflicts.mjs
+      - name: Test Daily Dilemma identity and RLS
+        run: node scripts/test-dilemma-voting.mjs
+      - name: Test financial calculations
+        run: node scripts/test-finance-calculations.mjs
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
