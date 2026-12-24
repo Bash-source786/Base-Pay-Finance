@@ -203,11 +203,24 @@
     const session = account;
     const slot = session?.slot;
     if (!session || slot === null || session.slots[slot]) throw new Error('Choose an empty save file first.');
-    const slots = await writeFile(session, slot, save, true);
-    if (session !== account || !slots) throw new Error('Your session changed.');
-    session.slots = slots;
-    cache(session, slots);
-    status('Saved to cloud ✓');
+    try {
+      const slots = await writeFile(session, slot, save, true);
+      if (session !== account || !slots) throw new Error('Your session changed.');
+      session.slots = slots;
+      cache(session, slots);
+      status('Saved to cloud ✓');
+    } catch (error) {
+      if (session === account) {
+        session.pending = structuredClone(save);
+        const preserved = saveConflictBackup(session);
+        if (preserved) session.pending = null;
+        status(preserved
+          ? (error.message || 'Could not create the cloud save.') + ' A local recovery copy has been kept in this browser.'
+          : (error.message || 'Could not create the cloud save.') + ' Keep this page open; the local copy could not be preserved.',
+        true);
+      }
+      throw error;
+    }
   }
   function enqueue(save) {
     if (!save) return;
