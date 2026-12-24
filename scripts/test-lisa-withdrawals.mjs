@@ -4,11 +4,12 @@ import assert from "node:assert/strict";
 const html=readFileSync("index.html","utf8");
 const match=html.match(/function withdrawLISA\(amount, reason, homePrice, hasMortgage\)\{[\s\S]*?\n\}/);
 assert.ok(match,"Lifetime ISA withdrawal function must exist.");
-const context={state:null,messages:[],toast(message){this.messages.push(message)},saveState(){},renderAll(){}};
+const messages=[];
+const context={state:null,messages,toast(message){messages.push(message)},saveState(){},renderAll(){}};
 vm.runInNewContext(match[0]+"\nglobalThis.run=withdrawLISA;",context);
 function scenario(homePrice,amount,reason="first-home"){
  const state={mode:"adult",day:400,lisaOpenedDay:1,properties:[],cash:100,isa:{lifetime:{balance:5000}}};
- context.state=state;context.messages=[];
+ context.state=state;messages.length=0;
  context.run(amount,reason,homePrice,true);
  return {state,messages:context.messages};
 }
@@ -20,7 +21,7 @@ result=scenario(500000,4000);
 assert.equal(result.state.isa.lifetime.balance,1000);
 assert.equal(result.state.cash,3300);
 assert.ok(result.messages[0].includes("20% withdrawal charge"));
-result=scenario(300000,400000);
+result=scenario(3000,3000);
 assert.equal(result.state.isa.lifetime.balance,5000);
 assert.equal(result.state.cash,100);
 assert.ok(result.messages[0].includes("less than the first-home purchase price"));
