@@ -153,6 +153,8 @@ jobs:
         run: node scripts/test-student-loan-plans.mjs
       - name: Test Lifetime ISA withdrawal rules
         run: node scripts/test-lisa-withdrawals.mjs
+      - name: Test Penny chat security and history
+        run: node scripts/test-penny-chat-security.mjs
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
