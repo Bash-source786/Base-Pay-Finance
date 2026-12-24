@@ -27,7 +27,7 @@
 (() => {
  const ids=['gross','tax','ni','loan','pension','other','actual'],form=document.getElementById('payslip-form'),error=document.getElementById('form-error');
  const money=v=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(v);
- document.getElementById('reviewed-date').textContent=window.BASEPAY_FINANCIAL_RULES.lastReviewed;
+ document.getElementById('reviewed-date').textContent=window.BASEPAY_FINANCIAL_RULES.lastReviewed;document.getElementById('reviewed-date').dateTime=window.BASEPAY_FINANCIAL_RULES.lastReviewedISO;
  function calculate(){
   const values=Object.fromEntries(ids.map(id=>[id,document.getElementById(id).value]));
   const result=window.BasePayCalculators.calculatePayslip(values);
