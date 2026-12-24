@@ -2,7 +2,10 @@
 -- Each authenticated user can access only their own save.
 create table if not exists public.basepay_saves (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  save_data jsonb not null,
+  save_data jsonb not null check (
+    jsonb_typeof(save_data) = 'object'
+    and octet_length(save_data::text) <= 2000000
+  ),
   updated_at timestamptz not null default now()
 );
 
