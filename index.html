@@ -4086,8 +4086,8 @@ async function restoreCloudSaveRecovery(){
  try{await window.BasePayCloud.keepConflictBackup();renderCloudSaveRecovery();await showSaveFiles();}
  catch(error){toast(error.message||'Could not restore the local save.','warn');}
 }
-function discardCloudSaveRecovery(){
- try{window.BasePayCloud.discardConflictBackup();renderCloudSaveRecovery();}
+async function discardCloudSaveRecovery(){
+ try{await window.BasePayCloud.discardConflictBackup();renderCloudSaveRecovery();await showSaveFiles();}
  catch(error){toast(error.message||'Could not discard the local save.','warn');}
 }
 function basepayLoadAccountFiles(slots){
