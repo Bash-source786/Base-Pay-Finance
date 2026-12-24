@@ -1,4 +1,4 @@
-# BasePay implementation status — 22 December 2026
+# BasePay implementation status — 24 December 2026
 
 This status file records what has actually been committed and what still needs live verification. It is not a claim that every browser journey has been manually tested.
 
@@ -33,7 +33,7 @@ This status file records what has actually been committed and what still needs l
 - Teacher one-page kit with class link, QR code and print layout.
 - Parent-to-child private challenge link and conversation prompts.
 - About, Terms, Contact, Accessibility and Changelog pages; footer and sitemap updated.
-- Cloudflare Pages build script now copies the new scripts, pages and redirects.
+- Cloudflare Workers static-asset build script copies the app scripts, pages and redirects into dist; the Worker serves static assets and the dated Daily Dilemma metadata route.
 
 ## Supabase changes already applied
 
@@ -44,9 +44,11 @@ This status file records what has actually been committed and what still needs l
 
 ## Automated validation
 
-- GitHub Actions run 163 completed successfully for the earlier feature set, including syntax, inline scripts, Cloudflare build output and completion-feature checks.
-- Subsequent Junior ISA account separation, Turn 18 transfer, Contact page and copy/icon refinements passed direct JavaScript and inline-page syntax checks.
-- The production build copy list, service-worker cache list and index script references were rechecked to include the new scripts and Contact page. A later Actions run is still desirable for the final commit.
+- The latest merged main commit `b58a06b35460d9e66c74994d1985247e3b2e1640` passed GitHub Actions validation.
+- The successful run checked every JavaScript file, inline application scripts, standalone calculator scripts, HTML IDs and local assets, responsive safeguards, the Cloudflare Worker static-asset build, separate Youth/Adult guest saves, all five 2026/27 student-loan calculations, Lifetime ISA withdrawal rules, Supabase migration source/security checks and completion-feature wiring.
+- The standalone Plan 5 estimator source uses the exact £2,083.33 monthly threshold and whole-pound payroll rounding.
+- The latest GitHub Pages build/deployment workflow completed successfully. The separate Cloudflare Workers workflow ran its credential check but skipped the actual Wrangler build/deploy steps because the GitHub repository does not have CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID configured. Cloudflare Workers Builds may also be connected directly in the Cloudflare dashboard; that external deployment cannot be confirmed from GitHub Actions alone.
+- No automated test can substitute for the remaining real-device and multi-user checks below.
 
 ## Still required before calling the rollout complete
 
@@ -61,11 +63,11 @@ This status file records what has actually been committed and what still needs l
 9. If an AI assistant is proposed for a future release, design durable global rate limiting and a clear privacy review before implementation.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
-## Deployment note — 22 December 2026
+## Deployment note — 24 December 2026
 
-- The GitHub repository's automatic Pages workflow successfully published commit `4cc4fc9c9623b7dae26450a13c024d0966926a7f` to `https://bash-source786.github.io/Base-Pay-Finance/`. This is a separate GitHub Pages address, not proof that the custom production domain has updated.
-- The production host for `https://basepay.org.uk` is a Cloudflare Worker with static assets. `wrangler.jsonc` points to `functions/index.js` and the generated `dist` directory; Cloudflare Workers Builds runs `node scripts/build.mjs` followed by `npx wrangler deploy`.
-- The latest production deployment on 22 December 2026 published commit `6ebd6dd54972ecf66faf27461024dab969f760a0` (Worker version `6d495f87-d2cb-4672-a4e3-d80a3404bd8b`). Live homepage verification confirmed Penny is visible and the retired AI chat is absent.
-- Do not change DNS or add a GitHub Pages CNAME as a workaround: the custom domain is attached to the Cloudflare Worker.
-- Remaining live checks: verify every policy/static-page route, test `/plan5-estimator.html`, `/payslip-checker.html`, `/minimum-wage-checker.html`, `/isa-guide.html` and a dated `/?dilemma=YYYY-MM-DD` link on a real phone and desktop.
-- GitHub automated validation is being extended to syntax-check each standalone calculator/guide and assert the current Plan 5 and minimum-wage figures.
+- Latest merged source: b58a06b35460d9e66c74994d1985247e3b2e1640.
+- GitHub Actions validation passed and the GitHub Pages build/deployment job completed successfully.
+- The custom production domain https://basepay.org.uk responds and serves the BasePay app. The web crawler may show a cached standalone-calculator snapshot; the repository source currently contains the exact £2,083.33 monthly Plan 5 threshold and the 20% Lifetime ISA charge rule.
+- The GitHub Actions Cloudflare Workers workflow did not publish a new Worker: its Wrangler build/deploy steps were skipped because CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not configured as repository secrets/variables. If Cloudflare Workers Builds is the active production integration, confirm the latest commit in the Cloudflare dashboard before treating the custom domain as updated.
+- Penny AI remains intentionally disabled in production. Both Penny and legacy Barnaby endpoints return 410, have JWT verification enabled, and make no OpenAI API calls. Do not re-enable the chat until the production secrets, privacy review, rate limits and end-to-end tests are ready.
+- Supabase's leaked-password protection warning remains because the BasePay Supabase organisation is on the Free tier; Supabase documents this HaveIBeenPwned feature as Pro+ only. BasePay's own signup still enforces an eight-character minimum while existing shorter-password users can sign in.
