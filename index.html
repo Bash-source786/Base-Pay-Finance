@@ -1820,6 +1820,7 @@ function recalcCreditScore(onTimePayment=false){
   +(Array.isArray(state.credit.bnpl)?state.credit.bnpl.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0)
   +(Array.isArray(state.properties)?state.properties.reduce((a,p)=>a+(Number(p.missedCount)||0),0):0);
  const missed=Math.max(recordedMisses,productMisses);
+ state.credit.totalMissedPayments=missed;
  const scoredMissed=Math.max(0,Number(state.credit.scoredMissedPayments)||0);
  const newMissed=Math.max(0,missed-scoredMissed);
  s-=newMissed*25;
