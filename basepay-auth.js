@@ -404,7 +404,7 @@
   function init() {
     if (window.BasePayCloud.takeGuestRestart()) continueAsGuest();
     updateButtons();
-    if (!configured() || !window.supabase?.createClient) return;
+    if (!configured() || !window.supabase?.createClient) {\n      message('Account sign-in is temporarily unavailable. You can still use Guest Mode.', 'error');\n      return;\n    }
     try {
       // The implicit signup callback contains the token before Supabase clears the URL.
       // Match the authenticated session to that callback to exclude restored sessions.
@@ -443,7 +443,7 @@
     } catch (error) {
       restoringSession = false;
       $('bp-start').disabled = false;
-      console.warn('BasePay: Could not initialize authentication',error);
+      console.warn('BasePay: Could not initialize authentication',error);\n      message('Could not start account sign-in. Check your connection and try again, or continue as a guest.', 'error');
     }
   }
   document.addEventListener('keydown',event=>{
