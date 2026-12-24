@@ -155,6 +155,16 @@ jobs:
         run: node scripts/test-lisa-withdrawals.mjs
       - name: Test Supabase migration history and database security
         run: node scripts/test-supabase-migration-history.mjs
+      - name: Test budget storage and input validation
+        run: node scripts/test-budget-storage.mjs
+      - name: Test Buy Now Pay Later calculations
+        run: node scripts/test-bnpl.mjs
+      - name: Test cloud save conflict recovery
+        run: node scripts/test-cloud-save-conflicts.mjs
+      - name: Test Daily Dilemma identity and RLS
+        run: node scripts/test-dilemma-voting.mjs
+      - name: Test financial calculations
+        run: node scripts/test-finance-calculations.mjs
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
