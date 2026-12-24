@@ -44,7 +44,7 @@ This status file records what has actually been committed and what still needs l
 
 ## Automated validation
 
-- The latest merged main commit `d32bc37ff2e3877f04903d0153bcf661621ad888` passed GitHub Actions validation.
+- The latest merged main commit `b1947d14951148d7b1171d0d82eeb86ab74ce928` passed GitHub Actions validation.
 - The successful run checked every JavaScript file, inline application scripts, standalone calculator scripts, HTML IDs and local assets, responsive safeguards, the Cloudflare Worker static-asset build, separate Youth/Adult guest saves, all five 2026/27 student-loan calculations, Lifetime ISA withdrawal rules, Supabase migration source/security checks and completion-feature wiring.
 - The standalone Plan 5 estimator source uses the exact £2,083.33 monthly threshold and whole-pound payroll rounding.
 - The latest GitHub Pages build/deployment workflow completed successfully. The separate Cloudflare Workers workflow ran its credential check but skipped the actual Wrangler build/deploy steps because the GitHub repository does not have CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID configured. Cloudflare Workers Builds may also be connected directly in the Cloudflare dashboard; that external deployment cannot be confirmed from GitHub Actions alone.
@@ -65,9 +65,26 @@ This status file records what has actually been committed and what still needs l
 
 ## Deployment note — 24 December 2026
 
-- Latest merged source: d32bc37ff2e3877f04903d0153bcf661621ad888.
+- Latest merged source: b1947d14951148d7b1171d0d82eeb86ab74ce928.
 - GitHub Actions validation passed and the GitHub Pages build/deployment job completed successfully.
 - The custom production domain https://basepay.org.uk responds and serves the BasePay app. The web crawler may show a cached standalone-calculator snapshot; the repository source currently contains the exact £2,083.33 monthly Plan 5 threshold and the 20% Lifetime ISA charge rule.
 - The GitHub Actions Cloudflare Workers workflow did not publish a new Worker: its Wrangler build/deploy steps were skipped because CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not configured as repository secrets/variables. If Cloudflare Workers Builds is the active production integration, confirm the latest commit in the Cloudflare dashboard before treating the custom domain as updated.
 - Penny AI remains intentionally disabled in production. Both Penny and legacy Barnaby endpoints return 410, have JWT verification enabled, and make no OpenAI API calls. Do not re-enable the chat until the production secrets, privacy review, rate limits and end-to-end tests are ready.
 - Supabase's leaked-password protection warning remains because the BasePay Supabase organisation is on the Free tier; Supabase documents this HaveIBeenPwned feature as Pro+ only. BasePay's own signup still enforces an eight-character minimum while existing shorter-password users can sign in.
+
+
+## Calculator hardening release — 24 December 2026
+
+- Merged release commit: `b1947d14951148d7b1171d0d82eeb86ab74ce928`.
+- Added `basepay-financial-rules.js` as the shared source for tax-year text, student-loan thresholds/rates, PAYE bands, National Insurance thresholds/rates, ISA allowances and minimum-wage rates.
+- Added `basepay-calculators.js` with strict validation and shared Plan 5, minimum-wage and payslip calculation functions.
+- Plan 5 no longer displays a different initial amount from its whole-pound payroll estimate. At £30,000, the monthly payroll estimate is £37; the simple annualised figure remains £450 before payroll-period rounding.
+- Calculator inputs now reject blank, negative, malformed, excessive and over-precision values with visible messages. Payslip deductions cannot exceed gross pay.
+- Added explicit labels, polite live result regions, announced validation errors, keyboard focus styling, reduced-motion and forced-colours handling, close educational disclaimers, official source links and expandable assumptions.
+- Added `about-calculations.html` and `FINANCIAL_RULES_UPDATE_CHECKLIST.md`.
+- Added calculator unit tests for £0, £25,000, £25,001, £30,000, £50,000, decimal salaries, invalid inputs and payroll rounding boundaries, plus minimum-wage and payslip validation.
+- Updated the main simulator to consume the central student-loan, income-tax, National Insurance and ISA configuration.
+- Added security-header directives to `_headers` and updated the service-worker cache to v26.
+- GitHub Actions validation passed on the release source, including the new calculator and accessibility checks. GitHub Pages build and deployment completed successfully for the release commit.
+- The separate Cloudflare Workers deployment workflow passed its credential check but skipped the Worker deployment job. The production response headers and custom-domain delivery still require verification at the active hosting layer.
+- Manual VoiceOver, physical-device, 200% zoom and full colour-contrast testing remain outstanding; automated markup checks do not replace those checks.
