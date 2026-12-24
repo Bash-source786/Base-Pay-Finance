@@ -153,6 +153,8 @@ jobs:
         run: node scripts/test-student-loan-plans.mjs
       - name: Test Lifetime ISA withdrawal rules
         run: node scripts/test-lisa-withdrawals.mjs
+      - name: Test Supabase migration history and database security
+        run: node scripts/test-supabase-migration-history.mjs
       - name: Check completion features are wired
         run: |
           python3 - <<'PY'
