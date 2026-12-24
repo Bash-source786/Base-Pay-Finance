@@ -6,7 +6,7 @@ const client = readFileSync("basepay-daily-dilemma.js", "utf8");
 
 assert.match(sql, /alter table public\.basepay_dilemma_votes enable row level security/);
 assert.match(sql, /revoke all on table public\.basepay_dilemma_votes from public, anon, authenticated/);
-assert.match(sql, /security invoker[\s\S]*?set search_path = ''[\s\S]*?authenticated_voter\\s+uuid\\s*:= \\(select auth\\.uid\\(\\)\\)[\s\S]*?p_voter_id is distinct from authenticated_voter/);
+assert.match(sql, /security invoker[\s\S]*?set search_path = ''[\s\S]*?authenticated_voter\s+uuid\s*:= \(select auth\.uid\(\)\)[\s\S]*?p_voter_id is distinct from authenticated_voter/);
 assert.match(sql, /revoke all on function public\.basepay_dilemma_vote\(date, smallint, uuid\) from public, anon/);
 assert.match(sql, /grant execute on function public\.basepay_dilemma_vote\(date, smallint, uuid\) to authenticated/);
 assert.match(sql, /grant execute on function public\.basepay_dilemma_results\(date\) to anon, authenticated/);
