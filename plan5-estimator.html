@@ -1,2 +1,61 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plan 5 Student Loan Calculator | BasePay</title><meta name="description" content="Estimate Plan 5 student loan repayments using the 2026/27 £25,000 threshold and 9% repayment rate. Free UK student finance calculator."><link rel="canonical" href="https://basepay.org.uk/plan5-estimator.html"><meta property="og:type" content="website"><meta property="og:title" content="Plan 5 Student Loan Calculator | BasePay"><meta property="og:description" content="Estimate your Plan 5 student loan repayments for 2026/27."><meta property="og:image" content="https://basepay.org.uk/assets/basepay-social.png"><meta name="twitter:card" content="summary_large_image"><style>body{margin:0;background:#f6f7f5;color:#18231f;font:16px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px}a{color:#176d4c}header{display:flex;justify-content:space-between;margin-bottom:34px}h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}p{color:#506058}.panel{background:white;border:1px solid #e1e7e2;border-radius:16px;padding:20px;margin:18px 0}.field{display:grid;gap:6px;margin:14px 0}label{font-weight:650;font-size:13px}input{font:inherit;padding:12px;border:1px solid #ccd6cf;border-radius:9px;width:100%;box-sizing:border-box}.result{font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:-.04em}.muted{font-size:12px;color:#718078}.btn{display:inline-block;background:#176d4c;color:white;padding:10px 14px;border-radius:9px;text-decoration:none;font-weight:650;border:0}</style></head><body><main><header><a href="/">← BasePay</a><strong>BASEPAY · FREE TOOLS</strong></header><p class="muted">UK STUDENT FINANCE · 2026/27</p><h1>Plan 5 repayment estimator</h1><p>Estimate the student-loan repayment on your salary. Change the annual salary to see how the estimate moves.</p><section class="panel"><div class="field"><label for="salary">Annual gross salary (£)</label><input id="salary" type="number" min="0" step="100" value="30000"></div><p class="muted">Plan 5 rate: 9% of income above £25,000 a year.</p><p class="muted">Estimated monthly repayment</p><div class="result" id="monthly">£37.50</div><p class="muted">For a monthly payroll estimate, the exact monthly payroll threshold is £2,083.33. Payroll deductions are rounded down to whole pounds.</p><p id="annual" class="muted" aria-live="polite">Estimated annual repayment: £450.00</p><p id="basis" class="muted">Based on £30,000 annual gross salary.</p></section><section class="panel"><h2>How the estimate works</h2><p>For 2026/27, Plan 5 repayments are calculated at 9% of income above the £25,000 annual threshold. If your income is at or below the threshold, the estimate is £0.</p><p>This is an educational estimate, not a payroll calculation. Actual deductions can differ because of pay periods, payroll rounding, multiple jobs, bonuses, postgraduate loans and changes to official thresholds. Plan 5 loans are written off after 40 years under the rules described in the BasePay review. Check your Student Loans Company account and current GOV.UK guidance.</p><p><a href="https://www.gov.uk/repaying-your-student-loan/what-you-pay">Official repayment guidance</a></p></section><p><a href="/?lesson=1">Explore BasePay lessons</a> · <a href="/payslip-checker.html">Payslip checker</a> · <a href="/teachers.html">Teacher kit</a></p></main><script>const salary=document.getElementById('salary');function money(n){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n)}function calc(){const annual=Math.max(0,Number(salary.value)||0);const monthly=annual/12;const yearlyRepayment=Math.max(0,annual-25000)*.09;const monthlyRepayment=Math.floor(Math.max(0,monthly-2083.33)*.09);document.getElementById('monthly').textContent=money(monthlyRepayment);document.getElementById('annual').textContent='Simple annualised estimate: '+money(yearlyRepayment)+' before payroll-period rounding.';document.getElementById('basis').textContent='Based on '+money(annual)+' annual gross salary ('+money(monthly)+' per month).';}salary.addEventListener('input',calc);calc();</script></body></html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan 5 Student Loan Calculator | BasePay</title>
+<meta name="description" content="Estimate Plan 5 student loan repayments with clear assumptions, validation and official UK guidance.">
+<link rel="canonical" href="https://basepay.org.uk/plan5-estimator.html">
+<script src="/basepay-financial-rules.js"></script><script src="/basepay-calculators.js"></script>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#18231f;font:16px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px}a{color:#075c3d;text-decoration-thickness:1px;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #075c3d;outline-offset:3px}header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px}h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}p{color:#3f4d45}.panel{background:#fff;border:1px solid #d7dfd9;border-radius:16px;padding:20px;margin:18px 0}.field{display:grid;gap:7px;margin:14px 0}label{font-weight:700;font-size:14px}input{font:inherit;padding:12px;border:1px solid #87958c;border-radius:9px;width:100%;min-height:48px;color:#18231f;background:#fff}input[aria-invalid=true]{border:2px solid #a51d2d}.result{font-size:clamp(30px,6vw,42px);font-weight:800;letter-spacing:-.04em;color:#124d36}.muted{font-size:13px;color:#4d5b53}.error{color:#9b1c2c;font-weight:650;margin:10px 0}.notice{border-left:4px solid #176d4c;padding:10px 14px;background:#edf5ef}.button{display:inline-block;background:#075c3d;color:#fff;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:700;border:0;min-height:44px}details{border-top:1px solid #d7dfd9;margin-top:16px;padding-top:12px}summary{font-weight:700;cursor:pointer;padding:8px 0}footer{margin-top:26px;font-size:14px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}@media(forced-colors:active){input,.panel{border:1px solid CanvasText}.button{border:1px solid ButtonText}}
+</style>
+</head>
+<body><main>
+<header><a href="/">← BasePay</a><strong>BASEPAY · FREE TOOLS</strong></header>
+<p class="muted">UK STUDENT FINANCE · <span id="tax-year">2026/27</span></p>
+<h1>Plan 5 repayment estimator</h1>
+<p>Enter an annual gross salary to estimate the Plan 5 student-loan repayment. This tool uses the published threshold and explains how its estimate differs from an actual payroll deduction.</p>
+<section class="panel" aria-labelledby="calculator-title">
+<h2 id="calculator-title">Your estimate</h2>
+<form id="calculator-form" novalidate>
+<div class="field"><label for="salary">Annual gross salary (£)</label><input id="salary" name="salary" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" value="30000" required aria-describedby="salary-help salary-error"><span id="salary-help" class="muted">Use a number from £0 to £10,000,000, with up to two decimal places.</span><p id="salary-error" class="error" role="alert" hidden></p></div>
+<button class="button" type="submit">Calculate repayment</button>
+</form>
+<div id="results" aria-live="polite" aria-atomic="true">
+<p class="muted">Estimated monthly payroll deduction</p><output class="result" id="monthly">£37</output>
+<p id="annual" class="muted">Simple annualised repayment: £450.00.</p>
+<p id="basis" class="muted">Based on £30,000 annual gross salary.</p>
+</div>
+<p class="notice"><strong>Educational estimate only, not financial advice.</strong> Your actual deduction can differ because payroll applies the rules to each pay period and rounds deductions. Check your payslip and Student Loans Company account.</p>
+<details><summary>Details: assumptions and calculation</summary>
+<ul><li>Tax year: <span data-tax-year>2026/27</span>.</li><li>Plan 5 annual threshold: <span id="annual-threshold">£25,000</span>.</li><li>Repayment rate: 9% of earnings above the threshold.</li><li>Monthly estimate: annual salary divided by 12, less the £2,083.33 monthly threshold, multiplied by 9%, then rounded down to a whole pound.</li><li>The annual figure is a simple annualised estimate before payroll-period rounding.</li></ul>
+<p>These figures do not model bonuses, multiple jobs, changes during the year or other payroll-specific circumstances.</p>
+<p>Official source: <a id="source-link" href="https://www.gov.uk/repaying-your-student-loan/what-you-pay" rel="noopener">GOV.UK student-loan repayment guidance</a>.</p>
+</details>
+</section>
+<footer><p>Last reviewed: <time id="reviewed-date" datetime="2026-12-24">24 December 2026</time>. See <a href="/about-calculations.html">About the calculations</a> for sources and review approach.</p><p><a href="/?lesson=1">Explore lessons</a> · <a href="/payslip-checker.html">Payslip checker</a> · <a href="/teachers.html">Teacher kit</a></p></footer>
+</main>
+<script>
+(() => {
+ const rules=window.BASEPAY_FINANCIAL_RULES, calculators=window.BasePayCalculators;
+ const form=document.getElementById('calculator-form'), salary=document.getElementById('salary'), error=document.getElementById('salary-error');
+ const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n);
+ document.getElementById('tax-year').textContent=rules.taxYear;
+ document.querySelectorAll('[data-tax-year]').forEach(el=>el.textContent=rules.taxYear);
+ document.getElementById('reviewed-date').textContent=rules.lastReviewed;
+ document.getElementById('annual-threshold').textContent=money(rules.plan5.annualThreshold);
+ document.getElementById('source-link').href=rules.sources.studentLoans;
+ function calculate(){
+   const result=calculators.calculatePlan5(salary.value);
+   if(!result.valid){error.textContent=result.error;error.hidden=false;salary.setAttribute('aria-invalid','true');return;}
+   error.textContent='';error.hidden=true;salary.removeAttribute('aria-invalid');
+   document.getElementById('monthly').textContent=money(result.monthlyPayrollRepayment);
+   document.getElementById('annual').textContent='Simple annualised repayment: '+money(result.annualRepayment)+' before payroll-period rounding.';
+   document.getElementById('basis').textContent='Based on '+money(result.salary)+' annual gross salary ('+money(result.monthlyGross)+' per month).';
+ }
+ form.addEventListener('submit',event=>{event.preventDefault();calculate();});
+ salary.addEventListener('input',calculate);
+ calculate();
+})();
+</script>
+</body></html>
