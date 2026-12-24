@@ -156,13 +156,19 @@
     return slots;
   }
 
-  function discardConflictBackup() {
-    if (!account) throw new Error('Sign in to manage this local recovery copy.');
-    clearTimeout(account.timer);
-    account.pending = null;
-    localStorage.removeItem(conflictKey + account.userId);
-    account.conflictBackupSaved = false;
-    status('Local recovery copy discarded. Your cloud save files are unchanged.');
+  async function discardConflictBackup() {
+    const session = account;
+    if (!session) throw new Error('Sign in to manage this local recovery copy.');
+    const {slots} = await readFiles(session);
+    if (session !== account) throw new Error('Your session changed.');
+    session.slots = slots;
+    cache(session, slots);
+    clearTimeout(session.timer);
+    session.pending = null;
+    localStorage.removeItem(conflictKey + session.userId);
+    session.conflictBackupSaved = false;
+    status('Local recovery copy discarded. The latest cloud save has been reloaded.');
+    return slots;
   }
   async function activate(user, client) {
     logout();
