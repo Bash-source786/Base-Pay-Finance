@@ -31,7 +31,18 @@
     isaAllowances: Object.freeze({ adult: 20000, junior: 9000, lifetime: 4000 }),\n    incomeTax: Object.freeze({
       standardPersonalAllowance: 12570,
       basicRateUpperThreshold: 50270,
-      higherRateThreshold: 125140
+      higherRateThreshold: 125140,
+      personalAllowanceTaperStart: 100000,
+      personalAllowanceTaperRate: 0.5,
+      basicRate: 0.20,
+      higherRate: 0.40,
+      additionalRate: 0.45
+    }),
+    nationalInsurance: Object.freeze({
+      primaryThreshold: 12570,
+      upperEarningsLimit: 50270,
+      mainRate: 0.08,
+      upperRate: 0.02
     }),
     minimumWage: Object.freeze({
       currentPeriod: 'April 2026 onwards',
