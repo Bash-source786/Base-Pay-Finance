@@ -7,6 +7,7 @@ const edge = readFileSync("supabase/functions/penny-chat/index.ts", "utf8");
 const config = readFileSync("supabase/config.toml", "utf8");
 const rateLimitMigration = readFileSync("supabase/migrations/20261221161912_penny_chat_durable_rate_limits.sql", "utf8");
 const auth = readFileSync("basepay-auth.js", "utf8");
+const html = readFileSync("index.html", "utf8");
 
 const helper = chat.match(/function requestHistoryForApi\(\)\s*\{[\s\S]*?\n  \}/);
 assert.ok(helper, "Penny must trim history without breaking user-first message order.");
