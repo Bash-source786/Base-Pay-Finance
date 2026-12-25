@@ -47,7 +47,7 @@ const dilemmaUkDateGuard = read(`${migrationDir}/20261225120500_basepay_dilemma_
 
 assert.ok(config.includes('project_id = "vemddzmdagamlvbiorvq"'), "Supabase config must point to the shared BasePay/SkySource project.");
 assert.ok(config.includes("[functions.penny-chat]") && config.includes("verify_jwt = true"), "Penny's disabled endpoint must retain JWT gateway verification.");
-assert.deepEqual(migrationFiles, expectedMigrations, "Local migration files must exactly match all 23 migrations applied to the shared remote project.");
+assert.deepEqual(migrationFiles, expectedMigrations, "Local migration files must exactly match all 24 migrations applied to the shared remote project.");
 assert.ok(accountSaves.includes("create table if not exists public.basepay_saves") && accountSaves.includes("enable row level security"), "Account-save creation and RLS must remain in the original migration.");
 assert.ok(saveLimits.includes("jsonb_typeof(save_data) = 'object'") && saveLimits.includes("octet_length(save_data::text) <= 2000000"), "Account save payloads must remain bounded at the database boundary.");
 assert.ok(rls.includes("revoke all on function public.rls_auto_enable() from public, anon, authenticated"), "The exposed RLS helper must remain inaccessible to browser roles.");
