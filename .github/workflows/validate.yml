@@ -145,7 +145,15 @@ jobs:
           contact = Path('contact.html').read_text()
           if 'https://forms.gle/3Ae46CPYuQJwinkZ7' not in contact or 'github.com/Bash-source786/Base-Pay-Finance/issues' not in contact:
               raise SystemExit('Contact page must offer both public feedback form and secondary GitHub issue route')
-          print(f'Valid XML sitemap: {len(locations)} pages; public feedback and developer contact routes present.')
+          social_pages = ['index.html', 'plan5-estimator.html', 'payslip-checker.html', 'minimum-wage-checker.html', 'isa-guide.html', 'teachers.html', 'parents.html']
+          for page in social_pages:
+              html = Path(page).read_text()
+              for tag in ['property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:image"', 'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image"']:
+                  if tag not in html:
+                      raise SystemExit(f'{page} is missing social preview metadata: {tag}')
+          if not Path('assets/basepay-social.png').is_file():
+              raise SystemExit('The shared social preview image is missing')
+          print(f'Valid XML sitemap: {len(locations)} pages; contact routes and social previews verified.')
           PY
       - name: Check calculator accessibility and local links
         run: |
