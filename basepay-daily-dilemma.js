@@ -118,15 +118,15 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     const db=getClient();
     if(db){
       let id=null;
-      try{id=await voterId(db);}catch(error){if(saved?.synced)throw new Error('Connect to the internet to clear your shared vote before resetting.');}
+      try{id=await voterId(db);}catch(error){if(saved?.choice!==undefined||saved?.synced)throw new Error('Connect to the internet to clear your shared vote before resetting.');}
       if(id){
         if(saved?.voterId&&saved.voterId!==id)throw new Error('Your guest session changed. Reload BasePay before resetting so the correct vote can be cleared.');
         const {error:lockError}=await db.from('basepay_dilemma_vote_locks').insert({dilemma_date:resetDate,voter_id:id});
         if(lockError&&lockError.code!=='23505')throw lockError;
         const {error:deleteError}=await db.from('basepay_dilemma_votes').delete().eq('dilemma_date',resetDate).eq('voter_id',id);
         if(deleteError)throw deleteError;
-      }else if(saved?.synced)throw new Error('Your shared vote could not be cleared. Connect and try again.');
-    }else if(saved?.synced)throw new Error('Your shared vote could not be cleared while offline. Connect and try again.');
+      }else if(saved?.choice!==undefined||saved?.synced)throw new Error('Your shared vote could not be cleared. Connect and try again.');
+    }else if(saved?.choice!==undefined||saved?.synced)throw new Error('Your shared vote could not be cleared while offline. Connect and try again.');
     try{localStorage.setItem('basepay-dilemma-'+resetDate,JSON.stringify({reset:true}));}
     catch(_){throw new Error('Your browser could not save the reset. Check available storage and try again.');}
     if(today===resetDate){voteState={choice:undefined,synced:false,reset:true,counts:null,resultsUnavailable:false};try{await loadResults();}catch(_){voteState.resultsUnavailable=true;}render();}
