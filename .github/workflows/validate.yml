@@ -60,6 +60,7 @@ jobs:
           rules = pathlib.Path('basepay-financial-rules.js').read_text()
           calculator = pathlib.Path('basepay-calculators.js').read_text()
           assert '2083.33' in rules and 'Math.floor' in calculator, 'Plan 5 threshold and whole-pound rounding must live in shared rules/calculator code'
+          assert 'nextAnnualThreshold: 26025' in rules and 'next-year-threshold' in plan, 'The announced 2027 Plan 5 threshold must be shown separately from the current calculation'
           app = pathlib.Path('index.html').read_text()
           for plan_id in ['plan1','plan2','plan4','plan5','postgraduate']:
               assert plan_id in rules, f'Student-loan repayment plan {plan_id} is missing from shared rules'
