@@ -34,7 +34,7 @@ assert.ok(client.includes("signInAnonymously"), "Shared guest votes must use Sup
 assert.ok(client.includes("p_voter_id:id") && client.includes("async function voterId(db)") && client.includes("data.user?.is_anonymous"), "The vote RPC must receive an ID returned by Supabase anonymous authentication.");
 assert.ok(!client.includes("crypto.randomUUID"), "Caller-chosen UUIDs must never be trusted as voter identities.");
 assert.ok(client.includes("saved on this device") || client.includes("saved on this browser"), "Local guest voting must remain available.");
-assert.ok(client.includes("requestedDate<=activeDate") && client.includes("const isCurrentDilemma=today===activeDate"), "A shared historical URL must never redefine the active dilemma.");
+assert.ok(client.includes("normalizeBasePayDilemmaDate(requestedDate,activeDate)") && client.includes("const isCurrentDilemma=today===activeDate"), "A shared historical URL must never redefine the active dilemma.");
 assert.ok(client.includes("if(!isCurrentDilemma||![0,1].includes(choice)"), "Historical dilemmas must be read-only in the client.");
 assert.ok(client.includes("async function loadResults()") && client.includes("bp-dilemma-retry"), "Historical results and a visible retry path must be available.");
 assert.ok(client.includes("saved?.synced===true") && client.includes("synced:true") && client.includes("await submitVote()"), "Locally saved votes must be retried until the server confirms them.");
