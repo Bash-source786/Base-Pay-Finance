@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const fixes = readFileSync('basepay-review-fixes.js', 'utf8');
 const progression = readFileSync('basepay-progression.js', 'utf8');
+const seasonal = fixes.slice(fixes.indexOf('// A date-bounded'), fixes.indexOf('const responsiveGuard'));
 const dilemma = readFileSync('basepay-daily-dilemma.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
 
@@ -11,7 +12,7 @@ for (const marker of ['christmas-2026','new-year-2027','exam-season-2027','summe
   assert.ok(fixes.includes(marker), 'Seasonal prompt is missing: ' + marker);
 }
 assert.ok(fixes.includes("timeZone:'Europe/London'"), 'Seasonal dates must use UK time.');
-assert.ok(!fixes.includes('position:absolute') && !fixes.includes('position:fixed'), 'Seasonal prompt must stay in normal document flow.');
+assert.ok(!seasonal.includes('position:absolute') && !seasonal.includes('position:fixed'), 'Seasonal prompt must stay in normal document flow.');
 
 // Home priority: the Daily Dilemma must be before the minimum-wage card.
 assert.ok(fixes.includes("home?.querySelector('#bp-daily-dilemma')") && fixes.includes("wageCard.insertAdjacentElement('beforebegin',dilemma)"), 'Daily Dilemma must sit above the minimum-wage card.');
