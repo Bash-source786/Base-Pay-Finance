@@ -9,6 +9,7 @@ This status file records what has actually been committed and what still needs l
 - The Plan 5 estimator retains the current 2026/27 £25,000 threshold and separately displays the announced £26,025 threshold from 6 April 2027. Visible review dates and the financial-rules source list were refreshed.
 - Homepage, Plan 5, payslip, minimum-wage, ISA, teacher and parent pages now have complete Open Graph and X/Twitter metadata. The XML sitemap is valid and the Contact page offers a public feedback form, a developer route, a seven-day response aim and parent-aware handling of commercial/press requests.
 - Supabase migration `20261225121507_basepay_dilemma_uk_date_guard` is applied to the shared project. Local migration files and remote history now contain 24 matching migrations.
+- The shared Supabase project still reports three platform-level warnings: leaked-password protection is disabled (Supabase makes this Pro+ only), `pg_net` is installed in `public`, and an RLS init-plan warning is attached to the separate `skysource_snapshots` table. The latter two are shared-project/SkySource concerns and were deliberately not changed during this BasePay-only release.
 - BasePay remains entirely non-AI. Penny is a static guide; no AI chat, generated content, model APIs or AI integrations are included.
 
 ## Non-negotiable product guardrail
