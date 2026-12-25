@@ -91,7 +91,7 @@
     style.textContent=`
       #penny-global-guide{position:fixed;right:16px;bottom:16px;z-index:1000;font:14px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231f}
       #penny-global-guide *{box-sizing:border-box}
-      #penny-global-guide .penny-launch{display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 15px 7px 8px;border:1px solid #d9b36d;border-radius:999px;background:#fffdf8;color:#263126;box-shadow:0 5px 24px #17251b24;font:600 13px/1.2 inherit;cursor:pointer}
+      #penny-global-guide .penny-launch{display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 15px 7px 8px;border:1px solid #d9b36d;border-radius:999px;background:#fffdf8;color:#263126;box-shadow:0 5px 24px #17251b24;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer}
       #penny-global-guide .penny-launch img{width:38px;height:38px;object-fit:contain;flex:0 0 38px}
       #penny-global-guide .penny-launch:focus-visible,#penny-global-guide .penny-close:focus-visible{outline:3px solid #176d4c;outline-offset:3px}
       #penny-global-guide .penny-card{width:min(340px,calc(100vw - 32px));margin:0 0 10px auto;padding:15px;border:1px solid #e4d6b9;border-radius:16px;background:#fffdf8;box-shadow:0 8px 30px #17251b2b}
@@ -101,7 +101,7 @@
       #penny-global-guide .penny-card-head strong{display:block;font-size:14px;color:#18231f}
       #penny-global-guide .penny-card-head small{display:block;margin-top:2px;color:#66736b;font-size:11px}
       #penny-global-guide .penny-card p{margin:0;color:#435149;font-size:12px;line-height:1.6}
-      #penny-global-guide .penny-close{display:block;margin:12px 0 0 auto;padding:7px 12px;border:0;border-radius:8px;background:#176d4c;color:white;font:600 12px inherit;cursor:pointer}
+      #penny-global-guide .penny-close{display:block;margin:12px 0 0 auto;padding:7px 12px;border:0;border-radius:8px;background:#176d4c;color:white;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
       @media(max-width:480px){#penny-global-guide{right:12px;bottom:12px}#penny-global-guide .penny-launch{min-height:48px}#penny-global-guide .penny-launch img{width:34px;height:34px;flex-basis:34px}}
       @media(prefers-reduced-motion:reduce){#penny-global-guide *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
     `;
