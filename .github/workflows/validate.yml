@@ -227,6 +227,8 @@ jobs:
         run: node scripts/test-bnpl.mjs
       - name: Test cloud save conflict recovery
         run: node scripts/test-cloud-save-conflicts.mjs
+      - name: Test Home and completion UX
+        run: node scripts/test-home-ux.mjs
       - name: Test progression grammar
         run: node scripts/test-progression-copy.mjs
       - name: Test Daily Dilemma shared data and UK rollover
