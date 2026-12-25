@@ -17,6 +17,10 @@
     return Math.floor(Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000);
   }
   function monthKey(key) { return key.slice(0, 7); }
+  function dayCountLabel(value) {
+    const count = Math.max(0, Math.floor(Number(value) || 0));
+    return count + ' day' + (count === 1 ? '' : 's');
+  }
   function challengeFor(key) {
     const types = [
       { id: 'lesson', title: 'Complete a lesson', detail: 'Finish one lesson and check your understanding.' },
@@ -104,7 +108,7 @@
       <div class="card-row"><div><span class="section-kicker">Your rank</span><h3 style="margin:3px 0;">${rank.name}</h3></div><span class="badge purple">${xp} XP</span></div>
       <div class="progress-bar purple" role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><div style="width:${pct}%"></div></div>
       <p class="faint" style="margin:6px 0 12px;">${rank.next === rank.min ? 'Top rank reached' : (rank.next - xp) + ' XP to ' + rankFor(rank.next).name}</p>
-      <div class="card-row"><strong>${iconSVG('bolt',14)} ${p.streak} day streak</strong><span class="faint">Best: ${p.bestStreak} days</span></div>
+      <div class="card-row"><strong>${iconSVG('bolt',14)} ${dayCountLabel(p.streak)} streak</strong><span class="faint">Best: ${dayCountLabel(p.bestStreak)}</span></div>
       <div style="margin-top:12px;padding-top:11px;border-top:1px solid var(--border-soft);">
         <div class="card-row"><strong>Today's challenge</strong><span class="badge ${challenge.done ? 'green' : 'amber'}">${challenge.done ? 'Complete · +10 XP' : 'In progress'}</span></div>
         <p style="font-size:12px;margin:5px 0 0;">${challengeData.title} — ${challengeData.detail}</p>
@@ -117,7 +121,7 @@
     return `<div class="card"><div class="section-title"><h2>Personal bests</h2></div>
       <div class="card-row"><span class="muted">Best Financial Health Score</span><strong>${Math.round(p.bestHealthScore)}/100</strong></div>
       <div class="card-row"><span class="muted">Highest simulated net worth</span><strong>${fmt(p.bestNetWorth)}</strong></div>
-      <div class="card-row"><span class="muted">Longest streak</span><strong>${p.bestStreak} days</strong></div>
+      <div class="card-row"><span class="muted">Longest streak</span><strong>${dayCountLabel(p.bestStreak)}</strong></div>
       <p class="faint" style="margin:8px 0 0;">These records belong to this save file. There are no public rankings.</p>
     </div>`;
   }
