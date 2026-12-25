@@ -4,20 +4,20 @@
 (() => {
   'use strict';
   const dilemmas = [
-    {q:'You get £200 birthday money. Save it or upgrade your phone?',a:'Save',b:'Upgrade',pip:'Future you has entered the chat.'},
-    {q:'Trainers drop today. Buy now, pay later — or wait until payday?',a:'Buy now, pay later',b:'Wait',pip:'The trainers will still exist. So will the bill.'},
-    {q:'Your mate swears a crypto coin will double by Friday. £20 in?',a:'Put £20 in',b:'Pass',pip:'A tip is not a plan.'},
-    {q:'Extra Saturday shift or revision before mocks?',a:'Take the shift',b:'Revise',pip:'Time is the first budget.'},
-    {q:'£50 Christmas money: driving lessons fund or January sales?',a:'Driving lessons',b:'January sales',pip:'January you is watching.'},
-    {q:'Group chat wants a £35 meal. You have £40 for the week.',a:'Go',b:'Suggest somewhere cheaper',pip:'Saying the plan out loud is a money skill.'},
-    {q:'Your first payslip is £86 less than expected. What next?',a:'Check deductions',b:'Assume it is right',pip:'Payslips reward the nosy.'},
-    {q:'£15 game skin today or £15 towards concert tickets?',a:'Game skin',b:'Concert tickets',pip:'One lasts a match. One lasts a memory.'},
-    {q:'Your savings hit £100. Keep going or celebrate with £20?',a:'Keep saving',b:'Celebrate with £20',pip:'Milestones can have cake. Small cake.'},
-    {q:'Student finance lands. Big night out or spread it across term?',a:'Big night out',b:'Spread it across term',pip:'Week nine sends its regards.'},
-    {q:'Your phone screen cracks. Repair for £90 or replace on contract?',a:'Repair',b:'Replace on contract',pip:'Monthly payments love a cracked screen.'},
-    {q:'Everyone is buying festival tickets. Emergency fund or FOMO?',a:'Build the fund',b:'Buy the ticket',pip:'FOMO is expensive. So is missing out.'},
-    {q:'You receive an unexpected £100. What is your first move?',a:'Check upcoming costs',b:'Spend it straight away',pip:'A pause is a money move.'},
-    {q:'A subscription you barely use renews tomorrow. What do you do?',a:'Cancel or review it',b:'Leave it running',pip:'Small payments still count.'}
+    {q:'You get £200 birthday money. Save it or upgrade your phone?',a:'Save',b:'Upgrade',penny:'Future you has entered the chat.'},
+    {q:'Trainers drop today. Buy now, pay later — or wait until payday?',a:'Buy now, pay later',b:'Wait',penny:'The trainers will still exist. So will the bill.'},
+    {q:'Your mate swears a crypto coin will double by Friday. £20 in?',a:'Put £20 in',b:'Pass',penny:'A tip is not a plan.'},
+    {q:'Extra Saturday shift or revision before mocks?',a:'Take the shift',b:'Revise',penny:'Time is the first budget.'},
+    {q:'£50 Christmas money: driving lessons fund or January sales?',a:'Driving lessons',b:'January sales',penny:'January you is watching.'},
+    {q:'Group chat wants a £35 meal. You have £40 for the week.',a:'Go',b:'Suggest somewhere cheaper',penny:'Saying the plan out loud is a money skill.'},
+    {q:'Your first payslip is £86 less than expected. What next?',a:'Check deductions',b:'Assume it is right',penny:'Payslips reward the nosy.'},
+    {q:'£15 game skin today or £15 towards concert tickets?',a:'Game skin',b:'Concert tickets',penny:'One lasts a match. One lasts a memory.'},
+    {q:'Your savings hit £100. Keep going or celebrate with £20?',a:'Keep saving',b:'Celebrate with £20',penny:'Milestones can have cake. Small cake.'},
+    {q:'Student finance lands. Big night out or spread it across term?',a:'Big night out',b:'Spread it across term',penny:'Week nine sends its regards.'},
+    {q:'Your phone screen cracks. Repair for £90 or replace on contract?',a:'Repair',b:'Replace on contract',penny:'Monthly payments love a cracked screen.'},
+    {q:'Everyone is buying festival tickets. Emergency fund or FOMO?',a:'Build the fund',b:'Buy the ticket',penny:'FOMO is expensive. So is missing out.'},
+    {q:'You receive an unexpected £100. What is your first move?',a:'Check upcoming costs',b:'Spend it straight away',penny:'A pause is a money move.'},
+    {q:'A subscription you barely use renews tomorrow. What do you do?',a:'Cancel or review it',b:'Leave it running',penny:'Small payments still count.'}
   ];
   const dayKey = () => {
     const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -84,7 +84,7 @@
           ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>`:''}
           ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}
           ${resultsMarkup()}
-          ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
+          ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
       <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
@@ -144,7 +144,7 @@
       ctx.font='700 82px Arial';ctx.fillText((voteState?.choice===0?item.a:item.b).slice(0,34),76,410);
       ctx.fillStyle='#b9c7d0';ctx.font='42px Arial';ctx.fillText(item.q.slice(0,70),76,650);
       if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else if(total>0){ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(total+(total===1?' person has':' people have')+' voted so far',76,1000);}}
-      ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.pip.slice(0,65),76,1160);
+      ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.penny.slice(0,65),76,1160);
       ctx.fillStyle='#8ed9b5';ctx.font='30px Arial';ctx.fillText('basepay.org.uk',76,1290);
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(blob){
