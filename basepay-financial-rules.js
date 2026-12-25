@@ -8,6 +8,7 @@
     lastReviewedISO: '2026-12-25',
     sources: Object.freeze({
       studentLoans: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
+      studentLoansPayroll: 'https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables',
       studentLoansFutureThreshold: 'https://www.gov.uk/government/news/student-loans-repayment-threshold-announcement',
       minimumWage: 'https://www.gov.uk/national-minimum-wage-rates',
       incomeTax: 'https://www.gov.uk/income-tax-rates',
