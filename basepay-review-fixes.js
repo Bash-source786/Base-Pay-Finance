@@ -31,22 +31,34 @@
 
   window.BasePayShareCard={
     async share(title,subtitle,url){
-      window.basepayTrack?.('share_card_tap',{share_type:String(title).slice(0,40)});
+      const shareTitle=String(title||'BasePay');
+      const shareText=String(subtitle||'');
+      window.basepayTrack?.('share_card_tap',{share_type:shareTitle.slice(0,40)});
+      window.toast?.('Preparing your share card…','info');
       const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
-      const ctx=canvas.getContext('2d');if(!ctx)return;
+      const ctx=canvas.getContext('2d');
+      if(!ctx){window.toast?.('Sharing is unavailable in this browser.','error');return;}
       ctx.fillStyle='#111a18';ctx.fillRect(0,0,1080,1350);
       ctx.fillStyle='#8ed9b5';ctx.font='600 34px Arial';ctx.fillText('BASEPAY  ·  LEARN MONEY BY DOING',72,110);
-      ctx.fillStyle='#fff';ctx.font='700 66px Arial';ctx.fillText(String(title).slice(0,28),72,300);
+      ctx.fillStyle='#fff';ctx.font='700 66px Arial';ctx.fillText(shareTitle.slice(0,28),72,300);
       ctx.fillStyle='#d1ddd7';ctx.font='42px Arial';
-      const words=String(subtitle).split(' ');let line='',y=430;
+      const words=shareText.split(' ');let line='',y=430;
       for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>900){ctx.fillText(line,72,y);line=word;y+=62;}else line=test;}
       if(line)ctx.fillText(line,72,y);
       ctx.fillStyle='#8ed9b5';ctx.font='32px Arial';ctx.fillText('A personal learning moment — not a public ranking.',72,1150);
       ctx.fillText('basepay.org.uk',72,1270);
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-      if(!blob)return;
-      const file=new File([blob],'basepay-progress.png',{type:'image/png'});
-      if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'My BasePay progress',text:subtitle,url,files:[file]});window.toast?.('Share sheet opened.','success');return;}catch(e){if(e?.name==='AbortError')return;}}
+      if(!blob){window.toast?.('Could not prepare the share card. You can still copy the link.','error');try{await navigator.clipboard.writeText(url);window.toast?.('Link copied.','success');}catch(_){}return;}
+      let file=null;
+      try{if(typeof File==='function')file=new File([blob],'basepay-progress.png',{type:'image/png'});}catch(_){}
+      if(navigator.share){
+        try{
+          if(file&&navigator.canShare?.({files:[file]}))await navigator.share({title:shareTitle,text:shareText,url,files:[file]});
+          else await navigator.share({title:shareTitle,text:shareText,url});
+          window.toast?.('Share sheet opened.','success');
+          return;
+        }catch(error){if(error?.name==='AbortError'){window.toast?.('Sharing cancelled.','info');return;}}
+      }
       const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-progress.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
       try{await navigator.clipboard.writeText(url);window.toast?.('Share card saved and link copied.','success');}catch(_){window.toast?.('Share card saved. You can share the downloaded image.','info');}
     }
