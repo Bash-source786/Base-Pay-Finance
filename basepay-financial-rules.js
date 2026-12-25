@@ -10,6 +10,7 @@
       studentLoans: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
       minimumWage: 'https://www.gov.uk/national-minimum-wage-rates',
       incomeTax: 'https://www.gov.uk/income-tax-rates',
+      scottishIncomeTax: 'https://www.gov.uk/scottish-income-tax/how-it-works',
       nationalInsurance: 'https://www.gov.uk/national-insurance-rates-letters'
     }),
     limits: Object.freeze({
