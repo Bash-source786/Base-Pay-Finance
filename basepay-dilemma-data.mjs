@@ -34,7 +34,7 @@ export function getActiveBasePayDilemmaDate(now = new Date()) {
 }
 
 export function normalizeBasePayDilemmaDate(requestedDate, activeDate = getActiveBasePayDilemmaDate()) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate || '')) return activeDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate || '')) return activeDate;
   const parsed = new Date(requestedDate + 'T00:00:00Z');
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== requestedDate) return activeDate;
   return requestedDate <= activeDate ? requestedDate : activeDate;
