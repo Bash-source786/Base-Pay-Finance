@@ -62,7 +62,7 @@
   function resultsMarkup(){
     const counts=voteState?.counts;
     const total=counts?counts[0]+counts[1]:0;
-    if(voteState?.resultsUnavailable) return `<p class="faint">The shared results haven't loaded yet. Your choice remains on this device. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry">Retry results</button>`;
+    if(voteState?.resultsUnavailable) return `<p class="faint">${voteState?.choice===0||voteState?.choice===1?'Your choice is saved on this browser. ':''}The shared results haven't loaded yet. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry">Retry results</button>`;
     if(total<30) return !isCurrentDilemma
       ? `<p class="faint">Fewer than 30 votes were recorded, so percentages are hidden rather than overstate a small sample.</p>`
       : `<p class="faint">Early votes are coming in — you're one of the first. Challenge a friend to grow the split.</p>`;
@@ -89,7 +89,7 @@
           ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${readOnly?activeDate:yesterday}">${readOnly?'Play today’s dilemma':'Yesterday’s dilemma'}</a></p></section>`;
   }
   async function loadResults(){
