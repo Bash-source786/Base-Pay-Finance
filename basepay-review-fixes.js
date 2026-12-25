@@ -278,22 +278,38 @@
   `;
   document.head.appendChild(style);
 
-  // A restrained, date-aware seasonal prompt on the public landing page.
+  // A date-bounded, dismissible prompt in normal document flow.
   window.addEventListener('DOMContentLoaded',()=>{
     const landing=document.getElementById('landing');
     if(!landing||landing.querySelector('.bp-seasonal-prompt'))return;
-    const now=new Date(),month=now.getMonth(),day=now.getDate();
-    let prompt='';
-    if(month===11&&day>=1)prompt='Christmas money: gifts now or save some for January?';
-    else if(month===0)prompt='A new year, a fresh budget: what is one money habit to practise?';
-    else if(month>=3&&month<=4)prompt='Exam season: how would you balance revision, work and spending?';
-    else if(month>=6&&month<=7)prompt='Summer plans: how would you make your money last?';
-    if(!prompt)return;
-    const banner=document.createElement('aside');banner.className='bp-seasonal-prompt';
-    banner.innerHTML='<span class="section-kicker">This season on BasePay</span><p></p><a href="/">Try today’s dilemma</a>';banner.querySelector('a').href=window.BasePayDailyDilemma?.getLink?.()||'/?dilemma='+new Date().toISOString().slice(0,10);
-    banner.querySelector('p').textContent=prompt;
-    const hero=landing.querySelector('.landing-hero');if(hero)hero.insertAdjacentElement('beforebegin',banner);
-    const css=document.createElement('style');css.textContent='.bp-seasonal-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 18px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.bp-seasonal-prompt .section-kicker{font-size:10px}.bp-seasonal-prompt p{margin:0;flex:1;min-width:180px;font-size:13px;color:var(--text)}.bp-seasonal-prompt a{font-size:12px;font-weight:650;color:var(--accent)}';
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const part=type=>parts.find(item=>item.type===type)?.value||'00';
+    const today=part('year')+'-'+part('month')+'-'+part('day');
+    const campaigns=[
+      {id:'christmas-2026',start:'2026-12-01',end:'2026-12-31',prompt:'Christmas money: gifts now or save some for January?'},
+      {id:'new-year-2027',start:'2027-01-01',end:'2027-01-31',prompt:'A new year, a fresh budget: what is one money habit to practise?'},
+      {id:'exam-season-2027',start:'2027-04-01',end:'2027-05-31',prompt:'Exam season: how would you balance revision, work and spending?'},
+      {id:'summer-2027',start:'2027-07-01',end:'2027-08-31',prompt:'Summer plans: how would you make your money last?'}
+    ];
+    const campaign=campaigns.find(item=>today>=item.start&&today<=item.end);
+    if(!campaign)return;
+    const storageKey='basepay-seasonal-dismissed:'+campaign.id;
+    try{if(localStorage.getItem(storageKey)==='1')return;}catch(_){}
+    const banner=document.createElement('aside');
+    banner.className='bp-seasonal-prompt';
+    banner.setAttribute('aria-label','Seasonal BasePay prompt');
+    banner.dataset.campaign=campaign.id;
+    banner.dataset.endDate=campaign.end;
+    const kicker=document.createElement('span');kicker.className='section-kicker';kicker.textContent='This season on BasePay';
+    const copy=document.createElement('p');copy.textContent=campaign.prompt;
+    const link=document.createElement('a');link.href=window.BasePayDailyDilemma?.getLink?.()||'/?dilemma='+today;link.textContent='Try today’s dilemma';
+    const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='bp-seasonal-dismiss';dismiss.textContent='Dismiss';dismiss.setAttribute('aria-label','Dismiss seasonal message');
+    dismiss.addEventListener('click',()=>{try{localStorage.setItem(storageKey,'1');}catch(_){}banner.remove();});
+    banner.append(kicker,copy,link,dismiss);
+    const hero=landing.querySelector('.landing-hero');
+    if(hero)hero.insertAdjacentElement('beforebegin',banner);else landing.prepend(banner);
+    const css=document.createElement('style');
+    css.textContent='.bp-seasonal-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);width:100%;box-sizing:border-box}.bp-seasonal-prompt .section-kicker{flex:0 0 100%;font-size:10px}.bp-seasonal-prompt p{margin:0;flex:1 1 180px;min-width:0;font-size:13px;overflow-wrap:anywhere;color:var(--text)}.bp-seasonal-prompt a{font-size:12px;font-weight:650;color:var(--accent);flex:0 1 auto}.bp-seasonal-dismiss{border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-dim);padding:6px 10px;min-height:36px;cursor:pointer}@media(max-width:380px){.bp-seasonal-prompt{gap:8px;padding:10px}.bp-seasonal-prompt p{flex-basis:100%}.bp-seasonal-prompt a{flex:1 1 140px}}';
     document.head.append(css);
   });
 })();
