@@ -2455,9 +2455,16 @@ function switchTab(id){
  updateMoreNavigation();
  renderTab(id);
  // The document, not the main element, owns vertical scrolling on many devices.
- // Preserve the user's scroll position when switching sections.
- const appMain=document.getElementById('app-main');
- if(appMain) appMain.scrollTop=0;
+ // Reset document and nested app scrolling after the new section is rendered.
+ const resetTabScroll=()=>{
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop=0;
+  document.body.scrollTop=0;
+  const appMain=document.getElementById('app-main');
+  if(appMain)appMain.scrollTop=0;
+ };
+ resetTabScroll();
+ requestAnimationFrame(resetTabScroll);
 }
 function renderAll(){
  document.getElementById('pill-day').textContent = 'Day '+state.day;
