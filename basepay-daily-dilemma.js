@@ -37,7 +37,6 @@
   const isCurrentDilemma=today===activeDate;
   const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
   const pickedByFriend=new URLSearchParams(location.search).get('picked');
-  const previousDilemma=new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10);
   const yesterday=new Date(Date.parse(activeDate+'T00:00:00Z')-86400000).toISOString().slice(0,10);
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
   let client = null;
