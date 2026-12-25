@@ -97,15 +97,20 @@
     if(error||!data) throw error||new Error('No shared results returned.');
     voteState=voteState||{choice:undefined,counts:null};
     voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+    voteState.synced=true;
     voteState.resultsUnavailable=false;
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true}));}catch(_){};
   }
   async function loadVote(){
     try{
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
-      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,counts:null,resultsUnavailable:false};
+      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,counts:null,resultsUnavailable:false};
     }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:false};}
     if(isCurrentDilemma&&voteState.choice===undefined)return;
-    try{await loadResults();}catch(_){voteState.resultsUnavailable=true;}
+    try{
+      if(isCurrentDilemma&&voteState.choice!==undefined&&!voteState.synced) await submitVote();
+      else await loadResults();
+    }catch(_){voteState.resultsUnavailable=true;}
   }
   async function submitVote(){
     const db=getClient();
