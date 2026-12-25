@@ -35,7 +35,7 @@ assert.ok(fixes.includes("button.textContent='Preparing share…'") && fixes.inc
 assert.ok(fixes.includes("button.textContent='Share progress'"), 'Progress sharing must restore its button after completion.');
 
 // Reset clears the current shared vote without reopening the one-vote-per-day allowance.
-assert.ok(index.includes('await window.BasePayDailyDilemma.resetTodayVote()') && index.includes('Your one vote for today remains used until tomorrow.'), 'Reset must clear the shared vote and explain the daily lock.');
+assert.ok(index.includes('await window.BasePayDailyDilemma.resetTodayVote()') && index.includes('Reset locks today’s dilemma until tomorrow.'), 'Reset must clear the shared vote and explain the daily lock.');
 assert.ok(dilemma.includes('async function resetTodayVote()') && dilemma.includes('basepay_dilemma_vote_locks') && dilemma.includes('basepay_dilemma_votes') && dilemma.includes('resetTodayVote};'), 'The client must clear the vote and retain its lock.');
 
 // Lesson totals and plural labels must derive from the actual catalog.
