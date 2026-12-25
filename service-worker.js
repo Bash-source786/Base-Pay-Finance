@@ -1,5 +1,5 @@
 // The shell keeps Penny's mascot and guides; the AI chat client is intentionally absent.
-const CACHE_NAME = 'basepay-shell-v29';
+const CACHE_NAME = 'basepay-shell-v30';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
@@ -17,7 +17,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request, { cache: 'no-store' }).then(response => {
       if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put('/index.html', response.clone()));
       return response;
     }).catch(() => caches.match(request).then(cached => cached || caches.match('/index.html'))));
