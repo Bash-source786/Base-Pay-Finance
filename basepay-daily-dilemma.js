@@ -1,8 +1,7 @@
 /* BasePay Daily Dilemma — shared daily decision, guest-first, no public rankings. */
-import { BASEPAY_DILEMMAS, getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDilemmaForDate } from './basepay-dilemma-data.mjs';
+import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDilemmaForDate } from './basepay-dilemma-data.mjs';
 (() => {
   'use strict';
-  const dilemmas = BASEPAY_DILEMMAS;
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
   const activeDate=getActiveBasePayDilemmaDate();
   const today=normalizeBasePayDilemmaDate(requestedDate,activeDate);
