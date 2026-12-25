@@ -239,7 +239,7 @@
       if(id==='lesson_5')return [Math.min(lessons.length,5),5,'lessons'];
       if(id==='lesson_10')return [Math.min(lessons.length,10),10,'lessons'];
       if(id==='lesson_15')return [Math.min(lessons.length,15),15,'lessons'];
-      if(id==='lesson_20')return [Math.min(lessons.length,20),20,'lessons'];
+      if(id==='lesson_20')return [Math.min(lessons.length,LESSONS.length),LESSONS.length,'lessons'];
       if(id==='streak_3')return [Math.min(state.progression?.streak||0,3),3,'days'];
       if(id==='streak_7')return [Math.min(state.progression?.streak||0,7),7,'days'];
       if(id==='challenge_3')return [Math.min(state.challengeCompletions||0,3),3,'challenges'];
