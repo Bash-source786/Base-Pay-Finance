@@ -5,6 +5,7 @@ import vm from "node:vm";
 const completion = readFileSync("basepay-completion.js", "utf8");
 const review = readFileSync("basepay-review-fixes.js", "utf8");
 const html = readFileSync("index.html", "utf8");
+const financialRules = readFileSync("basepay-financial-rules.js", "utf8");
 
 const scenarioBlock = completion.match(/const scenarioData=(\{[\s\S]*?\n\});/);
 assert.ok(scenarioBlock, "Completion must own the canonical scenario data.");
