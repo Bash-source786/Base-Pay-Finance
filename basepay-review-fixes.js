@@ -17,14 +17,15 @@
   };
 
   const originalComputePAYE = computePAYE;
-  computePAYE = function(annualGross, hasStudentLoan) {
-    const result = originalComputePAYE(annualGross, false);
-    const plan = state?.studentLoanPlan || 'plan5';
-    const thresholds = {plan1:26900,plan2:29385,plan4:33795,plan5:25000,postgraduate:21000};
-    const rate = plan === 'postgraduate' ? 0.06 : 0.09;
-    result.studentLoan = hasStudentLoan ? Math.max(0,annualGross-(thresholds[plan]||25000))*rate : 0;
-    result.studentLoanPlan = plan;
-    result.studentLoanThreshold = thresholds[plan]||25000;
+  computePAYE = function(annualGross, hasStudentLoan, planId = state?.studentLoanPlan || 'plan5') {
+    const parsedGross = Number(annualGross);
+    const gross = Number.isFinite(parsedGross) && parsedGross >= 0 ? parsedGross : 0;
+    const result = originalComputePAYE(gross, false);
+    const selectedPlan = STUDENT_LOAN_PLANS[planId] || STUDENT_LOAN_PLANS.plan5;
+    const selectedPlanId = STUDENT_LOAN_PLANS[planId] ? planId : 'plan5';
+    result.studentLoan = hasStudentLoan ? Math.max(0, gross - selectedPlan.threshold) * selectedPlan.rate : 0;
+    result.studentLoanPlan = selectedPlanId;
+    result.studentLoanThreshold = selectedPlan.threshold;
     return result;
   };
 
@@ -111,7 +112,11 @@
     const home=document.getElementById('tab-home');
     if(home && !home.querySelector('.bp-minimum-wage')) {
       const wage=document.createElement('section');wage.className='card bp-minimum-wage';
-      wage.innerHTML='<strong>UK minimum wage · from April 2026</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>£8.00/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>£10.85/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>£12.71/hour</b></div><p class="faint">Apprentice rate: £8.00/hour where the apprentice rate applies. From April 2027, rates rise to £8.31 for under-18s and apprentices, £11.27 for ages 18–20 and £13.21 for ages 21+. Check current rules.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>';
+      const wageRules=window.BASEPAY_FINANCIAL_RULES.minimumWage;
+      const currentRates=wageRules.current;
+      const announcedRates=wageRules.announced;
+      const wageMoney=value=>'£'+Number(value).toFixed(2);
+      wage.innerHTML=`<strong>UK minimum wage · ${wageRules.currentPeriod}</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>${wageMoney(currentRates.under18)}/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>${wageMoney(currentRates.age18to20)}/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>${wageMoney(currentRates.age21plus)}/hour</b></div><p class="faint">Apprentice rate: ${wageMoney(currentRates.apprentice)}/hour where the apprentice rate applies. ${wageRules.nextPeriod}: rates rise to ${wageMoney(announcedRates.under18)} for under-18s and apprentices, ${wageMoney(announcedRates.age18to20)} for ages 18–20 and ${wageMoney(announcedRates.age21plus)} for ages 21+. Check current rules.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>`;
       const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentElement('afterend',wage);
     }
     const progress=home?.querySelector('[aria-label="Your progress"]');
