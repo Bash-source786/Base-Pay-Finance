@@ -143,8 +143,8 @@ jobs:
               if path and not Path(path).is_file():
                   raise SystemExit(f'Sitemap points to a missing page: {path}')
           contact = Path('contact.html').read_text()
-          if 'https://forms.gle/3Ae46CPYuQJwinkZ7' not in contact or 'github.com/Bash-source786/Base-Pay-Finance/issues' not in contact:
-              raise SystemExit('Contact page must offer both public feedback form and secondary GitHub issue route')
+          if 'https://forms.gle/3Ae46CPYuQJwinkZ7' not in contact or 'github.com/Bash-source786/Base-Pay-Finance/issues' not in contact or 'within seven days' not in contact or 'parent or guardian' not in contact:
+              raise SystemExit('Contact page must offer feedback, response expectations and parent-aware commercial contact')
           social_pages = ['index.html', 'plan5-estimator.html', 'payslip-checker.html', 'minimum-wage-checker.html', 'isa-guide.html', 'teachers.html', 'parents.html']
           for page in social_pages:
               html = Path(page).read_text()
