@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const fixes = readFileSync('basepay-review-fixes.js', 'utf8');
+const progression = readFileSync('basepay-progression.js', 'utf8');
+const dilemma = readFileSync('basepay-daily-dilemma.js', 'utf8');
+const index = readFileSync('index.html', 'utf8');
+
+// Seasonal prompt: normal flow, explicit date range, dismissible per campaign.
+for (const marker of ['christmas-2026','new-year-2027','exam-season-2027','summer-2027','data-end-date','basepay-seasonal-dismissed:','Dismiss seasonal message','beforebegin']) {
+  assert.ok(fixes.includes(marker), 'Seasonal prompt is missing: ' + marker);
+}
+assert.ok(fixes.includes("timeZone:'Europe/London'"), 'Seasonal dates must use UK time.');
+assert.ok(!fixes.includes('position:absolute') && !fixes.includes('position:fixed'), 'Seasonal prompt must stay in normal document flow.');
+
+// Home priority: the Daily Dilemma must be before the minimum-wage card.
+assert.ok(fixes.includes("home?.querySelector('#bp-daily-dilemma')") && fixes.includes("wageCard.insertAdjacentElement('beforebegin',dilemma)"), 'Daily Dilemma must sit above the minimum-wage card.');
+
+// Returning guests must see Continue and their streak.
+assert.ok(index.includes('const returning=!lesson') && index.includes('Welcome back') && index.includes('>Continue</button>') && index.includes('streakLabel'), 'Returning guests need a clear Continue action and streak.');
+assert.ok(index.includes('window.scrollTo(0,0)') && index.includes('requestAnimationFrame(resetTabScroll)'), 'Tab changes must reset document and app scrolling.');
+assert.ok(fixes.includes('font-size:16px') && fixes.includes('min-width:0') && fixes.includes('overflow-wrap:anywhere'), 'Small-screen form and heading overflow guards are required.');
+
+// Lesson finish: takeaway, XP, share and next incomplete lesson.
+assert.ok(fixes.includes('Takeaway: '+ ' +q.e') || fixes.includes("'Takeaway: '+q.e"), 'Lesson completion must show a takeaway.');
+assert.ok(fixes.includes('XP earned') && fixes.includes('Next lesson: ') && fixes.includes('goToLesson(nextLesson.id)'), 'Lesson completion must show XP and a next-lesson action.');
+assert.ok(fixes.includes('Preparing share…') && fixes.includes('Share this learning win'), 'Lesson sharing must acknowledge the tap immediately.');
+
+// Share actions acknowledge taps before asynchronous image generation.
+assert.ok(fixes.includes("window.toast?.('Preparing your share card…','info')"), 'Shared cards need immediate feedback.');
+assert.ok(fixes.includes("button.textContent='Preparing share…'") && fixes.includes("button.textContent='Share this milestone'"), 'Turn 18 sharing needs immediate visible feedback.');
+assert.ok(fixes.includes("button.textContent='Share progress'"), 'Progress sharing must restore its button after completion.');
+
+// Reset clears the current shared vote without reopening the one-vote-per-day allowance.
+assert.ok(index.includes('await window.BasePayDailyDilemma.resetTodayVote()') && index.includes('Your one vote for today remains used until tomorrow.'), 'Reset must clear the shared vote and explain the daily lock.');
+assert.ok(dilemma.includes('async function resetTodayVote()') && dilemma.includes('basepay_dilemma_vote_locks') && dilemma.includes('basepay_dilemma_votes') && dilemma.includes('resetTodayVote};'), 'The client must clear the vote and retain its lock.');
+
+// Lesson totals and plural labels must derive from the actual catalog.
+assert.ok(index.includes(' / ${LESSONS.length}') && fixes.includes('LESSONS.length'), 'Lesson totals must derive from the catalog.');
+assert.ok(progression.includes('function dayCountLabel(value)') && progression.includes('Best: ${dayCountLabel(p.bestStreak)}'), 'Streak copy must use correct singular/plural grammar.');
+
+console.log('BasePay Home, banner, mobile layout, lesson completion, share and reset UX checks passed.');
