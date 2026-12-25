@@ -1,6 +1,15 @@
-# BasePay implementation status — 24 December 2026
+# BasePay implementation status — 25 December 2026
 
 This status file records what has actually been committed and what still needs live verification. It is not a claim that every browser journey has been manually tested.
+
+## 25 December release update
+
+- The review-hardening release was merged to `main` in PR #28. The Daily Dilemma browser and social-preview Worker now share one question bank and one UK 07:00 rollover function, including daylight-saving changes.
+- Historical dilemma links are read-only. The database accepts votes only for the active UK dilemma date; local choices are not labelled as counted until Supabase confirms them. Failed submissions can retry, archived results load without a personal vote, and samples below 30 do not expose percentages or totals on share cards.
+- The Plan 5 estimator retains the current 2026/27 £25,000 threshold and separately displays the announced £26,025 threshold from 6 April 2027. Visible review dates and the financial-rules source list were refreshed.
+- Homepage, Plan 5, payslip, minimum-wage, ISA, teacher and parent pages now have complete Open Graph and X/Twitter metadata. The XML sitemap is valid and the Contact page offers a public feedback form, a developer route, a seven-day response aim and parent-aware handling of commercial/press requests.
+- Supabase migration `20261225121507_basepay_dilemma_uk_date_guard` is applied to the shared project. Local migration files and remote history now contain 24 matching migrations.
+- BasePay remains entirely non-AI. Penny is a static guide; no AI chat, generated content, model APIs or AI integrations are included.
 
 ## Non-negotiable product guardrail
 
@@ -41,7 +50,7 @@ This status file records what has actually been committed and what still needs l
 - Daily Dilemma aggregate-voting table and two RPC functions are live.
 - Table RLS is enabled. The anonymous role cannot directly read or insert vote rows; it can only call the aggregate/vote RPC functions.
 - A rollback-only test confirmed that vote and aggregate RPCs work.
-- The local migration directory contains the exact 23 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
+- The local migration directory contains the exact 24 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
 - The former one-off SQL Editor scripts were removed. Versioned migration files are now the single source of truth for account saves and Daily Dilemma.
 - Penny and legacy Barnaby AI Edge Functions are retired. Both return 410, have JWT verification enabled, and contain no OpenAI API calls. The separate SkySource runtime function was left untouched.
 
@@ -63,16 +72,16 @@ This status file records what has actually been committed and what still needs l
 6. Test Turn 18 with a real Youth save, including balances, Junior ISA transfer, full-screen dialog and sharing.
 7. Test challenge links end-to-end on a fresh browser and confirm the exact seeded questions and score comparison.
 8. Test QR scanning and printing on a real phone. The QR image currently uses an external QR image service.
-9. If an AI assistant is proposed for a future release, design durable global rate limiting and a clear privacy review before implementation.
+9. BasePay is non-AI by design. Do not add AI features, model APIs, AI-generated content or AI integrations.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
-## Deployment note — 24 December 2026
+## Deployment note — 25 December 2026
 
 - Latest merged source: [main branch](https://github.com/Bash-source786/Base-Pay-Finance/tree/main).
 - GitHub Actions validation passed and the GitHub Pages build/deployment job completed successfully.
 - The custom production domain https://basepay.org.uk responds and serves the BasePay app. The web crawler may show a cached standalone-calculator snapshot; the repository source currently contains the exact £2,083.33 monthly Plan 5 threshold and the 20% Lifetime ISA charge rule.
 - The GitHub Actions Cloudflare Workers workflow did not publish a new Worker: its Wrangler build/deploy steps were skipped because CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not configured as repository secrets/variables. If Cloudflare Workers Builds is the active production integration, confirm the latest commit in the Cloudflare dashboard before treating the custom domain as updated.
-- Penny AI remains intentionally disabled in production. Both Penny and legacy Barnaby endpoints return 410, have JWT verification enabled, and make no OpenAI API calls. Do not re-enable the chat until the production secrets, privacy review, rate limits and end-to-end tests are ready.
+- BasePay has no AI features. The old Penny and Barnaby endpoints are retired 410-only compatibility stubs with JWT verification and no external AI calls. Do not reintroduce them.
 - Supabase's leaked-password protection warning remains because the BasePay Supabase organisation is on the Free tier; Supabase documents this HaveIBeenPwned feature as Pro+ only. BasePay's own signup still enforces an eight-character minimum while existing shorter-password users can sign in.
 
 
