@@ -39,6 +39,9 @@ assert.ok(client.includes("if(!isCurrentDilemma||![0,1].includes(choice)"), "His
 assert.ok(client.includes("async function loadResults()") && client.includes("bp-dilemma-retry"), "Historical results and a visible retry path must be available.");
 assert.ok(client.includes("saved?.synced===true") && client.includes("synced:true") && client.includes("await submitVote()"), "Locally saved votes must be retried until the server confirms them.");
 assert.ok(client.includes("item.penny") && !client.includes("item.pip") && client.includes("Penny: "), "Daily Dilemma copy must use the single Penny mascot name.");
+assert.ok(client.includes("return !isCurrentDilemma") && !client.includes("return readOnly"), "Low-volume historical results must not reference an out-of-scope variable.");
+assert.ok(client.includes("today===yesterday") && client.includes("readOnly?activeDate:yesterday"), "Yesterday must be labelled correctly and archived links must offer today's dilemma.");
+assert.ok(client.includes("voteState.synced=true") && client.includes("choice,synced:false") && client.includes("choice:voteState.choice,synced:true"), "A vote is only marked counted after the server confirms it.");
 assert.ok(client.includes("shared vote split") || client.includes("Community split"), "The UI must explain when shared vote totals are unavailable or how they are sourced.");
 assert.ok(!/leaderboard/i.test(client), "Daily Dilemma must not expose a public player leaderboard.");
 
