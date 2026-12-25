@@ -19,6 +19,7 @@ assert.ok(fixes.includes("home?.querySelector('#bp-daily-dilemma')") && fixes.in
 
 // Returning guests must see Continue and their streak.
 assert.ok(index.includes('const returning=!lesson') && index.includes('Welcome back') && index.includes('>Continue</button>') && index.includes('streakLabel'), 'Returning guests need a clear Continue action and streak.');
+assert.ok(index.includes('What you can practise') && index.includes('Free guest play for UK ages 13–20') && index.includes('No bank details, no real money'), 'Core homepage content must be server-rendered and understandable without entering the app.');
 assert.ok(index.includes('window.scrollTo(0,0)') && index.includes('requestAnimationFrame(resetTabScroll)'), 'Tab changes must reset document and app scrolling.');
 assert.ok(fixes.includes('font-size:16px') && fixes.includes('min-width:0') && fixes.includes('overflow-wrap:anywhere'), 'Small-screen form and heading overflow guards are required.');
 
