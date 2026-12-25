@@ -63,7 +63,7 @@
     const counts=voteState?.counts;
     const total=counts?counts[0]+counts[1]:0;
     if(voteState?.resultsUnavailable) return `<p class="faint">The shared results haven't loaded yet. Your choice remains on this device. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry">Retry results</button>`;
-    if(total<30) return readOnly
+    if(total<30) return !isCurrentDilemma
       ? `<p class="faint">Fewer than 30 votes were recorded, so percentages are hidden rather than overstate a small sample.</p>`
       : `<p class="faint">Early votes are coming in — you're one of the first. Challenge a friend to grow the split.</p>`;
     const split=counts.map(n=>Math.round(n/total*100));
