@@ -335,6 +335,7 @@
     banner.setAttribute('aria-label','Seasonal BasePay prompt');
     banner.dataset.campaign=campaign.id;
     banner.dataset.endDate=campaign.end;
+    banner.setAttribute('data-end-date',campaign.end);
     const kicker=document.createElement('span');kicker.className='section-kicker';kicker.textContent='This season on BasePay';
     const copy=document.createElement('p');copy.textContent=campaign.prompt;
     const link=document.createElement('a');link.href=window.BasePayDailyDilemma?.getLink?.()||'/?dilemma='+today;link.textContent='Try today’s dilemma';
