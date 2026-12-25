@@ -78,7 +78,25 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
       voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,reset:saved?.reset===true,voterId:saved?.voterId,counts:null,resultsUnavailable:false};
     }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:false};}
-    if(isCurrentDilemma&&voteState.choice===undefined&&!voteState.reset)return;
+    if(isCurrentDilemma&&voteState.choice===undefined&&!voteState.reset){
+      const db=getClient();
+      if(db){
+        try{
+          const {data:sessionData}=await db.auth.getSession();
+          const session=sessionData?.session;
+          const id=session?.user?.is_anonymous?session.user.id:null;
+          if(id){
+            const {data,error}=await db.from('basepay_dilemma_votes').select('choice').eq('dilemma_date',today).eq('voter_id',id).maybeSingle();
+            if(error)throw error;
+            if(data&&[0,1].includes(Number(data.choice))){
+              voteState={choice:Number(data.choice),synced:true,reset:false,voterId:id,counts:null,resultsUnavailable:false};
+              try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true,voterId:id}));}catch(_){}
+            }
+          }
+        }catch(_){}
+      }
+      if(voteState.choice===undefined)return;
+    }
     try{
       if(isCurrentDilemma&&voteState.choice!==undefined&&!voteState.synced) await submitVote();
       else await loadResults();
@@ -89,12 +107,26 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     if(!db) throw new Error('Guest voting is unavailable right now.');
     const id=await voterId(db);
     if(!id) throw new Error('A guest session could not be created.');
-    const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:voteState.choice,p_voter_id:id});
+    const requestedChoice=voteState.choice;
+    const {data:existing,error:existingError}=await db.from('basepay_dilemma_votes').select('choice').eq('dilemma_date',today).eq('voter_id',id).maybeSingle();
+    if(existingError)throw existingError;
+    if(existing&&[0,1].includes(Number(existing.choice))){
+      voteState.choice=Number(existing.choice);
+      voteState.voterId=id;
+      voteState.synced=true;
+      voteState.resultsUnavailable=false;
+      try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true,voterId:id}));}catch(_){}
+      if(voteState.choice!==requestedChoice)window.toast?.('You already voted today. Your saved choice is unchanged.','info');
+      await loadResults();
+      return;
+    }
+    const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:requestedChoice,p_voter_id:id});
     if(error||!data) throw error||new Error('The vote was not confirmed.');
     voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
     voteState.synced=true;
+    voteState.voterId=id;
     voteState.resultsUnavailable=false;
-    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true,voterId:id}));}catch(_){}
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:requestedChoice,synced:true,voterId:id}));}catch(_){}
   }
   async function vote(choice){
     if(!isCurrentDilemma||voteState?.reset||![0,1].includes(choice)||voteState?.choice!==undefined)return;
