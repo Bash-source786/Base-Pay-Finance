@@ -119,6 +119,10 @@
       wage.innerHTML=`<strong>UK minimum wage · ${wageRules.currentPeriod}</strong><div class="card-row"><span class="muted">Under 18 (after school-leaving age)</span><b>${wageMoney(currentRates.under18)}/hour</b></div><div class="card-row"><span class="muted">Age 18–20</span><b>${wageMoney(currentRates.age18to20)}/hour</b></div><div class="card-row"><span class="muted">Age 21+</span><b>${wageMoney(currentRates.age21plus)}/hour</b></div><p class="faint">Apprentice rate: ${wageMoney(currentRates.apprentice)}/hour where the apprentice rate applies. ${wageRules.nextPeriod}: rates rise to ${wageMoney(announcedRates.under18)} for under-18s and apprentices, ${wageMoney(announcedRates.age18to20)} for ages 18–20 and ${wageMoney(announcedRates.age21plus)} for ages 21+. Check current rules.</p><a href="https://www.gov.uk/national-minimum-wage-rates" target="_blank" rel="noopener">Check current rates</a>`;
       const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentElement('afterend',wage);
     }
+    // Keep the Daily Dilemma ahead of the minimum-wage reference card on Home.
+    const dilemma=home?.querySelector('#bp-daily-dilemma');
+    const wageCard=home?.querySelector('.bp-minimum-wage');
+    if(dilemma&&wageCard) wageCard.insertAdjacentElement('beforebegin',dilemma);
     const progress=home?.querySelector('[aria-label="Your progress"]');
     if(progress && !progress.querySelector('.bp-identity')) {
       const identity=document.createElement('div');identity.className='bp-identity';
