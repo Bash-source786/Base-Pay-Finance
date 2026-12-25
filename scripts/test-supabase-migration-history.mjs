@@ -34,6 +34,7 @@ const expectedMigrations = [
   "20261225130000_basepay_dilemma_reset_lock.sql",
   "20261225123720_basepay_dilemma_vote_immutable.sql",
   "20261225133000_basepay_dilemma_vote_immutable.sql",
+  "20261225124419_remove_retired_penny_chat_storage.sql",
 ].sort();
 
 const accountSaves = read(`${migrationDir}/20261114095439_create_basepay_account_saves.sql`);
@@ -50,10 +51,11 @@ const leastPrivilegeAccountTables = read(`${migrationDir}/20261225001901_basepay
 const dilemmaUkDateGuard = read(`${migrationDir}/20261225121507_basepay_dilemma_uk_date_guard.sql`);
 const dilemmaResetLock = read(`${migrationDir}/20261225130000_basepay_dilemma_reset_lock.sql`);
 const dilemmaVoteImmutable = read(`${migrationDir}/20261225133000_basepay_dilemma_vote_immutable.sql`);
+const retiredPennyChat = read(`${migrationDir}/20261225124419_remove_retired_penny_chat_storage.sql`);
 
 assert.ok(config.includes('project_id = "vemddzmdagamlvbiorvq"'), "Supabase config must point to the shared BasePay/SkySource project.");
 assert.ok(config.includes("[functions.penny-chat]") && config.includes("verify_jwt = true"), "Penny's disabled endpoint must retain JWT gateway verification.");
-assert.deepEqual(migrationFiles, expectedMigrations, "Local migration files must exactly match all 28 migrations applied to the shared remote project.");
+assert.deepEqual(migrationFiles, expectedMigrations, "Local migration files must exactly match all 29 migrations applied to the shared remote project.");
 assert.ok(accountSaves.includes("create table if not exists public.basepay_saves") && accountSaves.includes("enable row level security"), "Account-save creation and RLS must remain in the original migration.");
 assert.ok(saveLimits.includes("jsonb_typeof(save_data) = 'object'") && saveLimits.includes("octet_length(save_data::text) <= 2000000"), "Account save payloads must remain bounded at the database boundary.");
 assert.ok(rls.includes("revoke all on function public.rls_auto_enable() from public, anon, authenticated"), "The exposed RLS helper must remain inaccessible to browser roles.");
@@ -66,6 +68,7 @@ assert.ok(aggregateDeletion.includes("after insert or update or delete") && aggr
 assert.ok(dilemmaUkDateGuard.includes("timezone('Europe/London', now())") && dilemmaUkDateGuard.includes("p_dilemma_date is distinct from active_dilemma_date"), "Daily Dilemma voting must be restricted to the current UK date.");
 assert.ok(dilemmaResetLock.includes("basepay_dilemma_vote_locks") && dilemmaResetLock.includes("grant delete on public.basepay_dilemma_votes to authenticated") && dilemmaResetLock.includes("not exists"), "Daily Dilemma reset must clear the visible vote while retaining the one-vote-per-day lock.");
 assert.ok(dilemmaVoteImmutable.includes("grant select (choice) on public.basepay_dilemma_votes to authenticated") && dilemmaVoteImmutable.includes("on conflict (dilemma_date, voter_id) do nothing"), "Daily Dilemma votes must be immutable and the guest may read only their own choice.");
+assert.ok(retiredPennyChat.includes("drop function if exists public.penny_chat_consume_limit") && retiredPennyChat.includes("drop table if exists private.penny_chat_rate_limits"), "The retired chat rate-limit storage and RPC must be removed.");
 assert.ok(leastPrivilegeAccountTables.includes("revoke all on table public.profiles, public.user_progress from anon") && leastPrivilegeAccountTables.includes("revoke truncate, references, trigger") && leastPrivilegeAccountTables.includes("alter default privileges"), "Account tables must deny anonymous access and dangerous table privileges.");
 assert.ok(penny.includes("PENNY_AI_DISABLED") && penny.includes("status: 410") && !penny.includes("OPENAI_API_KEY") && !penny.includes("api.openai.com"), "Penny AI must remain intentionally unavailable without a configured, tested production secret.");
 
