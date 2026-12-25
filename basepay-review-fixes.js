@@ -35,6 +35,7 @@
       const shareText=String(subtitle||'');
       window.basepayTrack?.('share_card_tap',{share_type:shareTitle.slice(0,40)});
       window.toast?.('Preparing your share card…','info');
+      try{
       const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
       const ctx=canvas.getContext('2d');
       if(!ctx){window.toast?.('Sharing is unavailable in this browser.','error');return;}
@@ -61,6 +62,7 @@
       }
       const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-progress.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
       try{await navigator.clipboard.writeText(url);window.toast?.('Share card saved and link copied.','success');}catch(_){window.toast?.('Share card saved. You can share the downloaded image.','info');}
+      }catch(_){window.toast?.('Could not prepare the share card. Copy the link instead: '+url,'error');}
     }
   };
   const originalToast = toast;
