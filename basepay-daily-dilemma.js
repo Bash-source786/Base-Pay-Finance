@@ -1,41 +1,13 @@
-/* BasePay Daily Dilemma — shared daily decision, guest-first, no public rankings.
-   Aggregate voting requires the companion Supabase migration. Without it, the feature
-   remains playable locally and clearly labels the split as unavailable. */
+/* BasePay Daily Dilemma — shared daily decision, guest-first, no public rankings. */
+import { BASEPAY_DILEMMAS, getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDilemmaForDate } from './basepay-dilemma-data.mjs';
 (() => {
   'use strict';
-  const dilemmas = [
-    {q:'You get £200 birthday money. Save it or upgrade your phone?',a:'Save',b:'Upgrade',penny:'Future you has entered the chat.'},
-    {q:'Trainers drop today. Buy now, pay later — or wait until payday?',a:'Buy now, pay later',b:'Wait',penny:'The trainers will still exist. So will the bill.'},
-    {q:'Your mate swears a crypto coin will double by Friday. £20 in?',a:'Put £20 in',b:'Pass',penny:'A tip is not a plan.'},
-    {q:'Extra Saturday shift or revision before mocks?',a:'Take the shift',b:'Revise',penny:'Time is the first budget.'},
-    {q:'£50 Christmas money: driving lessons fund or January sales?',a:'Driving lessons',b:'January sales',penny:'January you is watching.'},
-    {q:'Group chat wants a £35 meal. You have £40 for the week.',a:'Go',b:'Suggest somewhere cheaper',penny:'Saying the plan out loud is a money skill.'},
-    {q:'Your first payslip is £86 less than expected. What next?',a:'Check deductions',b:'Assume it is right',penny:'Payslips reward the nosy.'},
-    {q:'£15 game skin today or £15 towards concert tickets?',a:'Game skin',b:'Concert tickets',penny:'One lasts a match. One lasts a memory.'},
-    {q:'Your savings hit £100. Keep going or celebrate with £20?',a:'Keep saving',b:'Celebrate with £20',penny:'Milestones can have cake. Small cake.'},
-    {q:'Student finance lands. Big night out or spread it across term?',a:'Big night out',b:'Spread it across term',penny:'Week nine sends its regards.'},
-    {q:'Your phone screen cracks. Repair for £90 or replace on contract?',a:'Repair',b:'Replace on contract',penny:'Monthly payments love a cracked screen.'},
-    {q:'Everyone is buying festival tickets. Emergency fund or FOMO?',a:'Build the fund',b:'Buy the ticket',penny:'FOMO is expensive. So is missing out.'},
-    {q:'You receive an unexpected £100. What is your first move?',a:'Check upcoming costs',b:'Spend it straight away',penny:'A pause is a money move.'},
-    {q:'A subscription you barely use renews tomorrow. What do you do?',a:'Cancel or review it',b:'Leave it running',penny:'Small payments still count.'}
-  ];
-  const dayKey = () => {
-    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-    const get=type=>parts.find(part=>part.type===type)?.value;
-    const year=Number(get('year')),month=Number(get('month')),day=Number(get('day')),hour=Number(get('hour'));
-    const date=new Date(Date.UTC(year,month-1,day));
-    if(hour<7)date.setUTCDate(date.getUTCDate()-1);
-    return date.toISOString().slice(0,10);
-  };
-  const dayIndex = key => Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
+  const dilemmas = BASEPAY_DILEMMAS;
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
-  const dateCandidate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?new Date(requestedDate+'T00:00:00Z'):null;
-  const activeDate=dayKey();
-  const validRequestedDate=dateCandidate && !Number.isNaN(dateCandidate.getTime()) && dateCandidate.toISOString().slice(0,10)===requestedDate;
-  // Shared links may open today's or an archived dilemma, but can never redefine today.
-  const today=validRequestedDate && requestedDate<=activeDate ? requestedDate : activeDate;
+  const activeDate=getActiveBasePayDilemmaDate();
+  const today=normalizeBasePayDilemmaDate(requestedDate,activeDate);
   const isCurrentDilemma=today===activeDate;
-  const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
+  const item=getBasePayDilemmaForDate(today);
   const pickedByFriend=new URLSearchParams(location.search).get('picked');
   const yesterday=new Date(Date.parse(activeDate+'T00:00:00Z')-86400000).toISOString().slice(0,10);
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
