@@ -100,9 +100,7 @@
     if(error||!data) throw error||new Error('No shared results returned.');
     voteState=voteState||{choice:undefined,counts:null};
     voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
-    voteState.synced=true;
     voteState.resultsUnavailable=false;
-    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true}));}catch(_){};
   }
   async function loadVote(){
     try{
@@ -123,12 +121,14 @@
     const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:voteState.choice,p_voter_id:id});
     if(error||!data) throw error||new Error('The vote was not confirmed.');
     voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+    voteState.synced=true;
     voteState.resultsUnavailable=false;
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true}));}catch(_){}
   }
   async function vote(choice){
     if(!isCurrentDilemma||![0,1].includes(choice)||voteState?.choice!==undefined)return;
-    voteState={choice,counts:null,resultsUnavailable:false};
-    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice}));}catch(_){}
+    voteState={choice,synced:false,counts:null,resultsUnavailable:false};
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice,synced:false}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
     try{await submitVote();}catch(_){voteState.resultsUnavailable=true;}
     render();
