@@ -2679,7 +2679,7 @@ function renderHomeActions(checkpoint){
     <div><h2 id="home-start-title" tabindex="-1">Continue where you left off</h2><p><strong>${lesson.title}</strong></p><p class="muted">${lessonProgressLabel(checkpoint.step)}</p></div>
     <button type="button" class="btn primary" data-lesson="${lesson.id}" aria-haspopup="dialog" onclick="openLesson(${lesson.id},this)">Continue lesson</button>
    </div>`:returning?`<div class="home-resume">
-    <div><h2 id="home-start-title" tabindex="-1">Welcome back</h2><p><strong>${state.lessonsCompleted.length} / ${LESSONS.length} lessons completed</strong></p><p class="muted">${streakLabel} streak · your next step is ready below.</p></div>
+    <div><h2 id="home-start-title" tabindex="-1">Welcome back</h2><p><strong>${nextStep?.title||"Continue your simulation"}</strong></p><p class="muted">${streakLabel} streak · ${state.lessonsCompleted.length} / ${LESSONS.length} lessons completed.</p></div>
     <button type="button" class="btn primary" onclick="${resumeAction}">Continue</button>
    </div>`:'<h2 id="home-start-title" tabindex="-1">What would you like to do?</h2>'}
    <div class="home-actions" role="group" aria-label="Explore BasePay">
