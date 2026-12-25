@@ -8,6 +8,7 @@ const sql = [
   "supabase/migrations/20261225121507_basepay_dilemma_uk_date_guard.sql",
   "supabase/migrations/20261225122804_basepay_dilemma_reset_lock.sql",
   "supabase/migrations/20261225130000_basepay_dilemma_reset_lock.sql",
+  "supabase/migrations/20261225133000_basepay_dilemma_vote_immutable.sql",
 ].map(path => readFileSync(path, "utf8")).join("\n").toLowerCase();
 const voteStart = sql.lastIndexOf("create or replace function public.basepay_dilemma_vote(");
 const resultsStart = sql.indexOf("create or replace function public.basepay_dilemma_results(");
@@ -18,6 +19,7 @@ const publicResults = resultsStart >= 0 && resultsEnd >= 3 ? sql.slice(resultsSt
 const client = readFileSync("basepay-daily-dilemma.js", "utf8");
 const ukDateGuard = readFileSync("supabase/migrations/20261225121507_basepay_dilemma_uk_date_guard.sql", "utf8").toLowerCase();
 const resetGuard = readFileSync("supabase/migrations/20261225130000_basepay_dilemma_reset_lock.sql", "utf8").toLowerCase();
+const immutableGuard = readFileSync("supabase/migrations/20261225133000_basepay_dilemma_vote_immutable.sql", "utf8").toLowerCase();
 const index = readFileSync("index.html", "utf8");
 
 assert.ok(sql.includes("alter table public.basepay_dilemma_votes enable row level security"));
@@ -30,6 +32,7 @@ assert.ok(resetGuard.includes("grant insert (dilemma_date, voter_id)"));
 assert.ok(resetGuard.includes("grant delete on public.basepay_dilemma_votes to authenticated"));
 assert.ok(resetGuard.includes("voters can delete their own current dilemma vote"));
 assert.ok(publicVote.includes("basepay_dilemma_vote_locks") && publicVote.includes("not exists"), "Reset must remove a vote without allowing a second vote that day.");
+assert.ok(immutableGuard.includes("grant select (choice) on public.basepay_dilemma_votes to authenticated") && publicVote.includes("on conflict (dilemma_date, voter_id) do nothing") && !publicVote.includes("do update set choice"), "The first vote must be immutable for the day.");
 assert.ok(publicResults.includes("security invoker"));
 assert.ok(sql.includes("revoke all on function public.basepay_dilemma_vote(date, smallint, uuid) from public, anon"));
 assert.ok(sql.includes("grant execute on function public.basepay_dilemma_vote(date, smallint, uuid) to authenticated"));
@@ -40,6 +43,7 @@ assert.ok(sql.includes("security definer") && sql.includes("set search_path = ''
 assert.ok(!publicVote.includes("security definer") && !publicResults.includes("security definer"));
 
 assert.ok(client.includes("signInAnonymously"), "Shared guest votes must use Supabase anonymous identities.");
+assert.ok(client.includes("select('choice')") && client.includes("maybeSingle()"), "The browser must restore its own saved choice after local state is cleared.");
 assert.ok(client.includes("p_voter_id:id") && client.includes("async function voterId(db)") && client.includes("data.user?.is_anonymous"), "The vote RPC must receive an ID returned by Supabase anonymous authentication.");
 assert.ok(!client.includes("crypto.randomUUID"), "Caller-chosen UUIDs must never be trusted as voter identities.");
 assert.ok(client.includes("saved on this device") || client.includes("saved on this browser"), "Local guest voting must remain available.");
