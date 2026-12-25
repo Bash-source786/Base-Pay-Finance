@@ -2774,19 +2774,26 @@ function setStudentLoanPlan(plan){
 function confirmResetGuestProgress(){
  openModal(`<button type="button" class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
   <h3>Reset guest progress?</h3>
-  <p>This clears your guest progress in this browser and takes you back to mode selection. Your colour theme is kept.</p>
+  <p>This clears your guest progress, streak and saved counters. It also removes today’s Daily Dilemma vote from the shared split. Your one vote for today remains used until tomorrow. Your colour theme is kept.</p>
   <p id="guest-reset-status" role="status"></p>
   <div class="btn-row">
    <button type="button" class="btn" onclick="closeModal()">Cancel</button>
-   <button type="button" class="btn danger" onclick="resetGuestProgress()">Reset guest progress</button>
+   <button id="guest-reset-confirm" type="button" class="btn danger" onclick="resetGuestProgress()">Reset guest progress</button>
   </div>`);
 }
-function resetGuestProgress(){
- try {
+async function resetGuestProgress(){
+ const button=document.getElementById('guest-reset-confirm');
+ const status=document.getElementById('guest-reset-status');
+ if(button){button.disabled=true;button.textContent='Resetting…';}
+ if(status)status.textContent='';
+ try{
+  if(!window.BasePayDailyDilemma?.resetTodayVote)throw new Error('Daily Dilemma reset is not ready. Reload and try again.');
+  await window.BasePayDailyDilemma.resetTodayVote();
   window.BasePayCloud.resetGuest();
   location.reload();
- } catch (_) {
-  document.getElementById('guest-reset-status').textContent = 'Could not reset progress. Check that browser storage is available and try again.';
+ }catch(error){
+  if(button){button.disabled=false;button.textContent='Reset guest progress';}
+  if(status)status.textContent='Reset not completed. Your progress has not been cleared. '+(error?.message||'Check your connection and try again.');
  }
 }
 function confirmTurn18(){
