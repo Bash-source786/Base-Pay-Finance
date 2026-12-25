@@ -2797,7 +2797,7 @@ function setStudentLoanPlan(plan){
 function confirmResetGuestProgress(){
  openModal(`<button type="button" class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
   <h3>Reset guest progress?</h3>
-  <p>This clears your guest progress, streak and saved counters. It also removes today’s Daily Dilemma vote from the shared split. Your one vote for today remains used until tomorrow. Your colour theme is kept.</p>
+  <p>This clears your guest progress, streak and saved counters. If you voted today, that choice is removed from the shared split. To preserve one vote per browser per day, Reset locks today’s dilemma until tomorrow. Your colour theme is kept.</p>
   <p id="guest-reset-status" role="status"></p>
   <div class="btn-row">
    <button type="button" class="btn" onclick="closeModal()">Cancel</button>
