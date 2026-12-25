@@ -81,17 +81,17 @@
     return `<section class="card bp-dilemma" id="bp-daily-dilemma" aria-labelledby="bp-dilemma-title">
       <div class="card-row"><span class="section-kicker">${dateText}</span><span class="badge cyan">${today}</span></div>
       <h3 id="bp-dilemma-title" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
-      <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
+      <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${isCurrentDilemma&&pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
       ${!resultView?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
-          ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>`:''}
+          ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge ${voteState?.synced===true?'green':'amber'}">${voteState?.synced===true?'Vote counted':'Saved on this device'}</span></div>`:''}
           ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}
           ${resultsMarkup()}
           ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
       <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
-    <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p></section>`;
+    <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${readOnly?activeDate:yesterday}">${readOnly?'Play today’s dilemma':'Yesterday’s dilemma'}</a></p></section>`;
   }
   async function loadResults(){
     const db=getClient();
