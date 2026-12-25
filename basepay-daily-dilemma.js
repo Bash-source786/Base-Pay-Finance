@@ -46,8 +46,9 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     const selected=voteState?.choice;
     const hasChoice=selected===0||selected===1;
     const readOnly=!isCurrentDilemma;
+    const reset=voteState?.reset===true;
     const dateText=readOnly?(today===yesterday?'Yesterday on BasePay':'Dilemma archive'):'Today on BasePay';
-    const resultView=readOnly||hasChoice;
+    const resultView=readOnly||hasChoice||reset;
     return `<section class="card bp-dilemma" id="bp-daily-dilemma" aria-labelledby="bp-dilemma-title">
       <div class="card-row"><span class="section-kicker">${dateText}</span><span class="badge cyan">${today}</span></div>
       <h3 id="bp-dilemma-title" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
@@ -55,12 +56,12 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
       ${!resultView?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
           ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge ${voteState?.synced===true?'green':'amber'}">${voteState?.synced===true?'Vote counted':'Saved on this device'}</span></div>`:''}
-          ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}
+          ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}${reset?'<p class="faint">Your vote was cleared from the shared split. Your one vote for today has been used; come back tomorrow.</p>':''}
           ${resultsMarkup()}
           ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':reset?'Your vote was cleared by Reset. You can vote again tomorrow.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${readOnly?activeDate:yesterday}">${readOnly?'Play today’s dilemma':'Yesterday’s dilemma'}</a></p></section>`;
   }
   async function loadResults(){
@@ -75,9 +76,9 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   async function loadVote(){
     try{
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
-      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,counts:null,resultsUnavailable:false};
+      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,reset:saved?.reset===true,voterId:saved?.voterId,counts:null,resultsUnavailable:false};
     }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:false};}
-    if(isCurrentDilemma&&voteState.choice===undefined)return;
+    if(isCurrentDilemma&&voteState.choice===undefined&&!voteState.reset)return;
     try{
       if(isCurrentDilemma&&voteState.choice!==undefined&&!voteState.synced) await submitVote();
       else await loadResults();
@@ -93,11 +94,11 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
     voteState.synced=true;
     voteState.resultsUnavailable=false;
-    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true}));}catch(_){}
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true,voterId:id}));}catch(_){}
   }
   async function vote(choice){
-    if(!isCurrentDilemma||![0,1].includes(choice)||voteState?.choice!==undefined)return;
-    voteState={choice,synced:false,counts:null,resultsUnavailable:false};
+    if(!isCurrentDilemma||voteState?.reset||![0,1].includes(choice)||voteState?.choice!==undefined)return;
+    voteState={choice,synced:false,reset:false,counts:null,resultsUnavailable:false};
     try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice,synced:false}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
     try{await submitVote();}catch(_){voteState.resultsUnavailable=true;}
@@ -105,10 +106,31 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   }
   async function retryResults(){
     try{
-      if(isCurrentDilemma&&voteState?.choice!==undefined) await submitVote();
+      if(isCurrentDilemma&&voteState?.choice!==undefined&&!voteState?.reset) await submitVote();
       else await loadResults();
     }catch(_){voteState=voteState||{choice:undefined,counts:null};voteState.resultsUnavailable=true;}
     render();
+  }
+  async function resetTodayVote(){
+    const resetDate=getActiveBasePayDilemmaDate();
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+resetDate)||'null');}catch(_){}
+    const db=getClient();
+    if(db){
+      let id=null;
+      try{id=await voterId(db);}catch(error){if(saved?.synced)throw new Error('Connect to the internet to clear your shared vote before resetting.');}
+      if(id){
+        if(saved?.voterId&&saved.voterId!==id)throw new Error('Your guest session changed. Reload BasePay before resetting so the correct vote can be cleared.');
+        const {error:lockError}=await db.from('basepay_dilemma_vote_locks').insert({dilemma_date:resetDate,voter_id:id});
+        if(lockError&&lockError.code!=='23505')throw lockError;
+        const {error:deleteError}=await db.from('basepay_dilemma_votes').delete().eq('dilemma_date',resetDate).eq('voter_id',id);
+        if(deleteError)throw deleteError;
+      }else if(saved?.synced)throw new Error('Your shared vote could not be cleared. Connect and try again.');
+    }else if(saved?.synced)throw new Error('Your shared vote could not be cleared while offline. Connect and try again.');
+    try{localStorage.setItem('basepay-dilemma-'+resetDate,JSON.stringify({reset:true}));}
+    catch(_){throw new Error('Your browser could not save the reset. Check available storage and try again.');}
+    if(today===resetDate){voteState={choice:undefined,synced:false,reset:true,counts:null,resultsUnavailable:false};try{await loadResults();}catch(_){voteState.resultsUnavailable=true;}render();}
+    return true;
   }
   async function share(){
     const button=document.getElementById('bp-dilemma-share');
@@ -171,7 +193,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   if(typeof oldRenderHome==='function'){
     window.renderHome=function(){oldRenderHome();const home=document.getElementById('tab-home');if(!home||home.querySelector('#bp-daily-dilemma'))return;const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentHTML('afterend','<div id="bp-daily-dilemma"></div>');else home.insertAdjacentHTML('afterbegin','<div id="bp-daily-dilemma"></div>');loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}host.innerHTML=cardMarkup();bind();}});};
   }
-  window.BasePayDailyDilemma={getLink:deepLink};
+  window.BasePayDailyDilemma={getLink:deepLink,resetTodayVote};
   function openStandaloneDilemma(){
     const params=new URLSearchParams(location.search);
     if(!params.has('dilemma')||document.getElementById('bp-dilemma-standalone'))return;
