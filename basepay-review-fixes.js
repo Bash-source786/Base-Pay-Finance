@@ -147,7 +147,12 @@
       const name=identity.querySelector('#bp-display-name');if(name)name.value=state.displayName||'';
       const avatar=identity.querySelector('#bp-avatar');if(avatar){avatar.value=state.avatar||'compass';avatar.addEventListener('change',()=>{identity.querySelector('#bp-avatar-preview').innerHTML=iconSVG(avatar.value,20);});}
       identity.querySelector('#bp-save-identity')?.addEventListener('click',()=>{state.displayName=String(name?.value||'').trim().slice(0,20);state.avatar=avatar?.value||'compass';saveState();toast('Your private identity is saved.');});
-      identity.querySelector('#bp-share-progress')?.addEventListener('click',()=>{window.basepayTrack?.('share_card_view',{share_type:'progress_summary'});window.BasePayShareCard?.share('My BasePay progress',(state.displayName?state.displayName+' · ':'')+(state.lessonsCompleted?.length||0)+' lessons completed · '+(state.xp||0)+' XP · '+(state.progression?.streak||0)+' day streak. No balances or personal details shared.',location.origin+location.pathname);});
+      identity.querySelector('#bp-share-progress')?.addEventListener('click',async event=>{
+        const button=event.currentTarget;button.disabled=true;button.textContent='Preparing share…';
+        window.basepayTrack?.('share_card_view',{share_type:'progress_summary'});
+        try{await window.BasePayShareCard?.share('My BasePay progress',(state.displayName?state.displayName+' · ':'')+(state.lessonsCompleted?.length||0)+' lessons completed · '+(state.xp||0)+' XP · '+(state.progression?.streak||0)+' day streak. No balances or personal details shared.',location.origin+location.pathname);}
+        finally{button.disabled=false;button.textContent='Share progress';}
+      });
     }
   };
   window.setStudentLoanPlan=function(plan) {
