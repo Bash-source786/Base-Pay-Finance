@@ -2756,7 +2756,7 @@ function renderPayslipCard(){
   <div class="payslip-row deduction"><span>Employee pension contribution (${p.pensionEmployeePct ?? Math.round(p.pensionEmployee/p.gross*100)}%)</span><span>-${fmt2(p.pensionEmployee)}</span></div>
   ${p.bankFee>0?`<div class="payslip-row deduction"><span>Bank fee</span><span>-${fmt2(p.bankFee)}</span></div>`:''}
   <div class="payslip-row total"><span>Net (take-home) pay</span><span>${fmt2(p.netPay)}</span></div>
-  <div class="faint" style="margin-top:8px;">This pension uses <b>relief at source</b>. Your contribution (5% of gross pay by default) comes out of your pay after tax. The pension provider adds 25% of your contribution as government tax relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately.</div>
+  <div class="faint" style="margin-top:8px;">This pension uses <b>relief at source</b>. Your contribution (5% of gross pay by default) comes out of your pay after tax. The pension provider adds 25% of your contribution as government tax relief (+${fmt2(p.pensionRelief)}). Your employer adds +${fmt2(p.pensionEmployer)} separately.</div><p class="faint" style="margin-top:8px;">Income Tax estimate uses England, Wales and Northern Ireland bands. Scottish Income Tax bands are different and are not modelled here.</p>
  </div>`;
 }
 function toggleStudentLoan(){
