@@ -219,6 +219,8 @@ jobs:
         run: node scripts/test-bnpl.mjs
       - name: Test cloud save conflict recovery
         run: node scripts/test-cloud-save-conflicts.mjs
+      - name: Test Daily Dilemma shared data and UK rollover
+        run: node scripts/test-dilemma-data.mjs
       - name: Test Daily Dilemma identity and RLS
         run: node scripts/test-dilemma-voting.mjs
       - name: Test financial calculations
