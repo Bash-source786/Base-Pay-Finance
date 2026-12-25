@@ -300,5 +300,5 @@ assert.ok(!advanceDay.includes("recalcCreditScore"), "Credit score must not be r
 assert.ok(paydaySource.includes("recalcCreditScore(creditPaymentMade&&!creditPaymentMissed)"), "Credit score must be recalculated after monthly payment outcomes.");
 
 assert.ok(html.includes("Scottish Income Tax bands are different and are not modelled here."), "Payslip must disclose that Scottish Income Tax is not modelled.");
-assert.ok(readFileSync("about-calculations.html", "utf8").includes("Scotland has different Income Tax bands"), "Calculation notes must disclose the Scottish tax limitation.");
+assert.ok(readFileSync("about-calculations.html", "utf8").includes("Scotland has different Income Tax bands") && readFileSync("about-calculations.html", "utf8").includes("scottish-income-tax"), "Calculation notes must disclose the Scottish tax limitation and link to the official rates.");
 console.log("BasePay finance calculations, regional tax disclosure, credit scoring and Youth/Adult access checks passed.");
