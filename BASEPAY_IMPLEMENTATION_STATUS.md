@@ -15,7 +15,7 @@ This status file records what has actually been committed and what still needs l
 - Shareable lesson-completion, achievement and Turn 18 moments, with a full-screen transition summary.
 - Private progress card with current/personal-best streak, best simulated net worth, optional display name and avatar, plus an opt-in summary share that excludes balances.
 - Under-18 mission set is age-appropriate; adult missions are not rendered or answerable in Youth mode.
-- Penny is a static mascot and learning guide. The experimental AI chat UI/client has been removed from the app; Penny and legacy Barnaby endpoints return 410 and make no OpenAI API calls.
+- Penny is a static mascot and learning guide. BasePay contains no AI feature, AI provider integration, model API call or AI-generated content. Retired Penny and Barnaby endpoints return 410 and do not call external providers.
 
 ### Simulator and accuracy
 - New youth saves start at £160; existing saved balances are preserved.
@@ -43,7 +43,7 @@ This status file records what has actually been committed and what still needs l
 - A rollback-only test confirmed that vote and aggregate RPCs work.
 - The local migration directory contains the exact 23 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
 - The former one-off SQL Editor scripts were removed. Versioned migration files are now the single source of truth for account saves and Daily Dilemma.
-- Penny and legacy Barnaby AI Edge Functions are retired. Both return 410, have JWT verification enabled, and contain no OpenAI API calls. The separate SkySource runtime function was left untouched.
+- Penny and legacy Barnaby endpoints are inert retirement stubs. Both return 410, have JWT verification enabled, and contain no external AI calls. The separate SkySource runtime function was left untouched.
 
 ## Automated validation
 
@@ -59,7 +59,7 @@ This status file records what has actually been committed and what still needs l
 2. Browser-test guest first run, returning guest resume, sign-in, all three save slots, reset, Under-18 and Adult mode, and all four starting scenarios.
 3. Test tab switching and dialogs at 390px, 540px and desktop widths, including keyboard-only and screen-reader checks.
 4. Test Daily Dilemma on two separate browsers/devices and confirm the aggregate split appears only after each visitor votes.
-5. Confirm the retired Penny and Barnaby AI endpoints continue to return 410 and make no external AI requests.
+5. Confirm the retired Penny and Barnaby endpoints continue to return 410 and make no external provider requests.
 6. Test Turn 18 with a real Youth save, including balances, Junior ISA transfer, full-screen dialog and sharing.
 7. Test challenge links end-to-end on a fresh browser and confirm the exact seeded questions and score comparison.
 8. Test QR scanning and printing on a real phone. The QR image currently uses an external QR image service.
