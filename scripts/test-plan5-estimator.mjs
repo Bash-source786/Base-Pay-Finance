@@ -12,6 +12,8 @@ assert.ok(page.includes('Annual amount before payroll rounding: £450.00.'), 'Th
 assert.equal(rules.plan5.annualThreshold, 25000, 'The current 2026/27 Plan 5 threshold must remain active.');
 assert.equal(rules.plan5.nextAnnualThreshold, 26025, 'The announced 2027/28 Plan 5 threshold must be recorded separately.');
 assert.equal(rules.plan5.nextPeriod, 'From 6 April 2027');
+assert.ok(rules.sources.studentLoansPayroll.includes('student-loan-deduction-tables'), 'The payroll rounding source must be official HMRC guidance.');
+assert.ok(page.includes('id="payroll-source-link"') && page.includes('HMRC payroll deduction tables'), 'The calculator must visibly link to the payroll rounding source.');
 const calc = context.window.BasePayCalculators.calculatePlan5;
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.000001, label + ': expected ' + expected + ', got ' + actual);
 
