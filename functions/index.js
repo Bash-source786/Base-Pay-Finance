@@ -1,3 +1,5 @@
+import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDilemmaForDate } from '../basepay-dilemma-data.mjs';
+
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
@@ -17,23 +19,6 @@ function withSecurityHeaders(response) {
   });
 }
 
-const dilemmas = [
-  { q: "You get £200 birthday money. Save it or upgrade your phone?", a: "Save", b: "Upgrade" },
-  { q: "Trainers drop today. Buy now, pay later — or wait until payday?", a: "Buy now, pay later", b: "Wait" },
-  { q: "Your mate swears a crypto coin will double by Friday. £20 in?", a: "Put £20 in", b: "Pass" },
-  { q: "Extra Saturday shift or revision before mocks?", a: "Take the shift", b: "Revise" },
-  { q: "£50 Christmas money: driving lessons fund or January sales?", a: "Driving lessons", b: "January sales" },
-  { q: "Group chat wants a £35 meal. You have £40 for the week.", a: "Go", b: "Suggest somewhere cheaper" },
-  { q: "Your first payslip is £86 less than expected. What next?", a: "Check deductions", b: "Assume it is right" },
-  { q: "£15 game skin today or £15 towards concert tickets?", a: "Game skin", b: "Concert tickets" },
-  { q: "Your savings hit £100. Keep going or celebrate with £20?", a: "Keep saving", b: "Celebrate with £20" },
-  { q: "Student finance lands. Big night out or spread it across term?", a: "Big night out", b: "Spread it across term" },
-  { q: "Your phone screen cracks. Repair for £90 or replace on contract?", a: "Repair", b: "Replace on contract" },
-  { q: "Everyone is buying festival tickets. Emergency fund or FOMO?", a: "Build the fund", b: "Buy the ticket" },
-  { q: "You receive an unexpected £100. What is your first move?", a: "Check upcoming costs", b: "Spend it straight away" },
-  { q: "A subscription you barely use renews tomorrow. What do you do?", a: "Cancel or review it", b: "Leave it running" }
-];
-
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -41,11 +26,9 @@ function escapeHtml(value) {
 }
 
 function withDilemmaMetadata(response, url, requested) {
-  const date = new Date(requested + "T00:00:00Z");
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== requested) return response;
-
-  const day = Math.floor(date.getTime() / 86400000);
-  const item = dilemmas[((day % dilemmas.length) + dilemmas.length) % dilemmas.length];
+  const activeDate = getActiveBasePayDilemmaDate();
+  const date = normalizeBasePayDilemmaDate(requested, activeDate);
+  const item = getBasePayDilemmaForDate(date);
   const title = "Daily Money Dilemma: " + item.q + " | BasePay";
   const description = "Vote as a guest on BasePay's daily money dilemma: " + item.q + " Choose an answer and compare the discussion. No account or real money required.";
 
@@ -59,7 +42,7 @@ function withDilemmaMetadata(response, url, requested) {
     html = html.replace(/<meta name="twitter:description"[^>]*>/i, meta('name="twitter:description"', description));
     html = html.replace(/<meta property="og:image:alt"[^>]*>/i, meta('property="og:image:alt"', 'Daily Dilemma: ' + item.q));
     html = html.replace(/<meta name="twitter:image:alt"[^>]*>/i, meta('name="twitter:image:alt"', 'Daily Dilemma: ' + item.q));
-    const canonical = url.origin + '/?dilemma=' + encodeURIComponent(requested);
+    const canonical = url.origin + '/?dilemma=' + encodeURIComponent(date);
     html = html.replace(/<meta property="og:url"[^>]*>/i, meta('property="og:url"', canonical));
     html = html.replace(/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(canonical) + '">');
     const headers = new Headers(response.headers);
