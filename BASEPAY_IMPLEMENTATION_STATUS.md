@@ -8,7 +8,7 @@ This status file records what has actually been committed and what still needs l
 - Historical dilemma links are read-only. The database accepts votes only for the active UK dilemma date; local choices are not labelled as counted until Supabase confirms them. Failed submissions can retry, archived results load without a personal vote, and samples below 30 do not expose percentages or totals on share cards.
 - The Plan 5 estimator retains the current 2026/27 £25,000 threshold and separately displays the announced £26,025 threshold from 6 April 2027. Visible review dates and the financial-rules source list were refreshed.
 - Homepage, Plan 5, payslip, minimum-wage, ISA, teacher and parent pages now have complete Open Graph and X/Twitter metadata. The XML sitemap is valid and the Contact page offers a public feedback form, a developer route, a seven-day response aim and parent-aware handling of commercial/press requests.
-- Supabase migration `20261225121507_basepay_dilemma_uk_date_guard` is applied to the shared project. Local migration files and remote history now contain 28 matching migrations. The immutable-vote migration was also recorded twice by the migration runner; both idempotent history entries are mirrored locally. The reset-lock migration was applied twice by the migration runner; both idempotent history entries are mirrored locally, and the schema is unchanged by the repeat.
+- Supabase migrations are applied to the shared project. Local migration files and remote history now contain 28 matching entries. The migration runner recorded both the reset-lock and immutable-vote migrations twice; all four idempotent history entries are mirrored locally, and repeat application leaves the schema unchanged.
 - The shared Supabase project still reports three platform-level warnings: leaked-password protection is disabled (Supabase makes this Pro+ only), `pg_net` is installed in `public`, and an RLS init-plan warning is attached to the separate `skysource_snapshots` table. The latter two are shared-project/SkySource concerns and were deliberately not changed during this BasePay-only release.
 - BasePay remains entirely non-AI. Penny is a static guide; no AI chat, generated content, model APIs or AI integrations are included.
 
@@ -19,10 +19,10 @@ This status file records what has actually been committed and what still needs l
 ## Implemented in GitHub
 
 ### Learning and retention
-- Daily Dilemma: one date-keyed question, guest voting, Penny reaction, aggregate split after voting, image share card, yesterday archive and shareable friend-choice link.
+- Daily Dilemma: one date-keyed question, guest voting, Penny reaction, immutable first choice per guest/day, shared aggregate split after 30 votes, image share card, yesterday archive and shareable friend-choice link. A full progress reset removes today's vote from the shared split but keeps a server-side daily lock, so Reset cannot be used to vote twice.
 - Private three-question friend challenge: same seeded questions for sender and recipient, local guest play, score comparison and onward sharing.
 - Lesson confidence check after the applied question, stored in the learner's save.
-- Shareable lesson-completion, achievement and Turn 18 moments, with a full-screen transition summary.
+- Shareable lesson-completion, achievement and Turn 18 moments, with a full-screen transition summary. Lesson completion now shows the takeaway, XP earned, share action and next incomplete lesson; share buttons acknowledge taps immediately.
 - Private progress card with current/personal-best streak, best simulated net worth, optional display name and avatar, plus an opt-in summary share that excludes balances.
 - Under-18 mission set is age-appropriate; adult missions are not rendered or answerable in Youth mode.
 - Penny is a static mascot and learning guide. The experimental AI chat UI/client has been removed from the app; Penny and legacy Barnaby endpoints return 410 and make no OpenAI API calls.
@@ -38,12 +38,12 @@ This status file records what has actually been committed and what still needs l
 - Lifetime ISA guidance reflects the 29 October 2026 change: 20% charge for otherwise qualifying first-home purchases above £450,000; 25% for other unauthorised withdrawals.
 - Credit-score scale explained and free UK debt-support links added.
 - Diversified index funds are shown before individual shares; “trading desk” language replaced with “market practice area”.
-- Modal sizing, tab scroll positioning and toast SVG text handling improved.
+- Modal sizing, form widths, small-screen text wrapping, document/app scroll reset and toast SVG text handling improved. Returning guests see Continue, their streak and the next suggested step.
 
 ### Distribution and trust
-- Teacher one-page kit with class link, QR code and print layout.
-- Parent-to-child private challenge link and conversation prompts.
-- About, Terms, Contact, Accessibility and Changelog pages; footer and sitemap updated.
+- Teacher one-page kit with a local QR generator (no third-party QR image request), 20-minute classroom running order, four-week lesson sequence, 30-vote privacy threshold and print layout.
+- Parent-to-child private challenge link, conversation prompts and a clearly labelled illustrative progress-card preview.
+- About, Terms, Contact, Accessibility and Changelog pages; footer and sitemap updated. The landing page now has a server-rendered explanation of the activities, audience and simulated-money rules.
 - Cloudflare Workers static-asset build script copies the app scripts, pages and redirects into dist; the Worker serves static assets and the dated Daily Dilemma metadata route.
 
 ## Supabase changes already applied
@@ -60,8 +60,8 @@ This status file records what has actually been committed and what still needs l
 - The current main-branch source validation is tracked in [GitHub Actions](https://github.com/Bash-source786/Base-Pay-Finance/actions); use that live history for the latest commit and check result.
 - The successful run checked every JavaScript file, inline application scripts, standalone calculator scripts, HTML IDs and local assets, responsive safeguards, the Cloudflare Worker static-asset build, separate Youth/Adult guest saves, all five 2026/27 student-loan calculations, Lifetime ISA withdrawal rules, Supabase migration source/security checks and completion-feature wiring.
 - The standalone Plan 5 estimator source uses the exact £2,083.33 monthly threshold and whole-pound payroll rounding.
-- The latest GitHub Pages build/deployment workflow completed successfully. The separate Cloudflare Workers workflow ran its credential check but skipped the actual Wrangler build/deploy steps because the GitHub repository does not have CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID configured. Cloudflare Workers Builds may also be connected directly in the Cloudflare dashboard; that external deployment cannot be confirmed from GitHub Actions alone.
-- **Production-domain verification is still blocked:** after the successful GitHub Pages deployment, the public `basepay.org.uk` pages were still returning older content (the Plan 5 page showed the old £37.50 result and Contact still pointed only to GitHub). This means the custom domain has not been verified against the latest source. The repository already ships `no-store`/`no-cache` rules for HTML, so the cause may be a Cloudflare Cache Rule overriding origin headers or a different active Pages/Worker origin; it has not been proven. Do not announce the release until the public domain returns the new content. Cloudflare dashboard/cache access is not connected here.
+- The last successful GitHub Pages build used commit `aa599b1`; the current changelog-only commit is still going through its build. The separate Cloudflare Workers workflow ran its credential check but skipped the actual Wrangler build/deploy steps because the GitHub repository does not have `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` configured. Cloudflare Workers Builds may also be connected directly in the Cloudflare dashboard; that external deployment cannot be confirmed from GitHub Actions alone.
+- **Production-domain verification is still blocked:** the latest live recheck still shows the old Plan 5 result (£37.50 at £30,000), and the teacher page still says percentages appear after any vote. The latest source instead uses whole-pound payroll rounding and hides percentages until 30 votes. The new homepage explanation, local QR generator and teacher sequence are also absent from the live pages. The custom domain is therefore not serving the current source. The repository ships `no-store`/`no-cache` rules for HTML, so the cause may be a Cloudflare Cache Rule overriding origin headers or a different active Pages/Worker origin; it has not been proven. Do not announce the release until the public domain returns the new content. Cloudflare dashboard/cache access is not connected here.
 - No automated test can substitute for the remaining real-device and multi-user checks below.
 
 ## Still required before calling the rollout complete
@@ -73,7 +73,7 @@ This status file records what has actually been committed and what still needs l
 5. Confirm the retired Penny and Barnaby AI endpoints continue to return 410 and make no external AI requests.
 6. Test Turn 18 with a real Youth save, including balances, Junior ISA transfer, full-screen dialog and sharing.
 7. Test challenge links end-to-end on a fresh browser and confirm the exact seeded questions and score comparison.
-8. Test QR scanning and printing on a real phone. The QR image currently uses an external QR image service.
+8. Scan the locally generated teacher QR code on a real phone and test the print layout in a school-style environment.
 9. BasePay is non-AI by design. Do not add AI features, model APIs, AI-generated content or AI integrations.
 10. Run a five-person usability test before paid promotion. Do not add invented testimonials, learner counts or school logos.
 
