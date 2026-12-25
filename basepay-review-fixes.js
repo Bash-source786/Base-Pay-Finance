@@ -87,7 +87,11 @@
     dialog.innerHTML='<div class="bp-turn18-inner"><p class="section-kicker">A new chapter</p><h2>You turned 18.</h2><p>Your simulation has moved from pocket money into adult financial life. Your learning progress and XP stay with you.</p><div class="card-row"><span>Before · Junior Cash ISA</span><strong>'+fmt(before.juniorCash)+'</strong></div><div class="card-row"><span>Before · Junior Stocks &amp; Shares ISA</span><strong>'+fmt(before.juniorStocks)+'</strong></div><div class="card-row"><span>After · Cash ISA</span><strong>'+fmt(state.isa.cash.balance)+'</strong></div><div class="card-row"><span>After · Stocks &amp; Shares ISA</span><strong>'+fmt(state.isa.stocks.balance+totalInvestmentsValue('isaStocks'))+'</strong></div><div class="card-row"><span>Lessons completed</span><strong>'+before.lessons+'</strong></div><h3>New areas unlocked</h3><p>Adult ISA options · Credit learning · Renting and property · Student finance · Workplace pensions</p><p class="faint">This is a simulated transition. No real account is opened or transferred.</p><div class="btn-row"><button class="btn primary" id="bp-turn18-share">Share this milestone</button><button class="btn" id="bp-turn18-close">Continue</button></div></div>';
     document.body.append(dialog);
     dialog.querySelector('#bp-turn18-close').addEventListener('click',()=>dialog.close());
-    dialog.querySelector('#bp-turn18-share').addEventListener('click',()=>window.BasePayShareCard.share('I turned 18 in BasePay','A new chapter: adult ISAs, credit learning, renting and student finance. My progress stays private.',location.origin+location.pathname+'?milestone=turn18'));
+    dialog.querySelector('#bp-turn18-share').addEventListener('click',async event=>{
+      const button=event.currentTarget;button.disabled=true;button.textContent='Preparing share…';
+      try{await window.BasePayShareCard.share('I turned 18 in BasePay','A new chapter: adult ISAs, credit learning, renting and student finance. My progress stays private.',location.origin+location.pathname+'?milestone=turn18');}
+      finally{button.disabled=false;button.textContent='Share this milestone';}
+    });
     dialog.addEventListener('close',()=>dialog.remove());
     dialog.showModal();
     return result;
