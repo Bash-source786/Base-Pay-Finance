@@ -299,4 +299,6 @@ const advanceDay = extractFunction(html, "advanceDay", "\nfunction processBNPLIn
 assert.ok(!advanceDay.includes("recalcCreditScore"), "Credit score must not be recalculated on every simulated day.");
 assert.ok(paydaySource.includes("recalcCreditScore(creditPaymentMade&&!creditPaymentMissed)"), "Credit score must be recalculated after monthly payment outcomes.");
 
-console.log("BasePay finance calculations, credit scoring and Youth/Adult access checks passed.");
+assert.ok(html.includes("Scottish Income Tax bands are different and are not modelled here."), "Payslip must disclose that Scottish Income Tax is not modelled.");
+assert.ok(readFileSync("about-calculations.html", "utf8").includes("Scotland has different Income Tax bands"), "Calculation notes must disclose the Scottish tax limitation.");
+console.log("BasePay finance calculations, regional tax disclosure, credit scoring and Youth/Adult access checks passed.");
