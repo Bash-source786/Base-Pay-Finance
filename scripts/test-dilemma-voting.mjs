@@ -6,6 +6,7 @@ const sql = [
   "supabase/migrations/20261223174703_replace_aggregate_view_with_rls_table.sql",
   "supabase/migrations/20261223175011_maintain_aggregates_on_vote_deletion.sql",
   "supabase/migrations/20261225121507_basepay_dilemma_uk_date_guard.sql",
+  "supabase/migrations/20261225122804_basepay_dilemma_reset_lock.sql",
   "supabase/migrations/20261225130000_basepay_dilemma_reset_lock.sql",
 ].map(path => readFileSync(path, "utf8")).join("\n").toLowerCase();
 const voteStart = sql.lastIndexOf("create or replace function public.basepay_dilemma_vote(");
