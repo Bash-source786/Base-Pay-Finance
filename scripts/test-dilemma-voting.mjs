@@ -5,7 +5,7 @@ const sql = [
   "supabase/migrations/20261223174550_secure_basepay_daily_dilemma_votes.sql",
   "supabase/migrations/20261223174703_replace_aggregate_view_with_rls_table.sql",
   "supabase/migrations/20261223175011_maintain_aggregates_on_vote_deletion.sql",
-  "supabase/migrations/20261225120500_basepay_dilemma_uk_date_guard.sql",
+  "supabase/migrations/20261225121507_basepay_dilemma_uk_date_guard.sql",
 ].map(path => readFileSync(path, "utf8")).join("\n").toLowerCase();
 const voteStart = sql.indexOf("create or replace function public.basepay_dilemma_vote(");
 const resultsStart = sql.indexOf("create or replace function public.basepay_dilemma_results(");
@@ -14,7 +14,7 @@ const resultsEnd = sql.indexOf("$$;", resultsStart) + 3;
 const publicVote = voteStart >= 0 && voteEnd >= 3 ? sql.slice(voteStart, voteEnd) : "";
 const publicResults = resultsStart >= 0 && resultsEnd >= 3 ? sql.slice(resultsStart, resultsEnd) : "";
 const client = readFileSync("basepay-daily-dilemma.js", "utf8");
-const ukDateGuard = readFileSync("supabase/migrations/20261225120500_basepay_dilemma_uk_date_guard.sql", "utf8").toLowerCase();
+const ukDateGuard = readFileSync("supabase/migrations/20261225121507_basepay_dilemma_uk_date_guard.sql", "utf8").toLowerCase();
 
 assert.ok(sql.includes("alter table public.basepay_dilemma_votes enable row level security"));
 assert.ok(sql.includes("revoke all on table public.basepay_dilemma_votes from public, anon, authenticated"));
