@@ -24,7 +24,7 @@ assert.ok(index.includes('window.scrollTo(0,0)') && index.includes('requestAnima
 assert.ok(fixes.includes('font-size:16px') && fixes.includes('min-width:0') && fixes.includes('overflow-wrap:anywhere'), 'Small-screen form and heading overflow guards are required.');
 
 // Lesson finish: takeaway, XP, share and next incomplete lesson.
-assert.ok(fixes.includes('Takeaway: '+ ' +q.e') || fixes.includes("'Takeaway: '+q.e"), 'Lesson completion must show a takeaway.');
+assert.ok(fixes.includes('takeawayText=q?.e') && fixes.includes("'Takeaway: '+takeawayText"), 'Lesson completion must show a safe takeaway.');
 assert.ok(fixes.includes('XP earned') && fixes.includes('Next lesson: ') && fixes.includes('goToLesson(nextLesson.id)'), 'Lesson completion must show XP and a next-lesson action.');
 assert.ok(fixes.includes('Preparing share…') && fixes.includes('Share this learning win'), 'Lesson sharing must acknowledge the tap immediately.');
 
