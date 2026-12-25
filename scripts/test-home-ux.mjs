@@ -29,6 +29,7 @@ assert.ok(fixes.includes('Preparing share…') && fixes.includes('Share this lea
 
 // Share actions acknowledge taps before asynchronous image generation.
 assert.ok(fixes.includes("window.toast?.('Preparing your share card…','info')"), 'Shared cards need immediate feedback.');
+assert.ok(dilemma.includes("window.toast?.('Preparing your dilemma card…','info')") && dilemma.includes("button.textContent='Preparing share…'"), 'Daily Dilemma sharing must acknowledge the tap immediately.');
 assert.ok(fixes.includes("button.textContent='Preparing share…'") && fixes.includes("button.textContent='Share this milestone'"), 'Turn 18 sharing needs immediate visible feedback.');
 assert.ok(fixes.includes("button.textContent='Share progress'"), 'Progress sharing must restore its button after completion.');
 
