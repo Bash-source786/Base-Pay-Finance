@@ -221,7 +221,7 @@
         box.append(share);
         const orderedLessons=state.mode==='youth'?[LESSONS.find(item=>item.id===2),...LESSONS.filter(item=>item.id!==2)].filter(Boolean):LESSONS;
         const currentIndex=orderedLessons.findIndex(item=>item.id===id);
-        const nextLesson=orderedLessons.slice(currentIndex+1).find(item=>!state.lessonsCompleted.includes(item.id));
+        const nextLesson=orderedLessons.slice(currentIndex+1).find(item=>!state.lessonsCompleted.includes(item.id))||orderedLessons.find(item=>!state.lessonsCompleted.includes(item.id));
         const nextButton=document.createElement('button');nextButton.type='button';nextButton.className='btn primary block';nextButton.textContent=nextLesson?'Next lesson: '+nextLesson.title:'Review lessons';
         nextButton.addEventListener('click',()=>nextLesson?goToLesson(nextLesson.id):goToLessons());
         box.append(nextButton);
