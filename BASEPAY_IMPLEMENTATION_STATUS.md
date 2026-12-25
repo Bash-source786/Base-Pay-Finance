@@ -8,7 +8,7 @@ This status file records what has actually been committed and what still needs l
 - Historical dilemma links are read-only. The database accepts votes only for the active UK dilemma date; local choices are not labelled as counted until Supabase confirms them. Failed submissions can retry, archived results load without a personal vote, and samples below 30 do not expose percentages or totals on share cards.
 - The Plan 5 estimator retains the current 2026/27 £25,000 threshold and separately displays the announced £26,025 threshold from 6 April 2027. Visible review dates and the financial-rules source list were refreshed.
 - Homepage, Plan 5, payslip, minimum-wage, ISA, teacher and parent pages now have complete Open Graph and X/Twitter metadata. The XML sitemap is valid and the Contact page offers a public feedback form, a developer route, a seven-day response aim and parent-aware handling of commercial/press requests.
-- Supabase migration `20261225121507_basepay_dilemma_uk_date_guard` is applied to the shared project. Local migration files and remote history now contain 24 matching migrations.
+- Supabase migration `20261225121507_basepay_dilemma_uk_date_guard` is applied to the shared project. Local migration files and remote history now contain 26 matching migrations. The reset-lock migration was applied twice by the migration runner; both idempotent history entries are mirrored locally, and the schema is unchanged by the repeat.
 - The shared Supabase project still reports three platform-level warnings: leaked-password protection is disabled (Supabase makes this Pro+ only), `pg_net` is installed in `public`, and an RLS init-plan warning is attached to the separate `skysource_snapshots` table. The latter two are shared-project/SkySource concerns and were deliberately not changed during this BasePay-only release.
 - BasePay remains entirely non-AI. Penny is a static guide; no AI chat, generated content, model APIs or AI integrations are included.
 
@@ -51,7 +51,7 @@ This status file records what has actually been committed and what still needs l
 - Daily Dilemma aggregate-voting table and two RPC functions are live.
 - Table RLS is enabled. The anonymous role cannot directly read or insert vote rows; it can only call the aggregate/vote RPC functions.
 - A rollback-only test confirmed that vote and aggregate RPCs work.
-- The local migration directory contains the exact 24 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
+- The local migration directory contains the exact 26 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
 - The former one-off SQL Editor scripts were removed. Versioned migration files are now the single source of truth for account saves and Daily Dilemma.
 - Penny and legacy Barnaby AI Edge Functions are retired. Both return 410, have JWT verification enabled, and contain no OpenAI API calls. The separate SkySource runtime function was left untouched.
 
