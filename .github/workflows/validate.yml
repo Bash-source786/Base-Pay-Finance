@@ -127,6 +127,25 @@ jobs:
               if Path(old).exists(): raise SystemExit('Unused legacy artwork remains: '+old)
           print(f'Landing page has {len(audit.ids)} unique IDs and all local references resolve.')
           PY
+      - name: Check sitemap XML and public contact routes
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = ET.parse('sitemap.xml').getroot()
+          ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          locations = [node.text for node in root.findall('s:url/s:loc', ns)]
+          if not locations or len(locations) != len(set(locations)):
+              raise SystemExit('Sitemap is empty or contains duplicate URLs')
+          for url in locations:
+              path = url.removeprefix('https://basepay.org.uk/').split('?', 1)[0]
+              if path and not Path(path).is_file():
+                  raise SystemExit(f'Sitemap points to a missing page: {path}')
+          contact = Path('contact.html').read_text()
+          if 'https://forms.gle/3Ae46CPYuQJwinkZ7' not in contact or 'github.com/Bash-source786/Base-Pay-Finance/issues' not in contact:
+              raise SystemExit('Contact page must offer both public feedback form and secondary GitHub issue route')
+          print(f'Valid XML sitemap: {len(locations)} pages; public feedback and developer contact routes present.')
+          PY
       - name: Check calculator accessibility and local links
         run: |
           python3 - <<'PY'
