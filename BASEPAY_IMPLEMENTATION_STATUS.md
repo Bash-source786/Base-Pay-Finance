@@ -41,7 +41,7 @@ This status file records what has actually been committed and what still needs l
 - Daily Dilemma aggregate-voting table and two RPC functions are live.
 - Table RLS is enabled. The anonymous role cannot directly read or insert vote rows; it can only call the aggregate/vote RPC functions.
 - A rollback-only test confirmed that vote and aggregate RPCs work.
-- The local migration directory contains the exact 22 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
+- The local migration directory contains the exact 23 migrations recorded in the shared remote project's `supabase_migrations.schema_migrations` table, including the SkySource schema changes. Their original SQL was restored from the remote migration records; no production schema or migration-history rows were changed during this repair.
 - The former one-off SQL Editor scripts were removed. Versioned migration files are now the single source of truth for account saves and Daily Dilemma.
 - Penny and legacy Barnaby AI Edge Functions are retired. Both return 410, have JWT verification enabled, and contain no OpenAI API calls. The separate SkySource runtime function was left untouched.
 
