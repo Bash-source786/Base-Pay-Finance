@@ -7,6 +7,7 @@ vm.runInNewContext(readFileSync('basepay-financial-rules.js', 'utf8'), context);
 vm.runInNewContext(readFileSync('basepay-calculators.js', 'utf8'), context);
 const rules = context.window.BASEPAY_FINANCIAL_RULES;
 const page = readFileSync('plan5-estimator.html', 'utf8');
+const about = readFileSync('about-calculations.html', 'utf8');
 assert.ok(page.includes('Estimated monthly payroll deduction') && page.includes('id="monthly">£37</output>'), 'The server-rendered £30,000 example must show the £37 whole-pound payroll deduction.');
 assert.ok(page.includes('Annual amount before payroll rounding: £450.00.'), 'The annual figure must be clearly distinguished from payroll deductions.');
 assert.equal(rules.plan5.annualThreshold, 25000, 'The current 2026/27 Plan 5 threshold must remain active.');
@@ -14,6 +15,7 @@ assert.equal(rules.plan5.nextAnnualThreshold, 26025, 'The announced 2027/28 Plan
 assert.equal(rules.plan5.nextPeriod, 'From 6 April 2027');
 assert.ok(rules.sources.studentLoansPayroll.includes('student-loan-deduction-tables'), 'The payroll rounding source must be official HMRC guidance.');
 assert.ok(page.includes('id="payroll-source-link"') && page.includes('HMRC payroll deduction tables'), 'The calculator must visibly link to the payroll rounding source.');
+assert.ok(about.includes('id="student-loans-payroll"') && about.includes('studentLoansPayroll'), 'The calculations guide must cite the HMRC payroll table too.');
 const calc = context.window.BasePayCalculators.calculatePlan5;
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.000001, label + ': expected ' + expected + ', got ' + actual);
 
