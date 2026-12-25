@@ -2668,20 +2668,27 @@ function renderGuideCard(){
 
 /* ---------------- HOME TAB ---------------- */
 function renderHomeActions(checkpoint){
- const lesson=checkpoint && LESSONS.find(item=>item.id===checkpoint.id);
- return `<section class="card home-start" aria-labelledby="home-start-title">
-  ${lesson?`<div class="home-resume">
-   <div><h2 id="home-start-title" tabindex="-1">Continue where you left off</h2><p><strong>${lesson.title}</strong></p><p class="muted">${lessonProgressLabel(checkpoint.step)}</p></div>
-   <button type="button" class="btn primary" data-lesson="${lesson.id}" aria-haspopup="dialog" onclick="openLesson(${lesson.id},this)">Continue lesson</button>
-  </div>`:'<h2 id="home-start-title" tabindex="-1">What would you like to do?</h2>'}
-  <div class="home-actions" role="group" aria-label="Explore BasePay">
-   <button type="button" class="btn${lesson?'':' primary'}" onclick="goToLessons()">Learn about money<span>Short lessons with real-life decisions</span></button>
-   <button type="button" class="btn" onclick="goToTradingDesk()">Practise trading<span>Explore gold, shares and fictional forex</span></button>
-   <button type="button" class="btn" onclick="goToBudgetTool()">Try a first-job budget<span>Practise payday and spending decisions</span></button>
-  </div>
- </section>`;
-}
-function renderHome(){
+  const lesson=checkpoint && LESSONS.find(item=>item.id===checkpoint.id);
+  const returning=!lesson&&(state.day>1||(state.lessonsCompleted?.length||0)>0||(state.xp||0)>0);
+  const nextStep=returning?computeNextStep():null;
+  const resumeAction=nextStep?.action==='goToHome()'?'goToTradingDesk()':(nextStep?.action||'goToLessons()');
+  const streak=Number(state.progression?.streak)||0;
+  const streakLabel=streak+' day'+(streak===1?'':'s');
+  return `<section class="card home-start" aria-labelledby="home-start-title">
+   ${lesson?`<div class="home-resume">
+    <div><h2 id="home-start-title" tabindex="-1">Continue where you left off</h2><p><strong>${lesson.title}</strong></p><p class="muted">${lessonProgressLabel(checkpoint.step)}</p></div>
+    <button type="button" class="btn primary" data-lesson="${lesson.id}" aria-haspopup="dialog" onclick="openLesson(${lesson.id},this)">Continue lesson</button>
+   </div>`:returning?`<div class="home-resume">
+    <div><h2 id="home-start-title" tabindex="-1">Welcome back</h2><p><strong>${state.lessonsCompleted.length} / ${LESSONS.length} lessons completed</strong></p><p class="muted">${streakLabel} streak · your next step is ready below.</p></div>
+    <button type="button" class="btn primary" onclick="${resumeAction}">Continue</button>
+   </div>`:'<h2 id="home-start-title" tabindex="-1">What would you like to do?</h2>'}
+   <div class="home-actions" role="group" aria-label="Explore BasePay">
+    <button type="button" class="btn${lesson||returning?'':' primary'}" onclick="goToLessons()">Learn about money<span>Short lessons with real-life decisions</span></button>
+    <button type="button" class="btn" onclick="goToTradingDesk()">Practise trading<span>Explore gold, shares and fictional forex</span></button>
+    <button type="button" class="btn" onclick="goToBudgetTool()">Try a first-job budget<span>Practise payday and spending decisions</span></button>
+   </div>
+  </section>`;
+ }function renderHome(){
  const fhs = computeFinancialHealthScore();
  const tier = creditTierFor(state.credit.score);
  const flavor = flavorTier(state.credit.score);
