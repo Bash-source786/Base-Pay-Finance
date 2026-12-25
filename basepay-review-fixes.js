@@ -209,13 +209,14 @@
       if(next)area.insertBefore(box,next);else area.append(box);
       if(area.querySelector('.pos')) {
         const xpEarned=Math.max(0,(Number(state.xp)||0)-xpBefore);
-        const takeaway=document.createElement('p');takeaway.className='faint';takeaway.textContent='Takeaway: '+q.e;box.append(takeaway);
+        const takeawayText=q?.e||'Use the explanation above to check your next money decision.';
+        const takeaway=document.createElement('p');takeaway.className='faint';takeaway.textContent='Takeaway: '+takeawayText;box.append(takeaway);
         const reward=document.createElement('p');reward.className='faint';reward.textContent=xpEarned?'Lesson complete · +'+xpEarned+' XP earned.':'Lesson already completed · keep practising.';box.append(reward);
         const share=document.createElement('button');share.type='button';share.className='btn ghost block';share.textContent='Share this learning win';
         share.addEventListener('click',async event=>{
           const button=event.currentTarget;button.disabled=true;button.textContent='Preparing share…';
           window.basepayTrack?.('share_card_view',{share_type:'lesson_complete'});
-          try{await window.BasePayShareCard?.share('Lesson complete',lesson.title+' — '+q.e,location.origin+location.pathname+'?lesson='+id);}
+          try{await window.BasePayShareCard?.share('Lesson complete',lesson.title+' — '+takeawayText,location.origin+location.pathname+'?lesson='+id);}
           finally{button.disabled=false;button.textContent='Share this learning win';}
         });
         box.append(share);
