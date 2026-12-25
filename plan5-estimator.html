@@ -23,7 +23,7 @@
 </form>
 <div id="results" aria-live="polite" aria-atomic="true">
 <p class="muted">Estimated monthly payroll deduction</p><output class="result" id="monthly">£37</output>
-<p id="annual" class="muted">Simple annualised repayment: £450.00.</p>
+<p id="annual" class="muted">Annual amount before payroll rounding: £450.00.</p>
 <p id="basis" class="muted">Based on £30,000 annual gross salary.</p>
 </div>
 <p class="notice"><strong>Educational estimate only, not financial advice.</strong> Your actual deduction can differ because payroll applies the rules to each pay period and rounds deductions. Check your payslip and Student Loans Company account.</p>
@@ -54,7 +54,7 @@
    if(!result.valid){error.textContent=result.error;error.hidden=false;salary.setAttribute('aria-invalid','true');return;}
    error.textContent='';error.hidden=true;salary.removeAttribute('aria-invalid');
    document.getElementById('monthly').textContent=money(result.monthlyPayrollRepayment);
-   document.getElementById('annual').textContent='Simple annualised repayment: '+money(result.annualRepayment)+' before payroll-period rounding.';
+   document.getElementById('annual').textContent='Annual amount before payroll rounding: '+money(result.annualRepayment)+'.';
    document.getElementById('basis').textContent='Based on '+money(result.salary)+' annual gross salary ('+money(result.monthlyGross)+' per month).';
  }
  form.addEventListener('submit',event=>{event.preventDefault();calculate();});
