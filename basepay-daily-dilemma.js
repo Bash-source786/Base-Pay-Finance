@@ -111,27 +111,44 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     render();
   }
   async function share(){
-    const url=deepLink(),text='I picked '+(voteState?.choice===0?item.a:item.b)+" on BasePay's Daily Dilemma: "+item.q;
+    const button=document.getElementById('bp-dilemma-share');
+    if(button){button.disabled=true;button.textContent='Preparing share…';}
+    window.toast?.('Preparing your dilemma card…','info');
+    const url=deepLink(),shareText='I picked '+(voteState?.choice===0?item.a:item.b)+" on BasePay's Daily Dilemma: "+item.q;
     window.basepayTrack?.('dilemma_share',{dilemma_date:today});
-    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
-    const ctx=canvas.getContext('2d');
-    if(ctx){
-      ctx.fillStyle='#101820';ctx.fillRect(0,0,1080,1350);
-      ctx.fillStyle='#8ed9b5';ctx.font='600 34px Arial';ctx.fillText('BASEPAY  ·  DAILY DILEMMA',76,112);
-      ctx.fillStyle='#ffffff';ctx.font='700 66px Arial';ctx.fillText('I picked',76,270);
-      ctx.font='700 82px Arial';ctx.fillText((voteState?.choice===0?item.a:item.b).slice(0,34),76,410);
-      ctx.fillStyle='#b9c7d0';ctx.font='42px Arial';ctx.fillText(item.q.slice(0,70),76,650);
-      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else{ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText('Early votes are coming in',76,1000);}}
-      ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.penny.slice(0,65),76,1160);
-      ctx.fillStyle='#8ed9b5';ctx.font='30px Arial';ctx.fillText('basepay.org.uk',76,1290);
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-      if(blob){
-        const file=new File([blob],'basepay-daily-dilemma.png',{type:'image/png'});
-        if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'BasePay Daily Dilemma',text,url,files:[file]});window.toast?.('Dilemma shared.','success');return;}catch(e){if(e?.name==='AbortError')return;}}
-        const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-daily-dilemma.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    try{
+      const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+      const ctx=canvas.getContext('2d');
+      if(ctx){
+        ctx.fillStyle='#101820';ctx.fillRect(0,0,1080,1350);
+        ctx.fillStyle='#8ed9b5';ctx.font='600 34px Arial';ctx.fillText('BASEPAY  ·  DAILY DILEMMA',76,112);
+        ctx.fillStyle='#ffffff';ctx.font='700 66px Arial';ctx.fillText('I picked',76,270);
+        ctx.font='700 82px Arial';ctx.fillText((voteState?.choice===0?item.a:item.b).slice(0,34),76,410);
+        ctx.fillStyle='#b9c7d0';ctx.font='42px Arial';ctx.fillText(item.q.slice(0,70),76,650);
+        if(voteState?.counts){
+          const total=voteState.counts[0]+voteState.counts[1];
+          if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}
+          else{ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText('Early votes are coming in',76,1000);}
+        }else if(voteState?.resultsUnavailable){ctx.fillStyle='#d8e1e7';ctx.font='32px Arial';ctx.fillText('Shared split still loading',76,1000);}
+        ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.penny.slice(0,65),76,1160);
+        ctx.fillStyle='#8ed9b5';ctx.font='30px Arial';ctx.fillText('basepay.org.uk',76,1290);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        if(blob){
+          let file=null;try{if(typeof File==='function')file=new File([blob],'basepay-daily-dilemma.png',{type:'image/png'});}catch(_){}
+          if(navigator.share){
+            try{
+              if(file&&navigator.canShare?.({files:[file]}))await navigator.share({title:'BasePay Daily Dilemma',text:shareText,url,files:[file]});
+              else await navigator.share({title:'BasePay Daily Dilemma',text:shareText,url});
+              window.toast?.('Dilemma shared.','success');return;
+            }catch(error){if(error?.name==='AbortError'){window.toast?.('Sharing cancelled.','info');return;}}
+          }
+          const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='basepay-daily-dilemma.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+        }
       }
-    }
-    try{await navigator.clipboard.writeText(text+' '+url);window.toast?.('Share card saved and link copied.','success');}catch(_){window.toast?.('Share card saved. Copy this link to share: '+url,'info');}
+      try{await navigator.clipboard.writeText(shareText+' '+url);window.toast?.('Share card saved and link copied.','success');}
+      catch(_){window.toast?.('Share card saved. Copy this link to share: '+url,'info');}
+    }catch(_){window.toast?.('Could not prepare the share card. Copy the link instead: '+url,'error');}
+    finally{if(button?.isConnected){button.disabled=false;button.textContent='Share your pick';}}
   }
   function bind(){
     document.querySelectorAll('#bp-daily-dilemma [data-choice]').forEach(b=>b.addEventListener('click',()=>vote(Number(b.dataset.choice))));
