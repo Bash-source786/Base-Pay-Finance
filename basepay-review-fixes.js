@@ -190,6 +190,7 @@
   if(typeof window.answerAppliedQuiz==='function'){
     const originalAppliedAnswer=window.answerAppliedQuiz;
     window.answerAppliedQuiz=function(id,index){
+      const xpBefore=Number(state.xp)||0;
       originalAppliedAnswer(id,index);
       const lesson=LESSONS.find(item=>item.id===id),q=lesson?.quiz2;
       const area=document.getElementById('applied-quiz-area');
@@ -207,10 +208,23 @@
       }));
       if(next)area.insertBefore(box,next);else area.append(box);
       if(area.querySelector('.pos')) {
+        const xpEarned=Math.max(0,(Number(state.xp)||0)-xpBefore);
+        const takeaway=document.createElement('p');takeaway.className='faint';takeaway.textContent='Takeaway: '+q.e;box.append(takeaway);
+        const reward=document.createElement('p');reward.className='faint';reward.textContent=xpEarned?'Lesson complete · +'+xpEarned+' XP earned.':'Lesson already completed · keep practising.';box.append(reward);
         const share=document.createElement('button');share.type='button';share.className='btn ghost block';share.textContent='Share this learning win';
-        share.addEventListener('click',()=>window.BasePayShareCard?.share('Lesson complete',lesson.title+' — I practised a real-life money decision.',location.origin+location.pathname+'?lesson='+id));
+        share.addEventListener('click',async event=>{
+          const button=event.currentTarget;button.disabled=true;button.textContent='Preparing share…';
+          window.basepayTrack?.('share_card_view',{share_type:'lesson_complete'});
+          try{await window.BasePayShareCard?.share('Lesson complete',lesson.title+' — '+q.e,location.origin+location.pathname+'?lesson='+id);}
+          finally{button.disabled=false;button.textContent='Share this learning win';}
+        });
         box.append(share);
-        window.basepayTrack?.('share_card_view',{share_type:'lesson_complete'});
+        const orderedLessons=state.mode==='youth'?[LESSONS.find(item=>item.id===2),...LESSONS.filter(item=>item.id!==2)].filter(Boolean):LESSONS;
+        const currentIndex=orderedLessons.findIndex(item=>item.id===id);
+        const nextLesson=orderedLessons.slice(currentIndex+1).find(item=>!state.lessonsCompleted.includes(item.id));
+        const nextButton=document.createElement('button');nextButton.type='button';nextButton.className='btn primary block';nextButton.textContent=nextLesson?'Next lesson: '+nextLesson.title:'Review lessons';
+        nextButton.addEventListener('click',()=>nextLesson?goToLesson(nextLesson.id):goToLessons());
+        box.append(nextButton);
       }
     };
   }
