@@ -69,8 +69,58 @@
       addTip(panel);
     });
   }
+  function addGuideWidget(){
+    if(document.getElementById('penny-global-guide') || document.getElementById('app-main') || document.getElementById('app')) return;
+    const tips = {
+      '/about.html':'I help explain what BasePay does: practise with fictional scenarios and simulated money, never real accounts or trades.',
+      '/accessibility.html':'You can adjust your browser zoom, use a keyboard and switch to a comfortable display theme. If something is difficult to use, please tell BasePay.',
+      '/changelog.html':'Take a look at what has changed, then return to the simulator to try the updated lessons and tools.',
+      '/contact.html':'Found a problem or have an idea? Use the feedback route on this page. Never include passwords or private financial details.',
+      '/isa-guide.html':'Compare eligibility, access rules and withdrawal conditions, not just the headline allowance. Always check current official guidance.',
+      '/minimum-wage-checker.html':'Check the age band and effective date before comparing a wage figure. Minimum-wage rates can change each April.',
+      '/parents.html':'BasePay is a learning simulator. It uses fictional balances and does not connect to bank accounts or move real money.',
+      '/payslip-checker.html':'Check the tax year, pay frequency and pension assumptions. A payslip estimate is a learning aid, not a replacement for payroll advice.',
+      '/plan5-estimator.html':'The total repaid depends on income, the repayment threshold and the plan rules. Check the current official student-loan guidance.',
+      '/privacy.html':'Only provide information that is needed for the feature you choose. You can explore the simulator without creating an account.',
+      '/teachers.html':'Use the scenarios to start a discussion. Encourage learners to explain the trade-offs behind each choice, not just the outcome.',
+      '/terms.html':'Take time to understand the simulator’s limits: its balances and outcomes are fictional and it does not provide personal financial advice.'
+    };
+    const tip = tips[location.pathname] || 'Explore the guide, try the examples and check the assumptions behind each result. BasePay uses simulated money only.';
+    const style=document.createElement('style');
+    style.id='penny-global-guide-styles';
+    style.textContent=`
+      #penny-global-guide{position:fixed;right:16px;bottom:16px;z-index:1000;font:14px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231f}
+      #penny-global-guide *{box-sizing:border-box}
+      #penny-global-guide .penny-launch{display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 15px 7px 8px;border:1px solid #d9b36d;border-radius:999px;background:#fffdf8;color:#263126;box-shadow:0 5px 24px #17251b24;font:600 13px/1.2 inherit;cursor:pointer}
+      #penny-global-guide .penny-launch img{width:38px;height:38px;object-fit:contain;flex:0 0 38px}
+      #penny-global-guide .penny-launch:focus-visible,#penny-global-guide .penny-close:focus-visible{outline:3px solid #176d4c;outline-offset:3px}
+      #penny-global-guide .penny-card{width:min(340px,calc(100vw - 32px));margin:0 0 10px auto;padding:15px;border:1px solid #e4d6b9;border-radius:16px;background:#fffdf8;box-shadow:0 8px 30px #17251b2b}
+      #penny-global-guide .penny-card[hidden]{display:none}
+      #penny-global-guide .penny-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+      #penny-global-guide .penny-card-head img{width:46px;height:46px;object-fit:contain;flex:0 0 46px}
+      #penny-global-guide .penny-card-head strong{display:block;font-size:14px;color:#18231f}
+      #penny-global-guide .penny-card-head small{display:block;margin-top:2px;color:#66736b;font-size:11px}
+      #penny-global-guide .penny-card p{margin:0;color:#435149;font-size:12px;line-height:1.6}
+      #penny-global-guide .penny-close{display:block;margin:12px 0 0 auto;padding:7px 12px;border:0;border-radius:8px;background:#176d4c;color:white;font:600 12px inherit;cursor:pointer}
+      @media(max-width:480px){#penny-global-guide{right:12px;bottom:12px}#penny-global-guide .penny-launch{min-height:48px}#penny-global-guide .penny-launch img{width:34px;height:34px;flex-basis:34px}}
+      @media(prefers-reduced-motion:reduce){#penny-global-guide *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    `;
+    document.head.appendChild(style);
+    const root=document.createElement('aside');
+    root.id='penny-global-guide';
+    root.innerHTML='<section class="penny-card" id="penny-global-card" role="region" aria-label="A guide from Penny" hidden><div class="penny-card-head"><img src="/assets/penny.svg" alt=""><span><strong>Hi, I’m Penny</strong><small>Your BasePay learning guide</small></span></div><p></p><button class="penny-close" type="button">Got it</button></section><button class="penny-launch" type="button" aria-expanded="false" aria-controls="penny-global-card"><img src="/assets/penny.svg" alt=""><span>Meet Penny</span></button>';
+    root.querySelector('.penny-card p').textContent=tip;
+    const trigger=root.querySelector('.penny-launch');
+    const card=root.querySelector('.penny-card');
+    const close=root.querySelector('.penny-close');
+    const setOpen=(open)=>{card.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open)close.focus();else trigger.focus();};
+    trigger.addEventListener('click',()=>setOpen(card.hidden));
+    close.addEventListener('click',()=>setOpen(false));
+    document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&!card.hidden)setOpen(false);});
+    document.body.appendChild(root);
+  }
   function init(){
-    addStyle();refresh();
+    addStyle();refresh();addGuideWidget();
     const root=document.getElementById('app-main')||document.body;
     new MutationObserver(()=>{
       if(window.__pennyRefreshQueued)return;
