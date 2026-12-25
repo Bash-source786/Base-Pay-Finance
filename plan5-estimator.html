@@ -27,6 +27,7 @@
 <p id="basis" class="muted">Based on £30,000 annual gross salary.</p>
 </div>
 <p class="notice"><strong>Educational estimate only, not financial advice.</strong> Your actual deduction can differ because payroll applies the rules to each pay period and rounds deductions. Check your payslip and Student Loans Company account.</p>
+<p class="muted" id="next-year-threshold" role="note">The next Plan 5 threshold will be shown here.</p>
 <details><summary>Details: assumptions and calculation</summary>
 <ul><li>Tax year: <span data-tax-year>2026/27</span>.</li><li>Plan 5 annual threshold: <span id="annual-threshold">—</span>.</li><li>Repayment rate: 9% of earnings above the threshold.</li><li>Monthly estimate: annual salary divided by 12, less the <span id="monthly-threshold">—</span> monthly threshold, multiplied by 9%, then rounded down to a whole pound.</li><li>The annual figure is a simple annualised estimate before payroll-period rounding.</li></ul>
 <p>These figures do not model bonuses, multiple jobs, changes during the year or other payroll-specific circumstances.</p>
@@ -46,6 +47,9 @@
  document.getElementById('annual-threshold').textContent=money(rules.plan5.annualThreshold);
  document.getElementById('monthly-threshold').textContent=money(rules.plan5.monthlyPayrollThreshold);
  document.getElementById('source-link').href=rules.sources.studentLoans;
+ document.getElementById('next-year-threshold').textContent=rules.plan5.nextPeriod+': the Plan 5 annual repayment threshold is announced to rise to '+money(rules.plan5.nextAnnualThreshold)+'. This calculator continues to use the '+rules.taxYear+' threshold until 5 April 2027. See the [official announcement]';
+ const futureLink=document.createElement('a');futureLink.href=rules.sources.studentLoansFutureThreshold;futureLink.rel='noopener';futureLink.textContent='official announcement';
+ document.getElementById('next-year-threshold').replaceChildren(document.createTextNode(rules.plan5.nextPeriod+': the Plan 5 annual repayment threshold is announced to rise to '+money(rules.plan5.nextAnnualThreshold)+'. This calculator continues to use the '+rules.taxYear+' threshold until 5 April 2027. See the '),futureLink,'.');
  function calculate(){
    const result=calculators.calculatePlan5(salary.value);
    if(!result.valid){error.textContent=result.error;error.hidden=false;salary.setAttribute('aria-invalid','true');return;}
