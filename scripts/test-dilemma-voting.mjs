@@ -58,7 +58,7 @@ assert.ok(client.includes("today===yesterday") && client.includes("readOnly?acti
 assert.ok(client.includes("Early votes are coming in") && !client.includes("voted so far"), "Small-sample share cards must not expose vote totals or percentages.");
 assert.ok(client.includes("voteState.synced=true") && client.includes("choice,synced:false") && client.includes("choice:voteState.choice,synced:true"), "A vote is only marked counted after the server confirms it.");
 assert.ok(client.includes("async function resetTodayVote()") && client.includes("basepay_dilemma_vote_locks") && client.includes("basepay_dilemma_votes") && client.includes("JSON.stringify({reset:true})"), "Reset must clear the shared vote while retaining the daily vote lock.");
-assert.ok(index.includes("await window.BasePayDailyDilemma.resetTodayVote()") && index.includes("Your one vote for today remains used until tomorrow."), "The guest reset must wait for the vote reset and explain the one-vote lock.");
+assert.ok(index.includes("await window.BasePayDailyDilemma.resetTodayVote()") && index.includes("Reset locks today’s dilemma until tomorrow."), "The guest reset must wait for the vote reset and explain the one-vote lock.");
 assert.ok(client.includes("shared vote split") || client.includes("Community split"), "The UI must explain when shared vote totals are unavailable or how they are sourced.");
 assert.ok(!/leaderboard/i.test(client), "Daily Dilemma must not expose a public player leaderboard.");
 
