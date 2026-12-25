@@ -30,7 +30,11 @@
   const dayIndex = key => Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
   const dateCandidate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?new Date(requestedDate+'T00:00:00Z'):null;
-  const today=dateCandidate && !Number.isNaN(dateCandidate.getTime()) && dateCandidate.toISOString().slice(0,10)===requestedDate ? requestedDate : dayKey();
+  const activeDate=dayKey();
+  const validRequestedDate=dateCandidate && !Number.isNaN(dateCandidate.getTime()) && dateCandidate.toISOString().slice(0,10)===requestedDate;
+  // Shared links may open today's or an archived dilemma, but can never redefine today.
+  const today=validRequestedDate && requestedDate<=activeDate ? requestedDate : activeDate;
+  const isCurrentDilemma=today===activeDate;
   const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
   const pickedByFriend=new URLSearchParams(location.search).get('picked');
   const yesterday=new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10);
@@ -55,55 +59,77 @@
     if(error) throw error;
     return data.user?.is_anonymous ? data.user.id : null;
   }
-  function cardMarkup(){
-    const selected=voteState?.choice;
+  function resultsMarkup(){
     const counts=voteState?.counts;
     const total=counts?counts[0]+counts[1]:0;
-    const split=counts&&total?counts.map(n=>Math.round(n/total*100)):[];
+    if(voteState?.resultsUnavailable) return `<p class="faint">The shared results haven't loaded yet. Your choice remains on this device. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry">Retry results</button>`;
+    if(total<30) return `<p class="faint">Early votes are coming in — you're one of the first. Challenge a friend to grow the split.</p>`;
+    const split=counts.map(n=>Math.round(n/total*100));
+    return `<p class="faint">Community split · ${total.toLocaleString('en-GB')} votes</p>
+      <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
+      <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`;
+  }
+  function cardMarkup(){
+    const selected=voteState?.choice;
+    const hasChoice=selected===0||selected===1;
+    const readOnly=!isCurrentDilemma;
+    const dateText=readOnly?(today===yesterday?'Yesterday on BasePay':'Dilemma archive'):'Today on BasePay';
+    const resultView=readOnly||hasChoice;
     return `<section class="card bp-dilemma" id="bp-daily-dilemma" aria-labelledby="bp-dilemma-title">
-      <div class="card-row"><span class="section-kicker">Today on BasePay</span><span class="badge cyan">${today}</span></div>
+      <div class="card-row"><span class="section-kicker">${dateText}</span><span class="badge cyan">${today}</span></div>
       <h3 id="bp-dilemma-title" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
       <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
-      ${selected===undefined?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
+      ${!resultView?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
-          <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>
-          ${counts&&total?total<30?`<p class="faint" style="margin:8px 0 5px;">${total} ${total===1?'person':'people'} voted: ${counts[0]} ${item.a}, ${counts[1]} ${item.b}.</p>`:`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
-            <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
-            <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`:
-            `<p class="faint" style="margin:8px 0 0;">Your answer is saved on this device. The shared vote split is temporarily unavailable.</p>`}
-          <p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
-          <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>
+          ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>`:''}
+          ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}
+          ${resultsMarkup()}
+          ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
+          <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser; shared totals use a guest session and may be unavailable if guest access is disabled.</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p></section>`;
+  }
+  async function loadResults(){
+    const db=getClient();
+    if(!db) throw new Error('Shared results are unavailable.');
+    const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});
+    if(error||!data) throw error||new Error('No shared results returned.');
+    voteState=voteState||{choice:undefined,counts:null};
+    voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+    voteState.resultsUnavailable=false;
   }
   async function loadVote(){
     try{
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
-      if(saved&&[0,1].includes(saved.choice)) voteState={choice:saved.choice,counts:null};
-    }catch(_){}
-    if(voteState){
-      const db=getClient();
-      if(db){
-        try{const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
-      }
-    }
+      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,counts:null,resultsUnavailable:false};
+    }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:false};}
+    if(isCurrentDilemma&&voteState.choice===undefined)return;
+    try{await loadResults();}catch(_){voteState.resultsUnavailable=true;}
+  }
+  async function submitVote(){
+    const db=getClient();
+    if(!db) throw new Error('Guest voting is unavailable right now.');
+    const id=await voterId(db);
+    if(!id) throw new Error('A guest session could not be created.');
+    const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:voteState.choice,p_voter_id:id});
+    if(error||!data) throw error||new Error('The vote was not confirmed.');
+    voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+    voteState.resultsUnavailable=false;
   }
   async function vote(choice){
-    if(![0,1].includes(choice)||voteState)return;
-    voteState={choice,counts:null};
+    if(!isCurrentDilemma||![0,1].includes(choice)||voteState?.choice!==undefined)return;
+    voteState={choice,counts:null,resultsUnavailable:false};
     try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
-    const db=getClient();
-    if(db){
-      try{
-        const id=await voterId(db);
-        if(id){
-          const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});
-          if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
-        }
-      }catch(_){/* Guest sign-in may be disabled; keep the local choice usable without publishing a spoofable vote. */}
-    }
+    try{await submitVote();}catch(_){voteState.resultsUnavailable=true;}
+    render();
+  }
+  async function retryResults(){
+    try{
+      if(isCurrentDilemma&&voteState?.choice!==undefined) await submitVote();
+      else await loadResults();
+    }catch(_){voteState=voteState||{choice:undefined,counts:null};voteState.resultsUnavailable=true;}
     render();
   }
   async function share(){
@@ -133,6 +159,7 @@
     document.querySelectorAll('#bp-daily-dilemma [data-choice]').forEach(b=>b.addEventListener('click',()=>vote(Number(b.dataset.choice))));
     document.getElementById('bp-dilemma-share')?.addEventListener('click',share);
     document.getElementById('bp-dilemma-copy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(deepLink());window.toast?.('Link copied.','success');}catch(_){window.toast?.('Share link: '+deepLink(),'info');}});
+    document.getElementById('bp-dilemma-retry')?.addEventListener('click',retryResults);
   }
   function render(){
     const root=document.getElementById('bp-daily-dilemma');
