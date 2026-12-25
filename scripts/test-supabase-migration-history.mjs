@@ -29,6 +29,7 @@ const expectedMigrations = [
   "20261223174725_grant_rls_scoped_vote_reads.sql",
   "20261223175011_maintain_aggregates_on_vote_deletion.sql",
   "20261225001901_basepay_least_privilege_account_tables.sql",
+  "20261225120500_basepay_dilemma_uk_date_guard.sql",
 ].sort();
 
 const accountSaves = read(`${migrationDir}/20261114095439_create_basepay_account_saves.sql`);
@@ -42,10 +43,11 @@ const aggregateTable = read(`${migrationDir}/20261223174703_replace_aggregate_vi
 const aggregateDeletion = read(`${migrationDir}/20261223175011_maintain_aggregates_on_vote_deletion.sql`);
 const penny = read("supabase/functions/penny-chat/index.ts");
 const leastPrivilegeAccountTables = read(`${migrationDir}/20261225001901_basepay_least_privilege_account_tables.sql`);
+const dilemmaUkDateGuard = read(`${migrationDir}/20261225120500_basepay_dilemma_uk_date_guard.sql`);
 
 assert.ok(config.includes('project_id = "vemddzmdagamlvbiorvq"'), "Supabase config must point to the shared BasePay/SkySource project.");
 assert.ok(config.includes("[functions.penny-chat]") && config.includes("verify_jwt = true"), "Penny's disabled endpoint must retain JWT gateway verification.");
-assert.deepEqual(migrationFiles, expectedMigrations, "Local migration files must exactly match all 23 migrations applied to the shared remote project.");
+assert.deepEqual(migrationFiles, expectedMigrations, "Local migration files must exactly match all 24 migrations applied to the shared remote project.");
 assert.ok(accountSaves.includes("create table if not exists public.basepay_saves") && accountSaves.includes("enable row level security"), "Account-save creation and RLS must remain in the original migration.");
 assert.ok(saveLimits.includes("jsonb_typeof(save_data) = 'object'") && saveLimits.includes("octet_length(save_data::text) <= 2000000"), "Account save payloads must remain bounded at the database boundary.");
 assert.ok(rls.includes("revoke all on function public.rls_auto_enable() from public, anon, authenticated"), "The exposed RLS helper must remain inaccessible to browser roles.");
@@ -55,6 +57,7 @@ assert.ok(dilemmaV1.includes("basepay_dilemma_vote") && dilemmaV1.includes("revo
 assert.ok(secureVotes.includes("auth.uid()") && secureVotes.includes("security invoker"), "Daily Dilemma votes must use verified Supabase identities and invoker security.");
 assert.ok(aggregateTable.includes("basepay_dilemma_aggregates") && aggregateTable.includes("enable row level security"), "Daily Dilemma aggregate storage must remain RLS-protected.");
 assert.ok(aggregateDeletion.includes("after insert or update or delete") && aggregateDeletion.includes("return old"), "Aggregate counts must remain correct when votes are deleted.");
+assert.ok(dilemmaUkDateGuard.includes("timezone('Europe/London', now())") && dilemmaUkDateGuard.includes("p_dilemma_date is distinct from active_dilemma_date"), "Daily Dilemma voting must be restricted to the current UK date.");
 assert.ok(leastPrivilegeAccountTables.includes("revoke all on table public.profiles, public.user_progress from anon") && leastPrivilegeAccountTables.includes("revoke truncate, references, trigger") && leastPrivilegeAccountTables.includes("alter default privileges"), "Account tables must deny anonymous access and dangerous table privileges.");
 assert.ok(penny.includes("PENNY_AI_DISABLED") && penny.includes("status: 410") && !penny.includes("OPENAI_API_KEY") && !penny.includes("api.openai.com"), "Penny AI must remain intentionally unavailable without a configured, tested production secret.");
 

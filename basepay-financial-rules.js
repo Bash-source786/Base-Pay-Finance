@@ -4,10 +4,11 @@
   'use strict';
   root.BASEPAY_FINANCIAL_RULES = Object.freeze({
     taxYear: '2026/27',
-    lastReviewed: '24 December 2026',
-    lastReviewedISO: '2026-12-24',
+    lastReviewed: '25 December 2026',
+    lastReviewedISO: '2026-12-25',
     sources: Object.freeze({
       studentLoans: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
+      studentLoansFutureThreshold: 'https://www.gov.uk/government/news/student-loans-repayment-threshold-announcement',
       minimumWage: 'https://www.gov.uk/national-minimum-wage-rates',
       incomeTax: 'https://www.gov.uk/income-tax-rates',
       scottishIncomeTax: 'https://www.gov.uk/scottish-income-tax/how-it-works',
@@ -28,7 +29,9 @@
       annualThreshold: 25000,
       monthlyPayrollThreshold: 2083.33,
       rate: 0.09,
-      payrollRounding: 'down-to-whole-pound'
+      payrollRounding: 'down-to-whole-pound',
+      nextPeriod: 'From 6 April 2027',
+      nextAnnualThreshold: 26025
     }),
     isaAllowances: Object.freeze({ adult: 20000, junior: 9000, lifetime: 4000 }),
     incomeTax: Object.freeze({

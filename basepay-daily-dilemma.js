@@ -1,39 +1,14 @@
-/* BasePay Daily Dilemma — shared daily decision, guest-first, no public rankings.
-   Aggregate voting requires the companion Supabase migration. Without it, the feature
-   remains playable locally and clearly labels the split as unavailable. */
+/* BasePay Daily Dilemma — shared daily decision, guest-first, no public rankings. */
+import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDilemmaForDate } from './basepay-dilemma-data.mjs';
 (() => {
   'use strict';
-  const dilemmas = [
-    {q:'You get £200 birthday money. Save it or upgrade your phone?',a:'Save',b:'Upgrade',pip:'Future you has entered the chat.'},
-    {q:'Trainers drop today. Buy now, pay later — or wait until payday?',a:'Buy now, pay later',b:'Wait',pip:'The trainers will still exist. So will the bill.'},
-    {q:'Your mate swears a crypto coin will double by Friday. £20 in?',a:'Put £20 in',b:'Pass',pip:'A tip is not a plan.'},
-    {q:'Extra Saturday shift or revision before mocks?',a:'Take the shift',b:'Revise',pip:'Time is the first budget.'},
-    {q:'£50 Christmas money: driving lessons fund or January sales?',a:'Driving lessons',b:'January sales',pip:'January you is watching.'},
-    {q:'Group chat wants a £35 meal. You have £40 for the week.',a:'Go',b:'Suggest somewhere cheaper',pip:'Saying the plan out loud is a money skill.'},
-    {q:'Your first payslip is £86 less than expected. What next?',a:'Check deductions',b:'Assume it is right',pip:'Payslips reward the nosy.'},
-    {q:'£15 game skin today or £15 towards concert tickets?',a:'Game skin',b:'Concert tickets',pip:'One lasts a match. One lasts a memory.'},
-    {q:'Your savings hit £100. Keep going or celebrate with £20?',a:'Keep saving',b:'Celebrate with £20',pip:'Milestones can have cake. Small cake.'},
-    {q:'Student finance lands. Big night out or spread it across term?',a:'Big night out',b:'Spread it across term',pip:'Week nine sends its regards.'},
-    {q:'Your phone screen cracks. Repair for £90 or replace on contract?',a:'Repair',b:'Replace on contract',pip:'Monthly payments love a cracked screen.'},
-    {q:'Everyone is buying festival tickets. Emergency fund or FOMO?',a:'Build the fund',b:'Buy the ticket',pip:'FOMO is expensive. So is missing out.'},
-    {q:'You receive an unexpected £100. What is your first move?',a:'Check upcoming costs',b:'Spend it straight away',pip:'A pause is a money move.'},
-    {q:'A subscription you barely use renews tomorrow. What do you do?',a:'Cancel or review it',b:'Leave it running',pip:'Small payments still count.'}
-  ];
-  const dayKey = () => {
-    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-    const get=type=>parts.find(part=>part.type===type)?.value;
-    const year=Number(get('year')),month=Number(get('month')),day=Number(get('day')),hour=Number(get('hour'));
-    const date=new Date(Date.UTC(year,month-1,day));
-    if(hour<7)date.setUTCDate(date.getUTCDate()-1);
-    return date.toISOString().slice(0,10);
-  };
-  const dayIndex = key => Math.floor(Date.parse(key+'T00:00:00Z')/86400000);
   const requestedDate=new URLSearchParams(location.search).get('dilemma');
-  const dateCandidate=/^\d{4}-\d{2}-\d{2}$/.test(requestedDate||'')?new Date(requestedDate+'T00:00:00Z'):null;
-  const today=dateCandidate && !Number.isNaN(dateCandidate.getTime()) && dateCandidate.toISOString().slice(0,10)===requestedDate ? requestedDate : dayKey();
-  const item = dilemmas[((dayIndex(today)%dilemmas.length)+dilemmas.length)%dilemmas.length];
+  const activeDate=getActiveBasePayDilemmaDate();
+  const today=normalizeBasePayDilemmaDate(requestedDate,activeDate);
+  const isCurrentDilemma=today===activeDate;
+  const item=getBasePayDilemmaForDate(today);
   const pickedByFriend=new URLSearchParams(location.search).get('picked');
-  const yesterday=new Date(Date.parse(today+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+  const yesterday=new Date(Date.parse(activeDate+'T00:00:00Z')-86400000).toISOString().slice(0,10);
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
   let client = null;
   let voteState = null;
@@ -55,55 +30,84 @@
     if(error) throw error;
     return data.user?.is_anonymous ? data.user.id : null;
   }
-  function cardMarkup(){
-    const selected=voteState?.choice;
+  function resultsMarkup(){
     const counts=voteState?.counts;
     const total=counts?counts[0]+counts[1]:0;
-    const split=counts&&total?counts.map(n=>Math.round(n/total*100)):[];
+    if(voteState?.resultsUnavailable) return `<p class="faint">${voteState?.choice===0||voteState?.choice===1?'Your choice is saved on this browser. ':''}The shared results haven't loaded yet. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry">Retry results</button>`;
+    if(total<30) return !isCurrentDilemma
+      ? `<p class="faint">Fewer than 30 votes were recorded, so percentages are hidden rather than overstate a small sample.</p>`
+      : `<p class="faint">Early votes are coming in — you're one of the first. Challenge a friend to grow the split.</p>`;
+    const split=counts.map(n=>Math.round(n/total*100));
+    return `<p class="faint">Community split · ${total.toLocaleString('en-GB')} votes</p>
+      <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
+      <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`;
+  }
+  function cardMarkup(){
+    const selected=voteState?.choice;
+    const hasChoice=selected===0||selected===1;
+    const readOnly=!isCurrentDilemma;
+    const dateText=readOnly?(today===yesterday?'Yesterday on BasePay':'Dilemma archive'):'Today on BasePay';
+    const resultView=readOnly||hasChoice;
     return `<section class="card bp-dilemma" id="bp-daily-dilemma" aria-labelledby="bp-dilemma-title">
-      <div class="card-row"><span class="section-kicker">Today on BasePay</span><span class="badge cyan">${today}</span></div>
+      <div class="card-row"><span class="section-kicker">${dateText}</span><span class="badge cyan">${today}</span></div>
       <h3 id="bp-dilemma-title" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
-      <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
-      ${selected===undefined?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
+      <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${isCurrentDilemma&&pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
+      ${!resultView?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
-          <div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge green">Your vote is in</span></div>
-          ${counts&&total?total<30?`<p class="faint" style="margin:8px 0 5px;">${total} ${total===1?'person':'people'} voted: ${counts[0]} ${item.a}, ${counts[1]} ${item.b}.</p>`:`<p class="faint" style="margin:8px 0 5px;">Community split · ${total.toLocaleString('en-GB')} votes</p>
-            <div class="bp-split-row"><span>${item.a}</span><strong>${split[0]}%</strong></div><div class="bp-split"><i style="width:${split[0]}%"></i></div>
-            <div class="bp-split-row"><span>${item.b}</span><strong>${split[1]}%</strong></div><div class="bp-split"><i style="width:${split[1]}%"></i></div>`:
-            `<p class="faint" style="margin:8px 0 0;">Your answer is saved on this device. The shared vote split is temporarily unavailable.</p>`}
-          <p style="font-size:12px;margin:10px 0 0;">PIP: “${item.pip}”</p>
-          <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>
+          ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge ${voteState?.synced===true?'green':'amber'}">${voteState?.synced===true?'Vote counted':'Saved on this device'}</span></div>`:''}
+          ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}
+          ${resultsMarkup()}
+          ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
+          <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser; shared totals use a guest session and may be unavailable if guest access is disabled.</p>
-    <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${yesterday}">Yesterday’s dilemma</a></p></section>`;
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
+    <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${readOnly?activeDate:yesterday}">${readOnly?'Play today’s dilemma':'Yesterday’s dilemma'}</a></p></section>`;
+  }
+  async function loadResults(){
+    const db=getClient();
+    if(!db) throw new Error('Shared results are unavailable.');
+    const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});
+    if(error||!data) throw error||new Error('No shared results returned.');
+    voteState=voteState||{choice:undefined,counts:null};
+    voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+    voteState.resultsUnavailable=false;
   }
   async function loadVote(){
     try{
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
-      if(saved&&[0,1].includes(saved.choice)) voteState={choice:saved.choice,counts:null};
-    }catch(_){}
-    if(voteState){
-      const db=getClient();
-      if(db){
-        try{const {data,error}=await db.rpc('basepay_dilemma_results',{p_dilemma_date:today});if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];}catch(_){/* Keep the local vote usable if the aggregate service is unavailable. */}
-      }
-    }
+      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,counts:null,resultsUnavailable:false};
+    }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:false};}
+    if(isCurrentDilemma&&voteState.choice===undefined)return;
+    try{
+      if(isCurrentDilemma&&voteState.choice!==undefined&&!voteState.synced) await submitVote();
+      else await loadResults();
+    }catch(_){voteState.resultsUnavailable=true;}
+  }
+  async function submitVote(){
+    const db=getClient();
+    if(!db) throw new Error('Guest voting is unavailable right now.');
+    const id=await voterId(db);
+    if(!id) throw new Error('A guest session could not be created.');
+    const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:voteState.choice,p_voter_id:id});
+    if(error||!data) throw error||new Error('The vote was not confirmed.');
+    voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
+    voteState.synced=true;
+    voteState.resultsUnavailable=false;
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:voteState.choice,synced:true}));}catch(_){}
   }
   async function vote(choice){
-    if(![0,1].includes(choice)||voteState)return;
-    voteState={choice,counts:null};
-    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice}));}catch(_){}
+    if(!isCurrentDilemma||![0,1].includes(choice)||voteState?.choice!==undefined)return;
+    voteState={choice,synced:false,counts:null,resultsUnavailable:false};
+    try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice,synced:false}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
-    const db=getClient();
-    if(db){
-      try{
-        const id=await voterId(db);
-        if(id){
-          const {data,error}=await db.rpc('basepay_dilemma_vote',{p_dilemma_date:today,p_choice:choice,p_voter_id:id});
-          if(!error&&data)voteState.counts=[Number(data.save_votes)||0,Number(data.other_votes)||0];
-        }
-      }catch(_){/* Guest sign-in may be disabled; keep the local choice usable without publishing a spoofable vote. */}
-    }
+    try{await submitVote();}catch(_){voteState.resultsUnavailable=true;}
+    render();
+  }
+  async function retryResults(){
+    try{
+      if(isCurrentDilemma&&voteState?.choice!==undefined) await submitVote();
+      else await loadResults();
+    }catch(_){voteState=voteState||{choice:undefined,counts:null};voteState.resultsUnavailable=true;}
     render();
   }
   async function share(){
@@ -117,8 +121,8 @@
       ctx.fillStyle='#ffffff';ctx.font='700 66px Arial';ctx.fillText('I picked',76,270);
       ctx.font='700 82px Arial';ctx.fillText((voteState?.choice===0?item.a:item.b).slice(0,34),76,410);
       ctx.fillStyle='#b9c7d0';ctx.font='42px Arial';ctx.fillText(item.q.slice(0,70),76,650);
-      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else if(total>0){ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(total+(total===1?' person has':' people have')+' voted so far',76,1000);}}
-      ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.pip.slice(0,65),76,1160);
+      if(voteState?.counts){const total=voteState.counts[0]+voteState.counts[1];if(total>=30){const pct=Math.round(voteState.counts[voteState.choice]/total*100);ctx.fillStyle='#8ed9b5';ctx.font='600 42px Arial';ctx.fillText(pct+'% picked the same',76,1000);}else{ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText('Early votes are coming in',76,1000);}}
+      ctx.fillStyle='#d8e1e7';ctx.font='34px Arial';ctx.fillText(item.penny.slice(0,65),76,1160);
       ctx.fillStyle='#8ed9b5';ctx.font='30px Arial';ctx.fillText('basepay.org.uk',76,1290);
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(blob){
@@ -133,6 +137,7 @@
     document.querySelectorAll('#bp-daily-dilemma [data-choice]').forEach(b=>b.addEventListener('click',()=>vote(Number(b.dataset.choice))));
     document.getElementById('bp-dilemma-share')?.addEventListener('click',share);
     document.getElementById('bp-dilemma-copy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(deepLink());window.toast?.('Link copied.','success');}catch(_){window.toast?.('Share link: '+deepLink(),'info');}});
+    document.getElementById('bp-dilemma-retry')?.addEventListener('click',retryResults);
   }
   function render(){
     const root=document.getElementById('bp-daily-dilemma');

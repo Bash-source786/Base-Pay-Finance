@@ -1,9 +1,9 @@
 // The shell keeps Penny's mascot and guides; the AI chat client is intentionally absent.
-const CACHE_NAME = 'basepay-shell-v27';
+const CACHE_NAME = 'basepay-shell-v28';
 const SHELL = [
   '/', '/index.html', '/basepay-budget.js', '/basepay-auth.js',
   '/basepay-cloud.js', '/basepay-tutorial.js', '/analytics.js',
-  '/analytics-config.js', '/supabase-config.js', '/basepay-progression.js', '/basepay-completion.js', '/basepay-missions.js', '/basepay-daily-dilemma.js', '/basepay-review-fixes.js', '/basepay-challenges.js', '/site.webmanifest',
+  '/analytics-config.js', '/supabase-config.js', '/basepay-progression.js', '/basepay-completion.js', '/basepay-missions.js', '/basepay-daily-dilemma.js', '/basepay-dilemma-data.mjs', '/basepay-review-fixes.js', '/basepay-challenges.js', '/site.webmanifest',
   '/basepay-financial-rules.js', '/basepay-calculators.js', '/about-calculations.html', '/favicon.ico', '/apple-touch-icon.png', '/penny.js', '/plan5-estimator.html', '/payslip-checker.html', '/minimum-wage-checker.html', '/isa-guide.html', '/assets/penny.svg'
 ];
 self.addEventListener('install', event => {

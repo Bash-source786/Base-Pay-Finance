@@ -5,6 +5,10 @@ import vm from 'node:vm';
 const context = { window: {} };
 vm.runInNewContext(readFileSync('basepay-financial-rules.js', 'utf8'), context);
 vm.runInNewContext(readFileSync('basepay-calculators.js', 'utf8'), context);
+const rules = context.window.BASEPAY_FINANCIAL_RULES;
+assert.equal(rules.plan5.annualThreshold, 25000, 'The current 2026/27 Plan 5 threshold must remain active.');
+assert.equal(rules.plan5.nextAnnualThreshold, 26025, 'The announced 2027/28 Plan 5 threshold must be recorded separately.');
+assert.equal(rules.plan5.nextPeriod, 'From 6 April 2027');
 const calc = context.window.BasePayCalculators.calculatePlan5;
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.000001, label + ': expected ' + expected + ', got ' + actual);
 
@@ -26,6 +30,7 @@ for (const value of ['', '   ', '-1', 'NaN', 'Infinity', '1e9', '10000000.01', '
   assert.equal(calc(value).valid, false, 'Invalid salary must be rejected: ' + JSON.stringify(value));
 }
 assert.equal(calc('10000000').valid, true, 'Configured maximum salary is accepted');
+assert.equal(calc('30000').threshold, 25000, 'The future threshold must not leak into current-year calculations.');
 const roundingCases = [
   ['25000.11', 0],
   ['25133.22', 0],
