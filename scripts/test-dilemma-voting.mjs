@@ -14,12 +14,13 @@ const resultsEnd = sql.indexOf("$$;", resultsStart) + 3;
 const publicVote = voteStart >= 0 && voteEnd >= 3 ? sql.slice(voteStart, voteEnd) : "";
 const publicResults = resultsStart >= 0 && resultsEnd >= 3 ? sql.slice(resultsStart, resultsEnd) : "";
 const client = readFileSync("basepay-daily-dilemma.js", "utf8");
+const ukDateGuard = readFileSync("supabase/migrations/20261225120500_basepay_dilemma_uk_date_guard.sql", "utf8").toLowerCase();
 
 assert.ok(sql.includes("alter table public.basepay_dilemma_votes enable row level security"));
 assert.ok(sql.includes("revoke all on table public.basepay_dilemma_votes from public, anon, authenticated"));
 assert.ok(publicVote.includes("security invoker") && publicVote.includes("authenticated_voter") && publicVote.includes("p_voter_id is distinct from authenticated_voter"));
-assert.ok(publicVote.includes("timezone('europe/london', now())") && publicVote.includes("extract(hour from local_now) < 7"), "Server voting must use the active UK dilemma day and 07:00 rollover.");
-assert.ok(publicVote.includes("p_dilemma_date is distinct from active_dilemma_date"), "The server must reject every historical or future vote.");
+assert.ok(ukDateGuard.includes("timezone('europe/london', now())") && ukDateGuard.includes("extract(hour from local_now) < 7"), "Server voting must use the active UK dilemma day and 07:00 rollover.");
+assert.ok(ukDateGuard.includes("p_dilemma_date is distinct from active_dilemma_date"), "The server must reject every historical or future vote.");
 assert.ok(publicResults.includes("security invoker"));
 assert.ok(sql.includes("revoke all on function public.basepay_dilemma_vote(date, smallint, uuid) from public, anon"));
 assert.ok(sql.includes("grant execute on function public.basepay_dilemma_vote(date, smallint, uuid) to authenticated"));
