@@ -56,7 +56,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
       ${!resultView?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
           ${hasChoice?`<div class="card-row"><strong>You picked ${selected===0?item.a:item.b}</strong><span class="badge ${voteState?.synced===true?'green':'amber'}">${voteState?.synced===true?'Vote counted':'Saved on this device'}</span></div>`:''}
-          ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}${reset?'<p class="faint">Your vote was cleared from the shared split. Your one vote for today has been used; come back tomorrow.</p>':''}
+          ${readOnly?'<p class="faint">Voting has closed for this dilemma.</p>':''}${reset?'<p class="faint">Today's vote is removed from the shared split and locked for this browser until tomorrow.</p>':''}
           ${resultsMarkup()}
           ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
