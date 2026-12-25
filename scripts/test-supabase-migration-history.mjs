@@ -29,7 +29,7 @@ const expectedMigrations = [
   "20261223174725_grant_rls_scoped_vote_reads.sql",
   "20261223175011_maintain_aggregates_on_vote_deletion.sql",
   "20261225001901_basepay_least_privilege_account_tables.sql",
-  "20261225120500_basepay_dilemma_uk_date_guard.sql",
+  "20261225121507_basepay_dilemma_uk_date_guard.sql",
 ].sort();
 
 const accountSaves = read(`${migrationDir}/20261114095439_create_basepay_account_saves.sql`);
@@ -43,7 +43,7 @@ const aggregateTable = read(`${migrationDir}/20261223174703_replace_aggregate_vi
 const aggregateDeletion = read(`${migrationDir}/20261223175011_maintain_aggregates_on_vote_deletion.sql`);
 const penny = read("supabase/functions/penny-chat/index.ts");
 const leastPrivilegeAccountTables = read(`${migrationDir}/20261225001901_basepay_least_privilege_account_tables.sql`);
-const dilemmaUkDateGuard = read(`${migrationDir}/20261225120500_basepay_dilemma_uk_date_guard.sql`);
+const dilemmaUkDateGuard = read(`${migrationDir}/20261225121507_basepay_dilemma_uk_date_guard.sql`);
 
 assert.ok(config.includes('project_id = "vemddzmdagamlvbiorvq"'), "Supabase config must point to the shared BasePay/SkySource project.");
 assert.ok(config.includes("[functions.penny-chat]") && config.includes("verify_jwt = true"), "Penny's disabled endpoint must retain JWT gateway verification.");
