@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/basepay-tab-32.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<meta name="description" content="Practise UK money decisions with BasePay: a free simulator for ages 13–20, with a Daily Dilemma, lessons and tools. Guest play; simulated money only.">
+<meta name="description" content="Practise UK money decisions with BasePay: a free simulator for ages 13 and over, with a Daily Dilemma, lessons and tools. Guest play; simulated money only.">
 <meta name="theme-color" content="#0b0e15">
 <script>
   // Apply the saved palette before the first paint to prevent a dark/light flash.
@@ -425,6 +425,9 @@ body.bp-auth-locked .bp-auth-panel{box-shadow:none;width:min(100%,430px)}
 .bp-auth-panel label{font-size:12px;color:var(--text-dim)}
 .bp-auth-panel input{width:100%;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:6px;font:inherit}
 .bp-auth-panel form button{margin-top:8px;padding:12px}
+.bp-auth-panel .bp-consent-check{display:flex;align-items:flex-start;gap:10px;margin:8px 0;line-height:1.55;color:var(--text)}
+.bp-auth-panel .bp-consent-check input{width:18px;min-width:18px;height:18px;min-height:18px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--cyan)}
+.bp-auth-panel .bp-consent-check a{color:var(--cyan);text-underline-offset:3px}
 .bp-auth-close{position:absolute;right:15px;top:15px;border:0;background:transparent;color:var(--text-dim);cursor:pointer}
 .bp-auth-actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
 .bp-auth-actions button{border:0;background:transparent;color:var(--cyan);font:inherit;font-size:12px;cursor:pointer;padding:0}
@@ -830,7 +833,7 @@ img,svg,video,canvas,iframe{max-width:100%}
         <li><strong>Saving and investing:</strong> explore savings, ISAs and long-term choices with simulated money.</li>
         <li><strong>Real-life decisions:</strong> try the Daily Dilemma and learn why different choices have different trade-offs.</li>
       </ul>
-      <p>Free guest play for UK ages 13–20. No bank details, no real money and no public leaderboard.</p>
+      <p>Free guest play for people aged 13 and over. No bank details, no real money and no public leaderboard.</p>
     </section>
   </main>
   <section class="save-files hide" id="save-files">
