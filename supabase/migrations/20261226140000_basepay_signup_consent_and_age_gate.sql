@@ -26,14 +26,14 @@ declare
 begin
   if metadata ->> 'basepay_terms_accepted' is distinct from 'true'
      or metadata ->> 'basepay_age_13_confirmed' is distinct from 'true'
-     or metadata ->> 'basepay_terms_version' is distinct from '2026-12-22' then
+     or metadata ->> 'basepay_terms_version' is distinct from '2026-12-26' then
     raise exception 'BasePay signup requires acceptance of the current Terms and confirmation of the minimum age.';
   end if;
 
   insert into public.basepay_signup_consents (
     user_id, terms_version, terms_accepted_at, age_minimum, age_confirmed_at
   ) values (
-    new.id, '2026-12-22', now(), 13, now()
+    new.id, '2026-12-26', now(), 13, now()
   );
   return new;
 end;
