@@ -15,7 +15,7 @@ assert.ok(fixes.includes("timeZone:'Europe/London'"), 'Seasonal dates must use U
 assert.ok(!seasonal.includes('position:absolute') && !seasonal.includes('position:fixed'), 'Seasonal prompt must stay in normal document flow.');
 
 // Home priority: the Daily Dilemma must be before the minimum-wage card.
-assert.ok(fixes.includes("home?.querySelector('#bp-daily-dilemma')") && fixes.includes("wageCard.insertAdjacentElement('beforebegin',dilemma)"), 'Daily Dilemma must sit above the minimum-wage card.');
+assert.ok(dilemma.includes("const home=document.getElementById('tab-home')") && dilemma.includes("overview.insertAdjacentElement('afterend',host)") && dilemma.includes("new MutationObserver(ensureHomeDilemma)") && dilemma.includes("homeObserver.observe(document.documentElement"), 'Daily Dilemma must attach after Home renders and survive Home re-renders.');
 
 // Returning guests must see Continue and their streak.
 assert.ok(index.includes('const returning=!lesson') && index.includes('Welcome back') && index.includes('>Continue</button>') && index.includes('streakLabel'), 'Returning guests need a clear Continue action and streak.');
