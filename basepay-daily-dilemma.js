@@ -244,7 +244,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
       if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}
       host.innerHTML=cardMarkup();
       bind();
-    }).finally(()=>{homeLoadInFlight=false;});
+    }).finally(()=>{homeLoadInFlight=false;ensureHomeDilemma();});
   }
   const homeObserver=new MutationObserver(ensureHomeDilemma);
   homeObserver.observe(document.documentElement,{childList:true,subtree:true});
