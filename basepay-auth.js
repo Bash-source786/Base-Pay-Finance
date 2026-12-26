@@ -168,6 +168,17 @@
             <div class="bp-password-field"><input id="bp-auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Your password">
             <button id="bp-password-toggle" class="btn ghost" type="button" aria-label="Show password" aria-controls="bp-auth-password" aria-pressed="false">Show</button></div>
           </div>
+          <div id="bp-signup-consent" class="hide" aria-label="Account eligibility and terms">
+            <label class="bp-consent-check" for="bp-age-confirm">
+              <input id="bp-age-confirm" type="checkbox" required>
+              <span>I confirm that I am at least 13 years old.</span>
+            </label>
+            <label class="bp-consent-check" for="bp-terms-confirm">
+              <input id="bp-terms-confirm" type="checkbox" required>
+              <span>I have read and agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> and have read the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</span>
+            </label>
+            <p class="bp-auth-caption">Your confirmations are recorded with your account when you sign up.</p>
+          </div>
           <button id="bp-auth-submit" class="btn primary" type="submit">Sign in</button>
         </form>
         <section id="bp-email-sent" class="hide" aria-label="Email confirmation">
@@ -268,6 +279,14 @@
     $('bp-auth-description').textContent = signedIn ? 'You are signed in to BasePay.' : next === 'reset' ? 'We will email you a password reset link.' : next === 'new-password' ? 'Enter your new password below.' : emailSent ? 'Your next step is in your inbox.' : next === 'signup' ? 'Save your learning and simulation progress across devices.' : 'Sign in to pick up where you left off.';
     $('bp-signup-email-note').classList.toggle('hide',signedIn || next !== 'signup');
     $('bp-auth-form').classList.toggle('hide',signedIn || emailSent);
+    const consent = $('bp-signup-consent');
+    const ageConfirm = $('bp-age-confirm');
+    const termsConfirm = $('bp-terms-confirm');
+    consent.classList.toggle('hide',next !== 'signup');
+    ageConfirm.required = next === 'signup';
+    termsConfirm.required = next === 'signup';
+    ageConfirm.disabled = next !== 'signup';
+    termsConfirm.disabled = next !== 'signup';
     $('bp-email-sent').classList.toggle('hide',!emailSent);
     $('bp-auth-verify').classList.add('hide');
     $('bp-auth-actions').classList.toggle('hide',signedIn || next === 'new-password');
@@ -328,7 +347,23 @@
       trackAuth('auth_request_started', {action: submittedMode});
       let result;
       if (submittedMode === 'new-password') result = await client.auth.updateUser({password});
-      else if (submittedMode === 'signup') result = await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin + location.pathname}});
+      else if (submittedMode === 'signup') {
+        if (!$('bp-age-confirm').checked || !$('bp-terms-confirm').checked) {
+          message('Please confirm that you are at least 13 and accept the Terms before creating an account.', 'error');
+          return;
+        }
+        const acceptedAt = new Date().toISOString();
+        result = await client.auth.signUp({email,password,options:{
+          emailRedirectTo:location.origin + location.pathname,
+          data:{
+            basepay_terms_accepted:true,
+            basepay_terms_version:'2026-12-22',
+            basepay_terms_accepted_at:acceptedAt,
+            basepay_age_13_confirmed:true,
+            basepay_age_confirmed_at:acceptedAt
+          }
+        }});
+      }
       else if (submittedMode === 'reset') result = await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin + location.pathname});
       else result = await client.auth.signInWithPassword({email,password});
       if (result.error) throw result.error;
