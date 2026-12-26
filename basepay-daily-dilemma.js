@@ -221,10 +221,35 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   const style=document.createElement('style');
   style.textContent='.bp-dilemma-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bp-dilemma-choices .btn{white-space:normal;min-height:46px}.bp-dilemma-result{padding:12px;border:1px solid var(--border-soft);border-radius:12px;background:var(--bg-elevated)}.bp-split-row{display:flex;justify-content:space-between;font-size:11px;margin-top:8px}.bp-split{height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden}.bp-split i{display:block;height:100%;background:var(--green);border-radius:99px}@media(max-width:380px){.bp-dilemma-choices{grid-template-columns:1fr}}';
   document.head.appendChild(style);
-  const oldRenderHome=window.renderHome;
-  if(typeof oldRenderHome==='function'){
-    window.renderHome=function(){oldRenderHome();const home=document.getElementById('tab-home');if(!home||home.querySelector('#bp-daily-dilemma'))return;const overview=home.querySelector('.money-overview');if(overview)overview.insertAdjacentHTML('afterend','<div id="bp-daily-dilemma"></div>');else home.insertAdjacentHTML('afterbegin','<div id="bp-daily-dilemma"></div>');loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}host.innerHTML=cardMarkup();bind();}});};
+  // Home is rendered by the main app and may be replaced after this module loads.
+  // Observe the actual DOM instead of wrapping a global function: this keeps the
+  // dilemma attached across guest startup, tab switches and later Home re-renders.
+  let homeLoadInFlight=false;
+  function ensureHomeDilemma(){
+    const home=document.getElementById('tab-home');
+    if(!home)return;
+    let host=home.querySelector('#bp-daily-dilemma');
+    if(!host){
+      host=document.createElement('div');
+      host.id='bp-daily-dilemma';
+      const overview=home.querySelector('.money-overview');
+      if(overview)overview.insertAdjacentElement('afterend',host);
+      else home.insertAdjacentElement('afterbegin',host);
+    }
+    if(host.dataset.loaded==='true'||homeLoadInFlight)return;
+    host.dataset.loaded='true';
+    homeLoadInFlight=true;
+    loadVote().then(()=>{
+      if(!host.isConnected)return;
+      if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}
+      host.innerHTML=cardMarkup();
+      bind();
+    }).finally(()=>{homeLoadInFlight=false;ensureHomeDilemma();});
   }
+  const homeObserver=new MutationObserver(ensureHomeDilemma);
+  homeObserver.observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('DOMContentLoaded',ensureHomeDilemma);
+  ensureHomeDilemma();
   window.BasePayDailyDilemma={getLink:deepLink,resetTodayVote};
   function openStandaloneDilemma(){
     const params=new URLSearchParams(location.search);
