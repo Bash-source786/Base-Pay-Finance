@@ -56,6 +56,9 @@ const dilemmaVoteImmutable = read(`${migrationDir}/20261225133000_basepay_dilemm
 const retiredPennyChat = read(`${migrationDir}/20261225124419_remove_retired_penny_chat_storage.sql`);
 const signupConsent = read(`${migrationDir}/20261226140000_basepay_signup_consent_and_age_gate.sql`);
 const currentConsentVersion = read(`${migrationDir}/20261226141500_basepay_signup_consent_current_terms_version.sql`);
+const auth = read("basepay-auth.js");
+const terms = read("terms.html");
+const privacy = read("privacy.html");
 
 assert.ok(config.includes('project_id = "vemddzmdagamlvbiorvq"'), "Supabase config must point to the shared BasePay/SkySource project.");
 assert.ok(config.includes("[functions.penny-chat]") && config.includes("verify_jwt = true"), "Penny's disabled endpoint must retain JWT gateway verification.");
@@ -76,6 +79,11 @@ assert.ok(retiredPennyChat.includes("drop function if exists public.penny_chat_c
 assert.ok(signupConsent.includes("create table if not exists public.basepay_signup_consents") && signupConsent.includes("enable row level security") && signupConsent.includes("basepay_record_signup_consent"), "BasePay signup consent must be recorded by a database trigger in a private RLS-protected table.");
 assert.ok(signupConsent.includes("basepay_age_13_confirmed") && signupConsent.includes("basepay_terms_accepted"), "BasePay account creation must require both age confirmation and Terms acceptance.");
 assert.ok(currentConsentVersion.includes("basepay_terms_version") && currentConsentVersion.includes("'2026-12-26'"), "The database consent record must match the current Terms version.");
+assert.ok(auth.includes('id="bp-age-confirm"') && auth.includes('id="bp-terms-confirm"'), "Signup must show separate minimum-age and Terms confirmations.");
+assert.ok(auth.includes("ageConfirm.required = next === 'signup'") && auth.includes("termsConfirm.required = next === 'signup'"), "Age and Terms confirmations must be mandatory only during signup.");
+assert.ok(auth.includes("basepay_terms_accepted:true") && auth.includes("basepay_age_13_confirmed:true") && auth.includes("basepay_terms_version:'2026-12-26'"), "Signup must submit the current version and both attestations to the database trigger.");
+assert.ok(terms.includes("people aged 13 and over") && terms.includes("Last updated: 26 December 2026"), "BasePay Terms must state the 13+ eligibility and current version date.");
+assert.ok(privacy.includes("version of the Terms you accepted") && privacy.includes("at least 13"), "BasePay Privacy Notice must explain the consent record.");
 assert.ok(leastPrivilegeAccountTables.includes("revoke all on table public.profiles, public.user_progress from anon") && leastPrivilegeAccountTables.includes("revoke truncate, references, trigger") && leastPrivilegeAccountTables.includes("alter default privileges"), "Account tables must deny anonymous access and dangerous table privileges.");
 assert.ok(penny.includes("PENNY_AI_DISABLED") && penny.includes("status: 410") && !penny.includes("OPENAI_API_KEY") && !penny.includes("api.openai.com"), "Penny AI must remain intentionally unavailable without a configured, tested production secret.");
 
