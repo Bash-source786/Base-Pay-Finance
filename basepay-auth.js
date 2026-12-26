@@ -357,7 +357,7 @@
           emailRedirectTo:location.origin + location.pathname,
           data:{
             basepay_terms_accepted:true,
-            basepay_terms_version:'2026-12-22',
+            basepay_terms_version:'2026-12-26',
             basepay_terms_accepted_at:acceptedAt,
             basepay_age_13_confirmed:true,
             basepay_age_confirmed_at:acceptedAt
