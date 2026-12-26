@@ -115,7 +115,7 @@
   }
   function setSubmitting(value) {
     submitting = value;
-    for (const id of ['bp-auth-submit','bp-auth-switch','bp-auth-reset','bp-continue-guest','bp-auth-resend','bp-auth-change-email','bp-auth-verify']) {
+    for (const id of ['bp-auth-submit','bp-auth-switch','bp-auth-reset','bp-continue-guest','bp-auth-resend','bp-auth-change-email','bp-auth-verify','bp-age-confirm','bp-terms-confirm']) {
       const el = $(id);
       if (el) el.disabled = value;
     }
