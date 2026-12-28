@@ -24,7 +24,7 @@ These checks must pass against the deployed site in a private browser window, in
 1. Open a dated Daily Dilemma link while signed out; the question and vote choices should appear without starting the simulator.
 2. Test vote totals of 0, 1, 2, 29 and 30. Under 30 must show counts only; 30 must show percentages.
 3. Open a friend challenge link on a fresh device/browser and complete all three questions as a guest.
-4. Open PIP while signed out and confirm there is no guest chat input and no internal configuration wording.
+4. Open Penny/PIP guidance and confirm it remains static learning content with no chat or provider integration.
 5. Test every footer route on mobile and desktop: About, Terms, Privacy, Accessibility, Contact and Changelog.
 6. Test lesson, progress, dilemma and challenge sharing; every action should give visible feedback.
 7. Check the Plan 2/Plan 5 label, pound icon, tab headings, scroll reset, lesson total and achievement total.

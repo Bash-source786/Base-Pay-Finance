@@ -27,7 +27,7 @@ Do not run the former one-off SQL Editor script or manually recreate the tables.
 - Verify achievement notifications render icons rather than raw SVG.
 - Verify Reset restores the correct £160 youth starting balance and all lesson counters use the same denominator.
 - Verify first-time and returning guest flows, Under-18/18+ choice and each scenario balance; returning guests must see Continue.
-- Make PIP usable by guests with sensible abuse limits.
+- Keep Penny/PIP as a static, accessible learning guide; do not add chat or AI features.
 
 ### Phase 1 — sharing moments
 - Add player-controlled share cards at lesson completion, achievement unlock, rank-up, streak milestone and Turn 18.
