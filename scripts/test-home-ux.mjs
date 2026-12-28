@@ -16,6 +16,7 @@ assert.ok(!seasonal.includes('position:absolute') && !seasonal.includes('positio
 
 // Home priority: the Daily Dilemma must be before the minimum-wage card.
 assert.ok(dilemma.includes("const home=document.getElementById('tab-home')") && dilemma.includes("overview.insertAdjacentElement('afterend',host)") && dilemma.includes("new MutationObserver(ensureHomeDilemma)") && dilemma.includes("homeObserver.observe(document.documentElement"), 'Daily Dilemma must attach after Home renders and survive Home re-renders.');
+assert.ok(!dilemma.includes('id="bp-daily-dilemma" aria-labelledby') && dilemma.includes("root.innerHTML=cardMarkup()") && !dilemma.includes('root.replaceWith(wrapper.firstElementChild)'), 'Daily Dilemma must keep a stable host and avoid duplicate IDs or observer-triggered nested cards.');
 
 // Returning guests must see Continue and their streak.
 assert.ok(index.includes('const returning=!lesson') && index.includes('Welcome back') && index.includes('>Continue</button>') && index.includes('streakLabel'), 'Returning guests need a clear Continue action and streak.');
