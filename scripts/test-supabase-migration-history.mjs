@@ -29,6 +29,8 @@ const expectedMigrations = [
   "20261223174725_grant_rls_scoped_vote_reads.sql",
   "20261223175011_maintain_aggregates_on_vote_deletion.sql",
   "20261225001901_basepay_least_privilege_account_tables.sql",
+  "20261226132021_basepay_signup_consent_and_age_gate.sql",
+  "20261226132208_basepay_signup_consent_current_terms_version.sql",
   "20261225121507_basepay_dilemma_uk_date_guard.sql",
   "20261225122804_basepay_dilemma_reset_lock.sql",
   "20261225130000_basepay_dilemma_reset_lock.sql",
