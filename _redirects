@@ -1,1 +1,5 @@
-# No custom redirects. Cloudflare Workers Static Assets handles clean .html URLs automatically.
+# Preserve the retired guide URL by sending visitors to the current public BasePay guide.
+/guides /basepay.md 301
+
+# Cloudflare Workers Static Assets handles clean .html URLs automatically.
+# Keep genuinely removed pages as 404s unless an equivalent replacement exists.
