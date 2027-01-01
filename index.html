@@ -191,7 +191,7 @@ main{flex:1; padding:12px 14px 90px 14px; overflow-x:hidden;}
 .section-title{display:flex; align-items:baseline; justify-content:space-between; margin:22px 0 10px 0;}
 .section-title:first-child{margin-top:0;}
 .section-title h2{font-size:12.5px; text-transform:uppercase; letter-spacing:1px; color:var(--text-dim); font-weight:600;}
-.section-title .more{font-size:11px; color:var(--cyan); cursor:pointer;}
+.section-title .more{font-size:11px; color:var(--cyan);}
 
 .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:9px; box-shadow:var(--shadow-card);}
 .card.tight{padding:12px;}
@@ -816,7 +816,7 @@ img,svg,video,canvas,iframe{max-width:100%}
         <p class="lead">Practise budgeting, saving and investing with a realistic UK money simulator. Explore freely. No real money involved.</p>
         <div class="landing-start requires-js">
           <button class="btn primary" type="button" id="bp-start" onclick="startBasePayForLanding('youth')">Get started <span aria-hidden="true">→</span></button>
-          <button class="btn ghost landing-adult-start" type="button" onclick="startBasePayForLanding('adult')">Enter Adult Mode</button>
+          <button class="btn ghost landing-adult-start" type="button" onclick="startBasePayForLanding('adult')">Explore 18+ features</button>
         </div>
         <p class="landing-note">Start straight away. Sign in only if you want to save your progress.</p>
         <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
@@ -857,13 +857,13 @@ img,svg,video,canvas,iframe{max-width:100%}
   <p class="start-preview-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5m0-8h.01"></path></svg> Everything in the scenarios uses simulated money. You will not move or invest real money.</p>
 </section>
     <div class="mode-cards">
-      <button class="mode-card" onclick="startGame('youth')">
+      <button type="button" class="mode-card" onclick="startGame('youth')">
         <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 12H3L4 8Z"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg> Under 18 <span class="badge purple">Ages 13–17</span></h4>
         <p>Start with money choices for under-18s, saving and a Junior ISA. The app guides you one step at a time.</p>
         <div class="badge-row"><span class="badge green">Junior ISA</span><span class="badge gray">Turn 18 to unlock everything</span></div>
       </button>
-      <button class="mode-card" onclick="startGame('adult')">
-        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5h8v2M3 12h18M10 12v2h4v-2"></path></svg> Adult Mode <span class="badge cyan">18+</span></h4>
+      <button type="button" class="mode-card" onclick="startGame('adult')">
+        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5h8v2M3 12h18M10 12v2h4v-2"></path></svg> 18+ Mode <span class="badge cyan">18+</span></h4>
         <p>Explore pay, budgeting, savings, credit, pensions, investing, trading and mortgages.</p>
         <div class="badge-row"><span class="badge amber">Pensions</span><span class="badge cyan">Credit</span><span class="badge green">Property</span></div>
       </button>
@@ -1854,7 +1854,7 @@ function recalcCreditScore(onTimePayment=false){
 function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
 function buyAsset(assetId, wrapper, amount){
  if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
- if(wrapper!=='junior'&&!adultToolsAvailable()){toast('Adult investment accounts are only available in Adult Mode.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('These investment accounts are only available in 18+ Mode.','warn');return;}
  const a=assetById(assetId);
  if(!a||!Number.isFinite(priceOf(assetId))||priceOf(assetId)<=0){toast('Choose a valid investment.','warn');return;}
  amount = Number(amount);
@@ -1874,7 +1874,7 @@ function buyAsset(assetId, wrapper, amount){
 }
 function sellAsset(assetId, wrapper, amount){
  if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
- if(wrapper!=='junior'&&!adultToolsAvailable()){toast('Adult investment accounts are only available in Adult Mode.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('These investment accounts are only available in 18+ Mode.','warn');return;}
  const h = state.investments.find(x=>x.assetId===assetId && x.wrapper===wrapper);
  if(!h || h.units<=0){ toast('No holding to sell.','warn'); return; }
  const price = priceOf(assetId);
@@ -1926,7 +1926,7 @@ function withdrawPremiumBonds(amount){ amount=Number(amount); if(!amount||amount
 
 /* ---------------- ISAs ---------------- */
 function depositCashISA(amount){
- if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -1934,7 +1934,7 @@ function depositCashISA(amount){
  state.cash-=amount; state.isa.cash.balance+=amount; state.isaYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositStocksISA(amount){
- if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -1952,7 +1952,7 @@ function depositJuniorAccount(amount,account){
  state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositLISA(amount){
- if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -1965,7 +1965,7 @@ function depositLISA(amount){
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
 function withdrawLISA(amount, reason, homePrice, hasMortgage){
- if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in 18+ Mode.','warn');return;}
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
  if(reason==='first-home'){
@@ -1973,7 +1973,7 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
   const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:(state.isa.lifetime.balance>0?1:null);
   const hasHeldFor12Months=openedDay!==null && (state.day-openedDay)>=360;
   const firstTimeBuyer=state.properties.length===0;
-  if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in Adult Mode.','warn');return;}
+  if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in 18+ Mode.','warn');return;}
   if(!hasHeldFor12Months){toast('Your Lifetime ISA must have been open for at least 12 months before a penalty-free first-home withdrawal.','warn');return;}
   if(!firstTimeBuyer){toast('This simulation only allows the first-home withdrawal for a first-time buyer with no existing property.','warn');return;}
   if(!hasMortgage){toast('A qualifying first-home Lifetime ISA withdrawal must be used towards a home purchase with a mortgage.','warn');return;}
@@ -1995,21 +1995,21 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
  saveState(); renderAll();
 }
 function withdrawCashISA(amount){
- if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.cash.balance){toast('Enter an amount available in your Cash ISA.','warn');return;}
  state.isa.cash.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function withdrawStocksISA(amount){
- if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.stocks.balance){toast('Enter an amount available as uninvested Stocks & Shares ISA cash.','warn');return;}
  state.isa.stocks.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function buyIFISALoan(amount){
- if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -2022,7 +2022,7 @@ function buyIFISALoan(amount){
  toast(`Funded a peer-to-peer loan part at an advertised ${yieldPct.toFixed(1)}% — remember, higher yield means real default risk.`);
 }
 function sellIFISALoan(id){
- if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in 18+ Mode.','warn');return;}
 
  const loan=state.isa.innovative.loans.find(l=>l.id===id);
  if(!loan||loan.defaulted||loan.sold){toast('This loan part is no longer available to sell.','warn');return;}
@@ -2034,7 +2034,7 @@ function sellIFISALoan(id){
  toast(`Sold the loan part and returned ${fmt(principal)} to your Innovative Finance ISA cash balance.`);
 }
 function withdrawIFISA(amount){
- if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount); if(!Number.isFinite(amount)||amount<=0||amount>state.isa.innovative.balance){toast('Enter an amount available in your Innovative Finance ISA cash balance.','warn'); return;}
  state.isa.innovative.balance-=amount; state.cash+=amount; saveState(); renderAll();
@@ -2042,13 +2042,13 @@ function withdrawIFISA(amount){
 
 /* ---------------- PENSION ---------------- */
 function setPensionPct(pct){
- if(!adultToolsAvailable()){toast('Pension tools are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Pension tools are only available in 18+ Mode.','warn');return;}
  pct=Number(pct);
  if(!Number.isFinite(pct)||pct<0||pct>20){toast('Choose a pension contribution between 0% and 20%.','warn');return;}
  state.pension.employeePct=pct;saveState();renderAll();
 }
 function pensionTopUp(amount){
- if(!adultToolsAvailable()){toast('Pension accounts are only available in Adult Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Pension accounts are only available in 18+ Mode.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -2162,7 +2162,7 @@ function makeBNPLPurchase(total){
 /* ---------------- PROPERTY ---------------- */
 function propertyGateOK(){ return adultToolsAvailable() && state.lessonsCompleted.includes(9); }
 function buyProperty(listingId, depositPct, termYears){
- if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (Adult Mode only).",'warn'); return; }
+ if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (18+ Mode only).",'warn'); return; }
  depositPct=Number(depositPct); termYears=Number(termYears);
  if(!Number.isFinite(depositPct)||depositPct<5||depositPct>100){toast('Deposit percentage must be between 5% and 100%.','warn');return;}
  if(!Number.isInteger(termYears)||termYears<5||termYears>40){toast('Choose a whole-number mortgage term between 5 and 40 years.','warn');return;}
@@ -2320,7 +2320,7 @@ function turn18(){
  buildTabBar();
  addNews('sector', "Turn 18: your Junior Cash ISA and Junior Stocks & Shares ISA have matured into their matching adult ISA types.");
  saveState(); renderAll();
- toast('Happy 18th! Your Junior Cash and Stocks & Shares ISAs have matured into adult accounts.','ach');
+ toast('Happy 18th! Your Junior Cash and Stocks & Shares ISAs have matured into 18+ accounts.','ach');
 }
 
 /* ---------------- ACHIEVEMENTS ---------------- */
@@ -2718,7 +2718,7 @@ function renderHomeActions(checkpoint){
   ${checkpoint || !state.lessonsCompleted.length
    ? `<details class="details-card"><summary>Get a suggested next step</summary><div class="details-content">${renderGuideCard()}</div></details>`
    : renderGuideCard()}
-  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior Stocks &amp; Shares ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the adult simulation.'}</span></div>`:''}
+  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior Stocks &amp; Shares ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the 18+ simulation.'}</span></div>`:''}
   <div class="card">
    <div class="faint" style="text-transform:uppercase; letter-spacing:1px;">Your goal</div>
    <p style="font-size:12.5px; margin-top:4px;">Build healthier money habits as you play. Your Financial Health Score updates with your decisions.</p>
@@ -2826,7 +2826,7 @@ async function resetGuestProgress(){
 function confirmTurn18(){
  openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
  <h3>Turn 18?</h3>
- <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. Adult tools become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
+ <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. 18+ features become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
  <div class="btn-row"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn primary" onclick="turn18(); closeModal(); document.getElementById('app-main').focus();">Yes, turn 18</button></div>`);
 }
 
@@ -3734,7 +3734,7 @@ function renderTicker(id){
 /* ---------------- PROPERTY TAB ---------------- */
 function renderProperty(){
  const el = document.getElementById('tab-property');
- if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Property unlocks in Adult Mode, from age 18.</div>` + renderGuideCard(); return; }
+ if(state.mode==='youth'){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Property unlocks in 18+ Mode, from age 18.</div>` + renderGuideCard(); return; }
  if(!state.lessonsCompleted.includes(9)){ el.innerHTML = `<div class="lock-row">${iconSVG('lock',14)} Unlocks after 'Mortgages & Leverage' in Learn</div>`; return; }
  const tier = creditTierFor(state.credit.score);
  let html = `<div class="card faint" role="note">Educational simulation only — not financial advice. Mortgage rates, affordability checks and property costs vary in real life.</div><div class="section-title"><h2>Your properties</h2></div>`;
@@ -4189,7 +4189,7 @@ function basepayLoadAccountFiles(slots){
   <button type="button" class="mode-card" onclick="openSaveFile(${index})">
    <span class="badge ${save?'green':'gray'}">Save file ${index+1}</span>
    <h4>${save?(save.mode==='adult'?'18+ simulation':'Under 18 simulation'):'Start a new simulation'}</h4>
-   <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Youth or Adult Mode.'}</p>
+   <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Under 18 or 18+ Mode.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
  renderCloudSaveRecovery();
