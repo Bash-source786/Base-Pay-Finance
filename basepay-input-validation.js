@@ -142,7 +142,7 @@
    if(!button)return;
    const label=(button.textContent||'').trim();
    const scope=button.closest('.card,.panel,.calculator-card')||button.parentElement||app;
-   if(button.type==='reset'||/\b(reset|clear|start over)\b/i.test(label)){
+   if(button.type==='reset'||/\b(reset|clear|start over|cancel|close|back|dismiss|delete|remove|skip)\b/i.test(label)){
     window.setTimeout(()=>clearScope(scope),0);
     return;
    }
