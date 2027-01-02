@@ -106,7 +106,8 @@ try{
  assert.equal(await minimum.locator('#rate-error').isVisible(),false,'Clearing hourly pay must clear its error');
  await minimum.close();
 
- const success=await browser.newPage();
+ const successContext=await browser.newContext();
+ const success=await successContext.newPage();
  await success.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await success.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await success.emulateMedia({reducedMotion:'reduce'});
@@ -122,7 +123,7 @@ try{
  const appAxe=await new AxeBuilder({page:success}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
  assert.equal(appAxe.violations.length,0,'Simulator first screen must pass axe-core: '+JSON.stringify(appAxe.violations.map(v=>({id:v.id,nodes:v.nodes.slice(0,4).map(n=>({target:n.target,summary:n.failureSummary?.slice(0,300)}))}))));
 
- await success.close();
+ await successContext.close();
 
  const failure=await browser.newPage();
  await failure.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
