@@ -779,6 +779,54 @@ img,svg,video,canvas,iframe{max-width:100%}
  #landing .landing-copy .landing-start .btn{flex:1 1 100%}
  #landing .penny-home-action{display:none}
 }
+
+/* Landing-page layout corrections: shared rules for every viewport. */
+#landing .landing-actions{
+  position:relative;top:auto;right:auto;z-index:5;
+  width:100%;max-width:1100px;margin:0 auto;
+  padding:16px clamp(18px,4vw,36px) 0;
+  display:flex;align-items:center;justify-content:flex-end;
+  flex-wrap:wrap;gap:8px;
+}
+#landing .landing-actions .btn{flex:0 0 auto;white-space:nowrap}
+#landing-main{justify-content:flex-start}
+#landing .landing-hero{
+  width:100%;max-width:920px;margin:0 auto;
+  padding:clamp(34px,6vh,64px) clamp(22px,5vw,48px) 24px;
+}
+#landing .landing-copy{max-width:520px;margin:0 auto}
+#landing .landing-copy h1{max-width:13ch}
+#landing .penny-home-intro{
+  width:calc(100% - 2 * clamp(22px,5vw,48px));
+  max-width:520px;margin:8px auto 26px;
+}
+#landing .landing-summary{
+  width:100%;max-width:920px;margin:0 auto 28px;
+  padding:0 clamp(22px,5vw,48px);
+}
+#landing .landing-summary ul{gap:12px}
+#landing .landing-summary li{
+  padding:4px 0;border:0;border-radius:0;background:transparent;
+  box-shadow:none;cursor:default;
+}
+#landing .landing-summary li strong{font-weight:650}
+@media(min-width:760px){
+  #landing .landing-hero{padding-top:clamp(42px,7vh,76px)}
+  #landing .landing-copy{margin-left:clamp(0px,5vw,56px)}
+  #landing .penny-home-intro{margin-left:clamp(22px,calc((100% - 632px)/2 + 56px),180px)}
+}
+@media(max-width:520px){
+  #landing .landing-actions{padding:12px 14px 0;gap:6px}
+  #landing .landing-actions .btn{min-height:40px;padding:0 12px;font-size:12px}
+  #landing .landing-hero{padding:34px 22px 22px}
+  #landing .landing-copy{margin:0 auto}
+  #landing .penny-home-intro{width:calc(100% - 36px);margin:8px auto 22px}
+  #landing .landing-summary{padding:0 22px}
+}
+@media(max-width:360px){
+  #landing .landing-actions{justify-content:space-between}
+}
+
 </style>
 <script defer src="analytics-config.js"></script>
 <script defer src="analytics.js"></script>
@@ -824,7 +872,7 @@ img,svg,video,canvas,iframe{max-width:100%}
     </section>
     <aside class="penny-home-intro" role="note" aria-label="Meet Penny, the BasePay mascot">
       <img src="/assets/penny.svg" alt="Penny, the BasePay mascot" width="48" height="48" fetchpriority="high">
-      <span><strong>Meet Penny</strong><span class="penny-home-description">Your BasePay mascot, here to make learning about money a little more welcoming.</span></span>
+      <span><strong>Meet Penny</strong><span class="penny-home-description">Your friendly guide to practising everyday money decisions.</span></span>
     </aside>
     <section class="landing-summary" aria-labelledby="landing-summary-title">
       <h2 id="landing-summary-title">What you can practise</h2>
