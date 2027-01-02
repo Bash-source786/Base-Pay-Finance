@@ -72,4 +72,26 @@ fail=false;
 const retried=await context.startBasePayForLanding('adult');
 assert.equal(retried,true,'A subsequent retry can succeed.');
 assert.equal(context.state.mode,'adult','Retry preserves the selected simulator mode.');
+
+assert.ok(auth.includes('guest && window.basepaySimulatorActive'), 'A failed guest start must not be mistaken for an already active simulator.');
+const continueGuest=extract(auth,"function continueAsGuest(requestedMode = 'youth') {","\\n  window.startBasePay");
+let guestLoadCount=0, accessCount=0;
+const authContext={
+ submitting:false,user:null,entering:false,mode:'signin',guest:true,generation:0,
+ window:{
+  basepaySimulatorActive:false,
+  basepayAnalyticsUser:()=>{},
+  BasePayCloud:{activateGuest:mode=>({mode})},
+  basepayLoadGuestSave:result=>{guestLoadCount++;return Promise.resolve(true);}
+ },
+ updateButtons:()=>{},allowAccess:()=>{accessCount++;},
+};
+runInNewContext(continueGuest,authContext);
+assert.equal(await authContext.continueAsGuest('adult'),true,'A failed guest start can be retried.');
+assert.equal(guestLoadCount,1,'Retry re-runs guest save loading when the simulator is not active.');
+authContext.window.basepaySimulatorActive=true;
+assert.equal(authContext.continueAsGuest('adult'),true,'An already active guest simulator is not restarted.');
+assert.equal(guestLoadCount,1,'An active guest session is not loaded twice.');
+assert.ok(accessCount>=2,'Guest access is restored on retry and active-session entry.');
+
 console.log('Homepage startup tests passed: immediate loading, duplicate guard, success, focus, failure and retry.');
