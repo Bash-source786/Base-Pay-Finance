@@ -140,6 +140,8 @@ jobs:
               raise SystemExit('Sitemap is empty or contains duplicate URLs')
           for url in locations:
               path = url.removeprefix('https://basepay.org.uk/').split('?', 1)[0].strip('/')
+              if path.endswith('.html'):
+                  raise SystemExit(f'Sitemap must use canonical clean URLs, not .html routes: {path}')
               if not path:
                   source = Path('index.html')
                   expected = 'https://basepay.org.uk/'
