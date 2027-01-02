@@ -16,7 +16,8 @@
       nationalInsurance: 'https://www.gov.uk/national-insurance-rates-letters',
       isa: 'https://www.gov.uk/individual-savings-accounts',
       juniorIsa: 'https://www.gov.uk/junior-individual-savings-accounts',
-      lifetimeIsa: 'https://www.gov.uk/lifetime-isa'
+      lifetimeIsa: 'https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa',
+      firstTimeBuyerIsa: 'https://www.gov.uk/government/publications/first-time-buyer-isa-consultation/first-time-buyer-isa-consultation-government-response'
     }),
     limits: Object.freeze({
       maximumAnnualSalary: 10000000,
