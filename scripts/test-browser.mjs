@@ -214,6 +214,7 @@ try{
    const response=await page.goto(origin+'/basepay.md',{waitUntil:'domcontentloaded'});
    assert.ok(response&&response.ok(),'The static Markdown guide must load.');
    assert.ok((await page.locator('body').innerText()).includes('Simple budget'),'The static guide must include the no-JavaScript budget worksheet.');
+   await verifyLocalLinks(page,'basepay.md');
    await context.close();
   }finally{await browser.close();}
  }
