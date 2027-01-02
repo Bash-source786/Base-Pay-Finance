@@ -26,7 +26,7 @@ BasePay is an educational simulation. It does not connect to your bank, move rea
 
 The Daily Dilemma is a short, fictional money decision designed to prompt discussion. The interactive vote and current question require JavaScript and an internet connection. No real money is involved, and shared results are only shown when the response group is large enough to protect privacy.
 
-## Simple budget practice
+## Simple budget
 
 A simple budget starts by listing money coming in, regular costs, flexible spending and a savings goal. Use fictional amounts when practising:
 
