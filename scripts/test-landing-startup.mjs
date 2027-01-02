@@ -29,7 +29,7 @@ function makeHarness({ search = '', startBasePay } = {}) {
     textContent: 'Explore more money tools', disabled: false, dataset: {},
     setAttribute() {}, removeAttribute() {}
   };
-  const status = { textContent: '', setAttribute() {} };
+  const status = { textContent: '', setAttribute(name,value) { this[name]=value; } };
   const app = { classList: { contains: value => value === 'hide' ? appHidden : false } };
   const mode = { classList: { contains: value => value === 'hide' ? modeHidden : false } };
   const saves = { classList: { contains: value => value === 'hide' ? savesHidden : false } };
@@ -66,6 +66,8 @@ function makeHarness({ search = '', startBasePay } = {}) {
   assert.equal(h.context.state.mode, 'youth');
   assert.equal(h.button.disabled, false);
   assert.equal(h.status.textContent, '');
+  assert.equal(h.status.role, 'status');
+  assert.equal(h.status['aria-live'], 'polite');
 }
 
 // The budget shortcut must carry its destination into the simulator startup flow.
@@ -83,6 +85,18 @@ function makeHarness({ search = '', startBasePay } = {}) {
   assert.match(h.status.textContent, /try again/i);
   assert.equal(h.button.textContent, 'Try again →');
   assert.equal(h.button.disabled, false);
+}
+
+// An asynchronous startup rejection must be announced and leave a retryable CTA.
+{
+  const h = makeHarness();
+  h.setPromise(Promise.reject(new Error('synthetic startup failure')));
+  const result = await h.context.startBasePayForLanding('youth');
+  assert.equal(result, false);
+  assert.match(h.status.textContent, /could not start/i);
+  assert.equal(h.status.role, 'alert');
+  assert.equal(h.status['aria-live'], 'assertive');
+  assert.equal(h.button.textContent, 'Try again →');
 }
 
 // Duplicate activation is ignored while the first startup is still pending.
