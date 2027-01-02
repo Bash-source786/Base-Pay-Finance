@@ -26,7 +26,8 @@ try{
  const routes=['/','/about.html','/privacy.html','/terms.html','/accessibility.html','/parents.html','/teachers.html','/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/changelog.html','/contact.html'];
  const widths=[320,375,390,414,768,820,1024,1440];
  const violations=[];
- const page=await browser.newPage({viewport:{width:390,height:844}});
+ const browserContext=await browser.newContext({viewport:{width:390,height:844}});
+ const page=await browserContext.newPage();
  // Keep this test isolated: no third-party analytics, auth or external assets are contacted.
  await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  for(const route of routes){
@@ -44,7 +45,7 @@ try{
   }
  }
  assert.equal((await page.goto('http://127.0.0.1:4173/basepay.md',{waitUntil:'domcontentloaded'}))?.status(),200,'BasePay markdown route should load');
- await page.close();
+ await browserContext.close();
 
  const noJs=await browser.newPage();
  await noJs.setJavaScriptEnabled(false);
