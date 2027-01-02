@@ -1,5 +1,7 @@
 # BasePay
 
+BasePay is intended for people aged 13 and over. It is an educational simulation; no real money is involved.
+
 BasePay is a free, interactive UK financial education simulator. Practise real-life money decisions with simulated money and see what happens when you change a decision.
 
 ## What you can practise
