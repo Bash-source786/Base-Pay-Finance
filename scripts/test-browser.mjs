@@ -79,6 +79,7 @@ try{
    page.on('pageerror',error=>pageErrors.push(error.message));
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
    await page.waitForLoadState('load');
+   await verifyLocalLinks(page,name+' homepage');
    const performanceMetrics=await page.evaluate(()=>{
     const nav=performance.getEntriesByType('navigation')[0];
     const local=performance.getEntriesByType('resource').filter(entry=>new URL(entry.name).origin===location.origin);
