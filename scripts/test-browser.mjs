@@ -142,6 +142,8 @@ try{
     return {id:active?.id,insideHome:!!active?.closest('#tab-home'),insideApp:!!active?.closest('#app')};
    });
    assert.ok(focus.insideHome||focus.id==='app-main',name+' startup must move focus into the first app activity.');
+   await page.waitForSelector('#bp-daily-dilemma',{state:'visible',timeout:8000});
+   assert.ok(await page.locator('#bp-daily-dilemma').isVisible(),name+' must show the Daily Dilemma as an obvious first activity.');
    for(const width of widths){
     await page.setViewportSize({width,height:900});
     await noHorizontalOverflow(page,name+' simulator at '+width+'px');
