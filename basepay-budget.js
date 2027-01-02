@@ -153,7 +153,7 @@
             <div class="field"><label for="budget-expected">Expected take-home income (£)</label><input id="budget-expected" type="number" min="0" max="1000000" step="0.01"></div>
             <div class="field"><label for="budget-received">Income received so far (£)</label><input id="budget-received" type="number" min="0" max="1000000" step="0.01"></div>
           </div>
-          <div class="budget-totals" role="region" aria-label="Budget summary"></div>
+          <div class="budget-totals" role="region" aria-label="Budget summary" aria-live="polite" aria-atomic="true"></div>
           <h3>Spending and savings</h3>
           <p class="muted">Start with what you plan to spend. You can leave actual spending blank and fill it in as you go.</p>
           <div class="budget-rows"></div>
