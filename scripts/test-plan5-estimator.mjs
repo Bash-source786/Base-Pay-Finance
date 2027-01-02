@@ -67,13 +67,13 @@ assert.equal(parseMoney('0', 'amount', 10000000).valid, true, 'Zero is a valid b
 assert.equal(parseMoney('10000000', 'amount', 10000000).valid, true, 'The configured maximum is inclusive');
 assert.equal(parseMoney('10000000.01', 'amount', 10000000).valid, false, 'Values above the configured maximum are rejected');
 
-for (const [pay, age, apprentice, minimum] of [
+for (const [pay, age, apprentice, expectedMinimum] of [
   ['8.00','under18',false,8.00],['10.85','18to20',false,10.85],
   ['12.71','21plus',false,12.71],['8.00','under18',true,8.00]
 ]) {
   const result=minimum(pay,age,apprentice);
   assert.equal(result.valid,true);
-  assert.equal(result.minimum,minimum);
+  assert.equal(result.minimum,expectedMinimum);
 }
 for (const value of ['', '   ', '-1', 'NaN', 'Infinity', '10000.01', '£12.71', '1,000', '1e309']) {
   assert.equal(minimum(value,'21plus',false).valid,false,'Invalid minimum-wage input is rejected: '+JSON.stringify(value));
