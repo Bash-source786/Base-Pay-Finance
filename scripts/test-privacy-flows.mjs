@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const auth=readFileSync('basepay-auth.js','utf8');
+const dilemma=readFileSync('basepay-daily-dilemma.js','utf8');
+const contact=readFileSync('contact.html','utf8');
+assert.ok(auth.includes('Creating an account sends your email to Supabase'), 'Signup must disclose account data transmission before account creation.');
+assert.ok(auth.includes('Cloud account records are removed when the account is deleted'), 'Signup must disclose cloud-save retention.');
+assert.ok(auth.includes('local recovery copy may remain in this browser'), 'Signup must disclose local recovery-copy retention.');
+assert.ok(dilemma.includes('sent to Supabase') && dilemma.includes('no automatic expiry'), 'Daily Dilemma must disclose vote destination and retention.');
+assert.ok(dilemma.includes('For ages 13 and over') && dilemma.includes('no real money is involved'), 'Daily Dilemma must show age and simulated-money guidance.');
+assert.ok(contact.includes('BasePay is for people aged 13 and over') && contact.includes('parent or guardian'), 'Contact/support must include age-appropriate guidance.');
+assert.ok(contact.includes('Google Forms') && contact.includes('sent to Google') && contact.includes('until deleted'), 'Contact must disclose Google Forms data flow and retention.');
+console.log('Privacy-flow and age/safeguarding disclosure tests passed.');

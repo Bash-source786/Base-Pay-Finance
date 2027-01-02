@@ -169,6 +169,7 @@
             <button id="bp-password-toggle" class="btn ghost" type="button" aria-label="Show password" aria-controls="bp-auth-password" aria-pressed="false">Show</button></div>
           </div>
           <div id="bp-signup-consent" class="hide" aria-label="Account eligibility and terms">
+            <p class="bp-auth-caption">Creating an account sends your email to Supabase for sign-in and stores your simulator save files there so you can continue on other devices. Cloud account records are removed when the account is deleted; a local recovery copy may remain in this browser until its storage is cleared. Guest progress stays in this browser until you choose to save it to your account. Your real-life budget stays in this browser only.</p>
             <label class="bp-consent-check" for="bp-age-confirm">
               <input id="bp-age-confirm" type="checkbox" required>
               <span>I confirm that I am at least 13 years old.</span>
@@ -234,30 +235,43 @@
     $('bp-auth-reset').addEventListener('click', () => setMode(mode === 'reset' ? 'signin' : 'reset'));
     $('bp-auth-signout').addEventListener('click', signOut);
     $('bp-continue-guest').addEventListener('click', () => {
-      if (continueAsGuest()) trackAuth('guest_entered');
+      const startup = continueAsGuest();
+      if (startup && typeof startup.then === 'function') {
+        startup.then(result => { if (result === true) trackAuth('guest_entered'); }).catch(() => {});
+      } else if (startup) trackAuth('guest_entered');
     });
     return root;
   }
   let mode = 'signin';
   function continueAsGuest(requestedMode = 'youth') {
-    if (submitting || user || entering || mode === 'new-password') return;
-    if (guest) { allowAccess(); return; }
+    if (submitting || user || entering || mode === 'new-password') return false;
+    if (guest && window.basepaySimulatorActive) { allowAccess(); return true; }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
+    // If a previous start attempt failed, guest remains selected. Re-run the
+    // guest-load path on retry instead of treating that stale flag as success.
     const result = window.BasePayCloud.activateGuest(requestedMode);
-    window.basepayLoadGuestSave(result);
+    const startup = window.basepayLoadGuestSave(result);
+    if (startup && typeof startup.catch === 'function') startup.catch(() => {});
     updateButtons();
     allowAccess();
-    // startGame/resumeGame manages focus with preventScroll so the landing page never jumps.
-    return true;
+    return startup || true;
   }
   window.startBasePay = () => {
-    if (restoringSession || entering || user) return;
+    if (restoringSession || entering || user) {
+      return Promise.reject(new Error('Your account is still loading. Please wait a moment and try again.'));
+    }
     trackAuth('landing_start_clicked');
     const requestedMode = window.basepayRequestedMode === 'adult' ? 'adult' : 'youth';
     window.basepayRequestedMode = null;
-    if (continueAsGuest(requestedMode)) trackAuth('guest_entered');
+    const startup = continueAsGuest(requestedMode);
+    if (!startup) return Promise.reject(new Error('Guest Mode could not start. Please try again.'));
+    return Promise.resolve(startup).then(result => {
+      if (result !== true) throw new Error('The simulator did not finish starting. Please try again.');
+      trackAuth('guest_entered');
+      return true;
+    });
   };
   function setPasswordVisible(visible) {
     const input = $('bp-auth-password'), toggle = $('bp-password-toggle');

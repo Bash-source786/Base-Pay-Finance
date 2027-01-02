@@ -43,7 +43,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
-          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html']
+          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html','isa-guide.html']
           for page in pages:
               source = pathlib.Path(page).read_text()
               scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, re.I|re.S)
@@ -96,6 +96,12 @@ jobs:
               assert header in worker, f'Missing Worker security header: {header}'
           print('Cloudflare Workers static assets configuration, metadata route and security headers passed')
           PY
+      - name: Install browser audit dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright @axe-core/playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Run responsive, accessibility and startup browser tests
+        run: node scripts/test-browser-accessibility.mjs
       - name: Check HTML structure and local assets
         run: |
           python3 - <<'PY'
@@ -203,7 +209,7 @@ jobs:
           worker=Path('service-worker.js').read_text()
           for rule in ['overflow-x:clip','min-height:100dvh','max-height:calc(100dvh - 24px)','env(safe-area-inset-bottom)','@media(max-width:699px)','@media(max-width:360px)','@media(max-width:520px)']:
               assert rule in html, f'Missing interface safeguard: {rule}'
-          assert "const CACHE_NAME = 'basepay-shell-v31';" in worker, 'Offline shell cache must use the current version'
+          assert "const CACHE_NAME = 'basepay-shell-v32';" in worker, 'Offline shell cache must use the current version'
           assert "fetch(request, { cache: 'no-store' })" in worker, 'Navigation requests must bypass stale browser cache'
           assert "fetch(request, { cache: 'no-cache' })" in worker, 'Static assets must refresh before using offline cache'
           assert "Cache-Control: no-cache, no-store, must-revalidate" in Path('_headers').read_text(), 'App shell must not be cached as stale HTML'
@@ -220,7 +226,7 @@ jobs:
               assert stale_label not in html, f'Legacy landing copy remains: {stale_label}'
           for asset in ['/assets/penny.svg']:
               assert html.count(asset) >= 1 and asset in worker, f'Penny artwork is not consistently referenced: {asset}'
-          assert 'Explore more money tools' in html, 'Adult-mode CTA must use clear, welcoming wording'
+          assert 'More money tools (18+)' in html, 'Age-restricted tools CTA must use clear, welcoming wording'
           assert 'Explore 18+ features' not in html, 'Unwanted adult-mode CTA wording remains'
           assert 'Penny is here to help you practise everyday money decisions.' in html, 'Penny introduction copy must be current'
           assert '#landing .landing-summary li' in html and 'cursor:default' in html, 'Learning summaries must not look clickable'
@@ -249,6 +255,10 @@ jobs:
         run: node scripts/test-cloud-save-conflicts.mjs
       - name: Test teacher kit and local QR
         run: node scripts/test-teacher-kit.mjs
+      - name: Test homepage simulator startup
+        run: node scripts/test-landing-start.mjs
+      - name: Test privacy data flows and safeguarding disclosures
+        run: node scripts/test-privacy-flows.mjs
       - name: Test Home and completion UX
         run: node scripts/test-home-ux.mjs
       - name: Test progression grammar
