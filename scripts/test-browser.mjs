@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium, webkit } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+
+const origin='http://127.0.0.1:4173';
+const server=spawn('python3',['-m','http.server','4173','--directory','dist'],{stdio:'ignore'});
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function waitForServer(){
+ for(let i=0;i<40;i++){
+  try{const response=await fetch(origin);if(response.ok)return;}catch(_){}
+  await wait(250);
+ }
+ throw new Error('The local BasePay build did not start.');
+}
+async function blockUnneededThirdParties(page){
+ await page.route('https://vemddzmdagamlvbiorvq.supabase.co/**',route=>route.abort());
+ await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+ await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+}
+async function noHorizontalOverflow(page,label){
+ const dimensions=await page.evaluate(()=>({
+  viewport:document.documentElement.clientWidth,
+  document:document.documentElement.scrollWidth,
+  body:document.body.scrollWidth
+ }));
+ assert.ok(dimensions.document<=dimensions.viewport+1&&dimensions.body<=dimensions.viewport+1,
+  label+' has horizontal overflow: '+JSON.stringify(dimensions));
+}
+async function axeScan(page,label){
+ const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+ const blocking=result.violations.filter(item=>['serious','critical'].includes(item.impact));
+ if(result.violations.length)console.log(label+' axe findings: '+result.violations.map(v=>v.id+' ('+v.impact+')').join(', '));
+ assert.equal(blocking.length,0,label+' has serious/critical accessibility violations: '+blocking.map(v=>v.id).join(', '));
+}
+try{
+ await waitForServer();
+ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
+  const browser=await engine.launch({headless:true});
+  try{
+   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:name==='WebKit',hasTouch:name==='WebKit',serviceWorkers:'block'});
+   const page=await context.newPage();
+   await blockUnneededThirdParties(page);
+   const pageErrors=[];
+   page.on('pageerror',error=>pageErrors.push(error.message));
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   await page.waitForSelector('#bp-start');
+   await page.waitForTimeout(300);
+   const widths=[320,375,390,414,768,820,1024,1440];
+   for(const width of widths){
+    await page.setViewportSize({width,height:900});
+    await noHorizontalOverflow(page,name+' homepage at '+width+'px');
+   }
+   await page.setViewportSize({width:390,height:844});
+   const cta=page.getByRole('button',{name:/get started/i});
+   assert.equal(await cta.count(),1,name+' must expose one accessible primary CTA.');
+   const box=await cta.boundingBox();
+   assert.ok(box&&box.height>=44,name+' primary CTA must have a 44px touch target.');
+   await page.keyboard.press('Tab');
+   assert.ok(await page.evaluate(()=>document.activeElement?.classList.contains('skip-link')),name+' keyboard navigation must reach the skip link first.');
+   await axeScan(page,name+' homepage');
+   await cta.click();
+   await page.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:12000});
+   const focus=await page.evaluate(()=>{
+    const active=document.activeElement;
+    return {id:active?.id,insideHome:!!active?.closest('#tab-home'),insideApp:!!active?.closest('#app')};
+   });
+   assert.ok(focus.insideHome||focus.id==='app-main',name+' startup must move focus into the first app activity.');
+   await noHorizontalOverflow(page,name+' simulator at 390px');
+   await page.emulateMedia({reducedMotion:'reduce'});
+   const motion=await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior);
+   assert.equal(motion,'auto',name+' must respect reduced motion.');
+   assert.deepEqual(pageErrors,[],name+' must not throw uncaught page errors.');
+   await context.close();
+  }finally{await browser.close();}
+ }
+ // Budget shortcut must enter the Tools tab, not just return to Home.
+ {
+  const browser=await chromium.launch({headless:true});
+  try{
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+   const page=await context.newPage();await blockUnneededThirdParties(page);
+   await page.goto(origin+'/?tool=budget',{waitUntil:'domcontentloaded'});
+   await page.waitForTimeout(300);
+   await page.locator('#bp-start').click();
+   await page.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:12000});
+   const visible=await page.evaluate(()=>{
+    const panel=document.getElementById('tab-tools');
+    return !!panel&&getComputedStyle(panel).display!=='none'&&!panel.classList.contains('hide');
+   });
+   assert.ok(visible,'The budget shortcut must open the simulator Tools tab.');
+   await context.close();
+  }finally{await browser.close();}
+ }
+ // Daily Dilemma must have its own guest-first destination.
+ {
+  const browser=await chromium.launch({headless:true});
+  try{
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+   const page=await context.newPage();await blockUnneededThirdParties(page);
+   await page.goto(origin+'/?dilemma=today',{waitUntil:'domcontentloaded'});
+   await page.waitForSelector('#bp-dilemma-standalone',{timeout:10000});
+   assert.ok(await page.getByRole('heading',{name:'What would you do?'}).count());
+   await context.close();
+  }finally{await browser.close();}
+ }
+ // JavaScript-disabled visitors must still have useful static tools and guides.
+ {
+  const browser=await chromium.launch({headless:true});
+  try{
+   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844},serviceWorkers:'block'});
+   const page=await context.newPage();
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   assert.ok(await page.getByRole('heading',{name:'Explore BasePay without the simulator'}).isVisible());
+   for(const href of ['/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/basepay.md#simple-budget','/basepay.md#daily-dilemma']){
+    assert.ok(await page.locator('a[href="'+href+'"]').count(), 'Missing no-JavaScript fallback link '+href);
+   }
+   await context.close();
+  }finally{await browser.close();}
+ }
+ console.log('Browser checks passed: Chromium and WebKit, CTA focus, budget/Daily Dilemma routing, no-JavaScript fallback, reduced motion and responsive widths 320–1440px.');
+}finally{
+ server.kill('SIGTERM');
+}
