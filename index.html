@@ -4318,10 +4318,26 @@ async function startGame(mode){
  buildTabBar();
  switchTab('home');
  renderAll();
- const firstActivity = document.querySelector('#tab-home .tab-tutorial-start')
-  || document.querySelector('#tab-home button:not([disabled])')
-  || document.getElementById('app-main');
- firstActivity?.focus({preventScroll:true});
+ window.basepayPendingFirstActivityFocus=true;
+ document.getElementById('app-main')?.focus({preventScroll:true});
+ window.basepayFocusFirstActivity=()=>{
+  if(!window.basepayPendingFirstActivityFocus)return false;
+  const host=document.getElementById('bp-daily-dilemma');
+  const target=host?.querySelector('[data-choice]:not([disabled])')
+   || host?.querySelector('#bp-dilemma-title')
+   || document.getElementById('app-main');
+  if(!target)return false;
+  const active=document.activeElement;
+  if(active&&active!==document.body&&active.id!=='app-main'&&!active.closest?.('#tab-home')){
+   window.basepayPendingFirstActivityFocus=false;
+   return false;
+  }
+  window.basepayPendingFirstActivityFocus=false;
+  target.focus({preventScroll:true});
+  return true;
+ };
+ requestAnimationFrame(()=>window.basepayFocusFirstActivity?.());
+ setTimeout(()=>window.basepayFocusFirstActivity?.(),1200);
 }
 function resumeGame(saved){
  trackAnalytics('simulator_resumed');
