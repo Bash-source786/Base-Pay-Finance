@@ -874,14 +874,14 @@ img,svg,video,canvas,iframe{max-width:100%}
         <h1 id="landing-title">Make better money decisions.</h1>
         <p class="lead">Practise budgeting, saving and investing with BasePay’s free UK money simulations, including an interactive investment simulator. Explore freely. No real money involved.</p>
         <div class="landing-start requires-js">
-          <button class="btn primary" type="button" id="bp-start" onclick="startBasePayForLanding('youth')"><span data-start-label>Get started</span> <span aria-hidden="true">→</span></button>
-          <button class="btn ghost landing-adult-start" id="bp-start-adult" type="button" onclick="startBasePayForLanding('adult')"><span data-start-label>More money tools (18+)</span></button>
+          <button class="btn primary" type="button" id="bp-start" onclick="if(typeof startBasePayForLanding==='function'){startBasePayForLanding('youth')}else{document.getElementById('bp-start-error').hidden=false;document.getElementById('bp-start-error-message').textContent='The simulator could not load. Reload the page or use one of the standalone tools below.';}"><span data-start-label>Get started</span> <span aria-hidden="true">→</span></button>
+          <button class="btn ghost landing-adult-start" id="bp-start-adult" type="button" onclick="if(typeof startBasePayForLanding==='function'){startBasePayForLanding('adult')}else{document.getElementById('bp-start-error').hidden=false;document.getElementById('bp-start-error-message').textContent='The simulator could not load. Reload the page or use one of the standalone tools below.';}"><span data-start-label>More money tools (18+)</span></button>
         </div>
         <p class="landing-note">Start straight away. Sign in only if you want to save your progress.</p>
         <p id="bp-start-status" class="bp-start-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <div id="bp-start-error" class="bp-start-error" role="alert" hidden>
           <p id="bp-start-error-message">BasePay could not start. Check your connection and try again.</p>
-          <button class="btn primary" id="bp-start-retry" type="button" onclick="retryBasePayStart()">Try again</button>
+          <button class="btn primary" id="bp-start-retry" type="button" onclick="if(typeof retryBasePayStart==='function'){retryBasePayStart()}else{location.reload()}">Try again</button>
         </div>
         <noscript><p>The interactive simulator needs JavaScript. You can still use the standalone tools below, or <a href="basepay.md">read the BasePay guide</a>.</p></noscript>
       </div>
