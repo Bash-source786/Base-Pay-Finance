@@ -142,10 +142,10 @@ try{
    await axeScan(page,name+' simulator');
    const numericFields=await page.locator('#app input[type="number"]').evaluateAll(nodes=>nodes.map(input=>({
     id:input.id,min:input.getAttribute('min'),max:input.getAttribute('max'),step:input.getAttribute('step'),
-    described:input.getAttribute('aria-describedby'),bound:input.dataset.bpValidationBound
+    described:input.getAttribute('aria-describedby'),bound:input.dataset.bpValidationBound,labelled:!!(input.labels&&input.labels.length)||!!input.getAttribute('aria-label')||!!input.getAttribute('aria-labelledby')
    })));
    assert.ok(numericFields.length>0,name+' simulator must expose its numeric practice fields.');
-   assert.ok(numericFields.every(field=>field.id&&field.min!==null&&field.max!==null&&field.step!==null&&field.described&&field.bound==='true'),
+   assert.ok(numericFields.every(field=>field.id&&field.min!==null&&field.max!==null&&field.step!==null&&field.described&&field.bound==='true'&&field.labelled),
     name+' every simulator numeric input must have limits and an associated accessible error.');
    const firstNumericId=await page.locator('#app input[type="number"]:not(:disabled)').first().getAttribute('id');
    const invalidField=await page.evaluate(id=>{
