@@ -141,6 +141,12 @@ try{
    await page.evaluate(()=>{document.documentElement.dataset.theme='dark';});
    await axeScan(page,name+' homepage dark theme');
    await page.evaluate(()=>{document.documentElement.dataset.theme='light';});
+   await page.waitForTimeout(100);
+   const ctaState=await page.locator('#bp-start').evaluate(button=>({
+    disabled:button.disabled,color:getComputedStyle(button).color,background:getComputedStyle(button).backgroundColor,
+    opacity:getComputedStyle(button).opacity,parentOpacity:getComputedStyle(button.parentElement).opacity
+   }));
+   console.log(name+' CTA light-theme state: '+JSON.stringify(ctaState));
    await axeScan(page,name+' homepage light theme');
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:12000});
