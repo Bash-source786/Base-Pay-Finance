@@ -64,6 +64,7 @@ assert.ok(auth.includes('For people aged 13 and over.')&&auth.includes('I confir
 assert.ok(parents.includes('BasePay is intended for people aged 13 and over')&&contact.includes('BasePay is intended for people aged 13 and over'),'Parents and contact pages must show the 13+ age message.');
 assert.ok(dilemma.includes('For ages 13 and over')&&challenge.includes('For ages 13 and over'),'Standalone activities must show the 13+ age message.');
 assert.ok(index.includes('For ages 13 and over ·')&&read('basepay.md').includes('choose **Get started**'),'The simulator and static guide must use consistent age and startup wording.');
+assert.ok(index.includes('Privacy Notice</a> before saving progress'),'The save-progress flow must link to Privacy before the user saves.');
 assert.ok(dilemma.includes('basepay-global-footer')&&challenge.includes('basepay-global-footer'),'Standalone activities must retain legal footer links.');
 
 console.warn('Review note: the approved Privacy wording still says the teacher QR uses an external image service, but the current teacher kit generates it locally. Legal wording was deliberately left unchanged pending approval.');
