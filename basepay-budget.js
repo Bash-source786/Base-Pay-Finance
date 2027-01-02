@@ -197,7 +197,8 @@
       error.setAttribute('role', 'alert');
       error.hidden = true;
       input.setAttribute('aria-describedby', error.id);
-      input.after(error);
+      const label = input.closest('label');
+      if (label) label.after(error); else input.after(error);
       const validate = () => {
         const raw = input.value.trim();
         const valid = raw === '' || safeMoneyInput(raw) !== '';
