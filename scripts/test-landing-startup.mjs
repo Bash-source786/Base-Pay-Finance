@@ -9,6 +9,7 @@ for (const destination of ['/?dilemma=today','/payslip-checker.html','/plan5-est
   assert.ok(html.includes('href="' + destination + '"'), 'Missing first-time action destination: ' + destination);
 }
 assert.ok(html.includes('landing-nojs') && html.includes('/minimum-wage-checker.html'), 'The no-JavaScript fallback must link to standalone tools.');
+assert.ok(html.includes('window.addEventListener(\'error\'')&&html.includes('Reload BasePay')&&html.includes('typeof window.startBasePayForLanding!==\'function\''),'A startup script failure must show an accessible reload recovery.');
 const auth = readFileSync('basepay-auth.js', 'utf8');
 assert.ok(auth.includes('const result = window.BasePayCloud.activateGuest(requestedMode);') && auth.includes('return !!started;'), 'Guest retries must reload the save and return an explicit startup result.');
 
