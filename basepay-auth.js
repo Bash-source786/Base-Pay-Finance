@@ -234,7 +234,10 @@
     $('bp-auth-reset').addEventListener('click', () => setMode(mode === 'reset' ? 'signin' : 'reset'));
     $('bp-auth-signout').addEventListener('click', signOut);
     $('bp-continue-guest').addEventListener('click', () => {
-      if (continueAsGuest()) trackAuth('guest_entered');
+      const startup = continueAsGuest();
+      if (startup && typeof startup.then === 'function') {
+        startup.then(result => { if (result === true) trackAuth('guest_entered'); }).catch(() => {});
+      } else if (startup) trackAuth('guest_entered');
     });
     return root;
   }
@@ -263,9 +266,9 @@
     window.basepayRequestedMode = null;
     const startup = continueAsGuest(requestedMode);
     if (!startup) return Promise.reject(new Error('Guest Mode could not start. Please try again.'));
-    trackAuth('guest_entered');
     return Promise.resolve(startup).then(result => {
       if (result !== true) throw new Error('The simulator did not finish starting. Please try again.');
+      trackAuth('guest_entered');
       return true;
     });
   };
