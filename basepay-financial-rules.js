@@ -4,8 +4,8 @@
   'use strict';
   root.BASEPAY_FINANCIAL_RULES = Object.freeze({
     taxYear: '2026/27',
-    lastReviewed: '25 December 2026',
-    lastReviewedISO: '2026-12-25',
+    lastReviewed: '2 January 2027',
+    lastReviewedISO: '2027-01-02',
     sources: Object.freeze({
       studentLoans: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
       studentLoansPayroll: 'https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables',
