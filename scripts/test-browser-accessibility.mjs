@@ -23,7 +23,7 @@ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(4
 let browser;
 try{
  browser=await chromium.launch({headless:true});
- const routes=['/','/about.html','/privacy.html','/terms.html','/accessibility.html','/parents.html','/teachers.html','/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/changelog.html','/contact.html'];
+ const routes=['/','/?dilemma=today','/about.html','/privacy.html','/terms.html','/accessibility.html','/parents.html','/teachers.html','/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/changelog.html','/contact.html'];
  const widths=[320,375,390,414,768,820,1024,1440];
  const violations=[];
  const browserContext=await browser.newContext({viewport:{width:390,height:844}});
