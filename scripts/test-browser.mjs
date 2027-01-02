@@ -147,7 +147,7 @@ try{
    assert.ok(numericFields.length>0,name+' simulator must expose its numeric practice fields.');
    assert.ok(numericFields.every(field=>field.id&&field.min!==null&&field.max!==null&&field.step!==null&&field.described&&field.bound==='true'),
     name+' every simulator numeric input must have limits and an associated accessible error.');
-   const firstNumericId=numericFields[0].id;
+   const firstNumericId=await page.locator('#app input[type="number"]:not(:disabled)').first().getAttribute('id');
    const invalidField=await page.evaluate(id=>{
     const input=document.getElementById(id),min=Number(input.min);
     input.value=String(min-1);
