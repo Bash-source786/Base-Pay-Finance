@@ -5,26 +5,34 @@
 <title>Plan 5 Student Loan Calculator | BasePay</title>
 <meta name="description" content="Estimate UK Plan 5 student loan repayments for 2026/27, with the announced April 2027 threshold shown separately."><meta property="og:type" content="website"><meta property="og:title" content="Plan 5 Student Loan Calculator | BasePay"><meta property="og:description" content="Estimate Plan 5 repayments using the current 2026/27 threshold, with the announced 2027 change clearly separated."><meta property="og:url" content="https://basepay.org.uk/plan5-estimator"><meta property="og:image" content="https://basepay.org.uk/assets/basepay-social.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Plan 5 Student Loan Calculator | BasePay"><meta name="twitter:description" content="A clear UK Plan 5 repayment estimate with dated thresholds and official sources."><meta name="twitter:image" content="https://basepay.org.uk/assets/basepay-social.png">
 <link rel="canonical" href="https://basepay.org.uk/plan5-estimator">
-<script src="/basepay-financial-rules.js"></script><script src="/basepay-calculators.js"></script>
+<script defer src="/basepay-financial-rules.js"></script><script defer src="/basepay-calculators.js"></script><script>
+window.addEventListener('error',event=>{
+ const source=event.target?.src||event.filename||'';
+ if(source.includes('basepay-financial-rules.js')||source.includes('basepay-calculators.js')||source.endsWith(location.pathname)){
+  const show=()=>{const panel=document.getElementById('calculator-startup-error');if(panel)panel.hidden=false;};
+  if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',show,{once:true});else show();
+ }
+},true);
+</script>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#18231f;font:16px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px}a{color:#075c3d;text-decoration-thickness:1px;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #075c3d;outline-offset:3px}header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px}h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}p{color:#3f4d45}.panel{background:#fff;border:1px solid #d7dfd9;border-radius:16px;padding:20px;margin:18px 0}.field{display:grid;gap:7px;margin:14px 0}label{font-weight:700;font-size:14px}input{font:inherit;padding:12px;border:1px solid #87958c;border-radius:9px;width:100%;min-height:48px;color:#18231f;background:#fff}input[aria-invalid=true]{border:2px solid #a51d2d}.result{font-size:clamp(30px,6vw,42px);font-weight:800;letter-spacing:-.04em;color:#124d36}.muted{font-size:13px;color:#4d5b53}.error{color:#9b1c2c;font-weight:650;margin:10px 0}.notice{border-left:4px solid #176d4c;padding:10px 14px;background:#edf5ef}.button{display:inline-block;background:#075c3d;color:#fff;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:700;border:0;min-height:44px;cursor:pointer}.button.secondary{background:#e8eee9;color:#18372a}details{border-top:1px solid #d7dfd9;margin-top:16px;padding-top:12px}summary{font-weight:700;cursor:pointer;padding:8px 0}footer{margin-top:26px;font-size:14px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}@media(forced-colors:active){input,.panel{border:1px solid CanvasText}.button{border:1px solid ButtonText}}
 </style>
 </head>
-<body><main>
+<body><main><div id="calculator-startup-error" class="error" role="alert" hidden>The Plan 5 estimator could not load. No estimate has been calculated. Reload the page or use the <a href="https://www.gov.uk/repaying-your-student-loan/what-you-pay">official student loan guidance</a>.</div><noscript><p class="error">JavaScript is required for the interactive estimate. For 2026/27, Plan 5 repayments are 9% of earnings above £25,000 a year (about £2,083.33 a month). See <a href="https://www.gov.uk/repaying-your-student-loan/what-you-pay">GOV.UK student loan repayment guidance</a>.</p></noscript>
 <header><a href="/">← BasePay</a><strong>BASEPAY · FREE TOOLS</strong></header>
 <p class="muted">UK STUDENT FINANCE · <span id="tax-year">2026/27</span></p>
 <h1>Plan 5 repayment estimator</h1>
 <p>Enter an annual gross salary to estimate the Plan 5 student-loan repayment. This tool uses the published threshold and explains how its estimate differs from an actual payroll deduction.</p>
 <section class="panel" aria-labelledby="calculator-title">
 <h2 id="calculator-title">Your estimate</h2>
-<form id="calculator-form" novalidate>
+<form id="calculator-form" novalidate onsubmit="if(!window.BasePayCalculators){document.getElementById('calculator-startup-error').hidden=false;return false;}">
 <div class="field"><label for="salary">Annual gross salary (£)</label><input id="salary" name="salary" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" value="30000" required aria-describedby="salary-help salary-error"><span id="salary-help" class="muted">Use numbers only from £0 to £10,000,000, with up to two decimal places. Do not include £ signs or commas.</span><p id="salary-error" class="error" role="alert" hidden></p></div>
 <button class="button" type="submit">Calculate repayment</button> <button class="button secondary" id="clear-salary" type="button">Clear salary</button>
 </form>
 <div id="results" aria-live="polite" aria-atomic="true">
-<p class="muted">Estimated monthly payroll deduction</p><output class="result" id="monthly">£37</output>
-<p id="annual" class="muted">Annual amount before payroll rounding: £450.00.</p>
-<p id="basis" class="muted">Based on £30,000 annual gross salary.</p>
+<p class="muted">Estimated monthly payroll deduction</p><output class="result" id="monthly">—</output>
+<p id="annual" class="muted">Enter a salary and select Calculate to see the annual estimate.</p>
+<p id="basis" class="muted">No estimate calculated yet.</p>
 </div>
 <p class="notice"><strong>Educational estimate only, not financial advice.</strong> Your actual deduction can differ because payroll applies the rules to each pay period and rounds deductions. Check your payslip and Student Loans Company account.</p>
 <p class="muted" id="next-year-threshold" role="note">From 6 April 2027, the Plan 5 annual repayment threshold is £26,025. The current 2026/27 threshold of £25,000 applies until 5 April 2027.</p>
