@@ -27,6 +27,15 @@ async function noHorizontalOverflow(page,label){
  assert.ok(dimensions.document<=dimensions.viewport+1&&dimensions.body<=dimensions.viewport+1,
   label+' has horizontal overflow: '+JSON.stringify(dimensions));
 }
+async function noLandingOverlap(page,label){
+ const result=await page.evaluate(()=>{
+  const start=document.getElementById('bp-start'),quick=document.querySelector('.landing-quick-start');
+  if(!start||!quick||quick.getBoundingClientRect().width===0)return {checked:false};
+  const a=start.getBoundingClientRect(),b=quick.getBoundingClientRect();
+  return {checked:true,overlap:a.bottom>b.top+1};
+ });
+ if(result.checked)assert.equal(result.overlap,false,label+' has an overlapping hero CTA and first-action section.');
+}
 async function axeScan(page,label){
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
  const blocking=result.violations.filter(item=>['serious','critical'].includes(item.impact));
@@ -53,6 +62,7 @@ try{
    for(const width of widths){
     await page.setViewportSize({width,height:900});
     await noHorizontalOverflow(page,name+' homepage at '+width+'px');
+    await noLandingOverlap(page,name+' homepage at '+width+'px');
    }
    await page.setViewportSize({width:390,height:844});
    const cta=page.getByRole('button',{name:/get started/i});
@@ -138,6 +148,18 @@ try{
    await page.goto(origin+'/?dilemma=today',{waitUntil:'domcontentloaded'});
    await page.waitForSelector('#bp-dilemma-standalone',{timeout:10000});
    assert.ok(await page.getByRole('heading',{name:'What would you do?'}).count());
+   await context.close();
+  }finally{await browser.close();}
+ }
+ // The static Markdown fallback must also be served by the built site.
+ {
+  const browser=await chromium.launch({headless:true});
+  try{
+   const context=await browser.newContext({serviceWorkers:'block'});
+   const page=await context.newPage();
+   const response=await page.goto(origin+'/basepay.md',{waitUntil:'domcontentloaded'});
+   assert.ok(response&&response.ok(),'The static Markdown guide must load.');
+   assert.ok((await page.locator('body').innerText()).includes('Simple budget'),'The static guide must include the no-JavaScript budget worksheet.');
    await context.close();
   }finally{await browser.close();}
  }
