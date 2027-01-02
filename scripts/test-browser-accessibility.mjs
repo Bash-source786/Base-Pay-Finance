@@ -28,7 +28,7 @@ try{
  const violations=[];
  const page=await browser.newPage({viewport:{width:390,height:844}});
  // Keep this test isolated: no third-party analytics, auth or external assets are contacted.
- await page.route(/^https?:\\/\\/(?!127\\.0\\.0\\.1)/,route=>route.abort());
+ await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  for(const route of routes){
   const response=await page.goto('http://127.0.0.1:4173'+route,{waitUntil:'domcontentloaded'});
   assert.equal(response?.status(),200,'Route should load: '+route);
@@ -54,7 +54,7 @@ try{
  await noJs.close();
 
  const success=await browser.newPage();
- await success.route(/^https?:\\/\\/(?!127\\.0\\.0\\.1)/,route=>route.abort());
+ await success.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await success.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await success.waitForFunction(()=>typeof window.startBasePay==='function'&&typeof window.BasePayCloud?.activateGuest==='function',{timeout:10000});
  await success.locator('#bp-start').click();
@@ -63,7 +63,7 @@ try{
  await success.close();
 
  const failure=await browser.newPage();
- await failure.route(/^https?:\\/\\/(?!127\\.0\\.0\\.1)/,route=>route.abort());
+ await failure.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await failure.route('**/basepay-cloud.js',route=>route.abort());
  await failure.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await failure.locator('#bp-start').click();
