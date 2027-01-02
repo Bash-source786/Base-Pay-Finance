@@ -240,24 +240,34 @@
   }
   let mode = 'signin';
   function continueAsGuest(requestedMode = 'youth') {
-    if (submitting || user || entering || mode === 'new-password') return;
-    if (guest) { allowAccess(); return; }
+    if (submitting || user || entering || mode === 'new-password') return false;
+    if (guest) { allowAccess(); return true; }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
     const result = window.BasePayCloud.activateGuest(requestedMode);
-    window.basepayLoadGuestSave(result);
+    const startup = window.basepayLoadGuestSave(result);
+    // The landing CTA awaits this promise; other guest-entry surfaces still receive
+    // an explicit in-page error rather than an unhandled rejection.
+    if (startup && typeof startup.catch === 'function') startup.catch(() => {});
     updateButtons();
     allowAccess();
-    // startGame/resumeGame manages focus with preventScroll so the landing page never jumps.
-    return true;
+    return startup || true;
   }
   window.startBasePay = () => {
-    if (restoringSession || entering || user) return;
+    if (restoringSession || entering || user) {
+      return Promise.reject(new Error('Your account is still loading. Please wait a moment and try again.'));
+    }
     trackAuth('landing_start_clicked');
     const requestedMode = window.basepayRequestedMode === 'adult' ? 'adult' : 'youth';
     window.basepayRequestedMode = null;
-    if (continueAsGuest(requestedMode)) trackAuth('guest_entered');
+    const startup = continueAsGuest(requestedMode);
+    if (!startup) return Promise.reject(new Error('Guest Mode could not start. Please try again.'));
+    trackAuth('guest_entered');
+    return Promise.resolve(startup).then(result => {
+      if (result !== true) throw new Error('The simulator did not finish starting. Please try again.');
+      return true;
+    });
   };
   function setPasswordVisible(visible) {
     const input = $('bp-auth-password'), toggle = $('bp-password-toggle');
