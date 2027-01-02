@@ -863,6 +863,33 @@ img,svg,video,canvas,iframe{max-width:100%}
 <link rel="alternate" type="text/markdown" href="basepay.md">
 <noscript><style>.requires-js{display:none}</style></noscript>
 <script src="/basepay-financial-rules.js"></script>
+<script>
+(function(){
+ let bootError=false;
+ function showBootError(){
+  const status=document.getElementById('bp-start-status');
+  const button=document.getElementById('bp-start');
+  if(!status||!button)return;
+  status.textContent='BasePay could not load. Reload the page to try again.';
+  status.setAttribute('role','alert');
+  status.setAttribute('aria-live','assertive');
+  button.textContent='Reload BasePay';
+  button.disabled=false;
+  button.removeAttribute('onclick');
+  button.addEventListener('click',()=>window.location.reload(),{once:true});
+ }
+ window.addEventListener('error',event=>{
+  if(event.target===window&&window.basepayStartupAttempted&&!window.basepayStarted){
+   bootError=true;
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showBootError,{once:true});
+   else showBootError();
+  }
+ },true);
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(bootError||typeof window.startBasePayForLanding!=='function')showBootError();
+ },{once:true});
+})();
+</script>
 </head>
 <body>
 <a class="skip-link" href="#landing-main" onclick="skipToMain(event)">Skip to main content</a>
@@ -4212,6 +4239,7 @@ let landingStartPromise = null;
 let landingStartMode = 'youth';
 let landingStartBusy = false;
 async function startBasePayForLanding(mode){
+ window.basepayStartupAttempted = true;
  if(landingStartBusy) return false;
  landingStartBusy = true;
  const button = mode === 'adult' ? document.querySelector('.landing-adult-start') : document.getElementById('bp-start');
@@ -4250,8 +4278,10 @@ async function startBasePayForLanding(mode){
   opened = appVisible;
   if(!opened) throw new Error('The simulator did not open.');
   if(status){status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='';}
+  window.basepayStarted = true;
   return true;
  } catch(error) {
+  window.basepayStarted = false;
   landingDestination = null;
   if(status){status.setAttribute('role','alert');status.setAttribute('aria-live','assertive');status.textContent='BasePay could not start. Check your connection and try again.';}
   if(button) button.textContent = 'Try again →';
