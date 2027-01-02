@@ -47,18 +47,18 @@ try{
  assert.equal((await page.goto('http://127.0.0.1:4173/basepay.md',{waitUntil:'domcontentloaded'}))?.status(),200,'BasePay markdown route should load');
  await browserContext.close();
 
- const noJs=await browser.newPage();
- await noJs.setJavaScriptEnabled(false);
+ const noJsContext=await browser.newContext({javaScriptEnabled:false});
+ const noJs=await noJsContext.newPage();
  await noJs.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  assert.ok(await noJs.locator('.landing-quick-start a[href="/payslip-checker.html"]').count(),'No-JS visitor must see standalone tools');
  assert.ok(await noJs.locator('noscript').count(),'No-JS visitor must receive a useful fallback');
- await noJs.close();
+ await noJsContext.close();
 
- const noJsCalculator=await browser.newPage();
- await noJsCalculator.setJavaScriptEnabled(false);
+ const noJsCalculatorContext=await browser.newContext({javaScriptEnabled:false});
+ const noJsCalculator=await noJsCalculatorContext.newPage();
  await noJsCalculator.goto('http://127.0.0.1:4173/plan5-estimator.html',{waitUntil:'domcontentloaded'});
  assert.ok((await noJsCalculator.locator('noscript').innerText()).includes('£25,000'),'Plan 5 must provide a useful static no-JavaScript explanation');
- await noJsCalculator.close();
+ await noJsCalculatorContext.close();
 
  const calculatorFailure=await browser.newPage();
  await calculatorFailure.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
