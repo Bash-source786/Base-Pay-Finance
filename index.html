@@ -4328,7 +4328,7 @@ async function startGame(mode){
    || document.getElementById('app-main');
   if(!target)return false;
   const active=document.activeElement;
-  if(active&&active!==document.body&&active.id!=='app-main'&&!active.closest?.('#tab-home')){
+  if(active&&active!==document.body&&active.id!=='app-main'&&active.id!=='tab-home'){
    window.basepayPendingFirstActivityFocus=false;
    return false;
   }
