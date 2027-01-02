@@ -13,7 +13,7 @@ BasePay is a free, interactive UK financial education simulator. Practise real-l
 
 ## How to start
 
-Open [BasePay](https://basepay.org.uk/) and choose **Start free**. Choose Youth Mode for pocket money, saving and a Junior ISA, or Adult Mode for topics including pay, credit, pensions, investing and mortgages.
+Open [BasePay](https://basepay.org.uk/) and choose **Get started**. Select the money topics that match what you want to practise, from pocket money, saving and Junior ISAs to pay, credit, pensions, investing and mortgages.
 
 Guest progress stays in the current browser. Sign in with email to keep progress across devices and use three save files.
 
