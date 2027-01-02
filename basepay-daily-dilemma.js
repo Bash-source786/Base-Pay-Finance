@@ -51,7 +51,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     const resultView=readOnly||hasChoice||reset;
     return `<section class="card bp-dilemma" aria-labelledby="bp-dilemma-title">
       <div class="card-row"><span class="section-kicker">${dateText}</span><span class="badge cyan">${today}</span></div>
-      <h3 id="bp-dilemma-title" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
+      <h3 id="bp-dilemma-title" tabindex="-1" style="font-size:18px;margin:9px 0 7px;">The Daily Dilemma</h3>
       <p class="muted" style="font-size:13px;line-height:1.55;">${item.q}</p>${isCurrentDilemma&&pickedByFriend!==null&&[0,1].includes(Number(pickedByFriend))?`<p class="faint">Your friend picked ${Number(pickedByFriend)===0?item.a:item.b} — your turn.</p>`:""}
       ${!resultView?`<div class="bp-dilemma-choices"><button class="btn" type="button" data-choice="0">${item.a}</button><button class="btn" type="button" data-choice="1">${item.b}</button></div>`:`
         <div class="bp-dilemma-result" role="status">
@@ -243,6 +243,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
       if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}
       host.innerHTML=cardMarkup();
       bind();
+      window.basepayFocusFirstActivity?.();
     }).finally(()=>{homeLoadInFlight=false;ensureHomeDilemma();});
   }
   const homeObserver=new MutationObserver(ensureHomeDilemma);
