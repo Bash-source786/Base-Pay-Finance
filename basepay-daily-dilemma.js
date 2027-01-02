@@ -61,7 +61,8 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
           ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':reset?'Your vote was cleared by Reset. You can vote again tomorrow.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser.'}</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">For ages 13 and over. Fictional choices only; no real money is involved. ${readOnly?'This archived dilemma is read-only.':reset?'Your vote was cleared by Reset. You can vote again tomorrow.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test.'}</p>
+      <details class="bp-dilemma-privacy"><summary>How your vote is used</summary><p class="faint">When you vote, the dilemma date, your choice and a random guest ID are sent to Supabase. BasePay uses them to prevent repeat votes and calculate the anonymous daily split. Your name, email, account save and simulated balances are not sent. Individual vote rows currently have no automatic expiry; aggregate totals are retained for archived dilemmas.</p></details>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${readOnly?activeDate:yesterday}">${readOnly?'Play today’s dilemma':'Yesterday’s dilemma'}</a></p></section>`;
   }
   async function loadResults(){
