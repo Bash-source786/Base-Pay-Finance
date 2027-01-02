@@ -11,8 +11,8 @@
 <section class="panel">
 <div class="field"><label for="age">Age group</label><select id="age"><option value="under18">Under 18 (after school-leaving age)</option><option value="18to20">18–20</option><option value="21plus">21+</option></select></div>
 <div class="field"><label for="apprentice">Does the apprentice rate apply to you?</label><select id="apprentice"><option value="no">No</option><option value="yes">Yes</option></select></div>
-<div class="field"><label for="rate">Your hourly pay (£)</label><input id="rate" type="number" inputmode="decimal" min="0" max="10000" step="0.01" value="10" required aria-describedby="rate-error"><p id="rate-error" class="error" role="alert" hidden></p></div>
-<div id="results" aria-live="polite" aria-atomic="true"><p class="muted">Minimum hourly rate</p><output class="result" id="minimum">£8.00/hour</output><p id="result">The entered hourly rate is above the rate shown.</p></div>
+<div class="field"><label for="rate">Your hourly pay (£)</label><input id="rate" type="number" inputmode="decimal" min="0" max="10000" step="0.01" placeholder="e.g. 12.71" required aria-describedby="rate-help rate-error"><span id="rate-help" class="muted">Use digits and an optional decimal point, up to two decimal places. Do not include commas or a £ sign.</span><p id="rate-error" class="error" role="alert" hidden></p><button id="reset-wage" type="button" class="btn">Clear hourly pay</button></div>
+<div id="results" aria-live="polite" aria-atomic="true"><p class="muted">Minimum hourly rate</p><output class="result" id="minimum">—</output><p id="result">Enter hourly pay to compare it with the selected rate.</p></div>
 <p class="notice"><strong>Learning checker only, not legal advice.</strong> Eligibility depends on age, apprenticeship status, whether you have reached school-leaving age and other rules.</p>
 <details><summary>Details: rates and assumptions</summary>
 <p>Current rates shown: <span id="current-period">April 2026 onwards</span>. Announced future rates: <span id="next-period">April 2027</span>.</p><ul id="rate-details"></ul>
@@ -31,14 +31,24 @@
  document.getElementById('source-link').href=rules.sources.minimumWage;
  const current=rules.minimumWage.current,next=rules.minimumWage.announced;
  document.getElementById('rate-details').innerHTML='<li>Under 18: '+money(current.under18)+'/hour; announced next rate '+money(next.under18)+'/hour.</li><li>Age 18–20: '+money(current.age18to20)+'/hour; announced next rate '+money(next.age18to20)+'/hour.</li><li>Age 21+: '+money(current.age21plus)+'/hour; announced next rate '+money(next.age21plus)+'/hour.</li><li>Apprentice rate where eligible: '+money(current.apprentice)+'/hour; announced next rate '+money(next.apprentice)+'/hour.</li>';
+ let attempted=false;
  function update(){
+  if(!attempted&&!rate.value.trim())return;
   const result=calc(rate.value,age.value,apprentice.value==='yes');
   if(!result.valid){error.textContent=result.error;error.hidden=false;rate.setAttribute('aria-invalid','true');document.getElementById('minimum').textContent='—';document.getElementById('result').textContent='Correct the hourly pay input to see a comparison.';return;}
   error.hidden=true;error.textContent='';rate.removeAttribute('aria-invalid');
   document.getElementById('minimum').textContent=money(result.minimum)+'/hour';
   document.getElementById('result').textContent=result.meetsRate?'The entered hourly rate is at or above the rate shown.':'The entered hourly rate is below the rate shown. Check your eligibility and seek appropriate advice if concerned.';
  }
- [age,apprentice,rate].forEach(el=>el.addEventListener('change',update));rate.addEventListener('input',update);update();
+ [age,apprentice].forEach(el=>el.addEventListener('change',update));
+ rate.addEventListener('input',()=>{attempted=true;update();});
+ document.getElementById('reset-wage').addEventListener('click',()=>{
+  age.value='under18';apprentice.value='no';rate.value='';attempted=false;
+  error.textContent='';error.hidden=true;rate.removeAttribute('aria-invalid');
+  document.getElementById('minimum').textContent='—';
+  document.getElementById('result').textContent='Enter hourly pay to compare it with the selected rate.';
+  rate.focus();
+ });
 })();
 </script> <script src="/penny.js" defer></script>
 </body></html>
