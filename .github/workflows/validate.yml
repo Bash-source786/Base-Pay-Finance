@@ -138,6 +138,7 @@ jobs:
           locations = [node.text for node in root.findall('s:url/s:loc', ns)]
           if not locations or len(locations) != len(set(locations)):
               raise SystemExit('Sitemap is empty or contains duplicate URLs')
+          # Sitemap entries must match the clean canonical routes used by the live site.
           for url in locations:
               path = url.removeprefix('https://basepay.org.uk/').split('?', 1)[0].strip('/')
               if path.endswith('.html'):
