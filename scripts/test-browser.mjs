@@ -163,6 +163,17 @@ try{
    }
    await page.setViewportSize({width:390,height:844});
    await axeScan(page,name+' simulator');
+   const simulatorTabs=await page.locator('#app .tabbtn').evaluateAll(nodes=>nodes.map((node,index)=>({index,label:node.innerText.trim()})));
+   for(const tab of simulatorTabs){
+    const tabButton=page.locator('#app .tabbtn').nth(tab.index);
+    if(await tabButton.isEnabled()){
+     await tabButton.click();
+     await page.waitForTimeout(80);
+     await noHorizontalOverflow(page,name+' simulator '+tab.label);
+     await axeScan(page,name+' simulator '+tab.label);
+    }
+   }
+   if(simulatorTabs.length)await page.locator('#app .tabbtn').first().click();
    const numericFields=await page.locator('#app input[type="number"]').evaluateAll(nodes=>nodes.map(input=>({
     id:input.id,min:input.getAttribute('min'),max:input.getAttribute('max'),step:input.getAttribute('step'),
     described:input.getAttribute('aria-describedby'),bound:input.dataset.bpValidationBound,labelled:!!(input.labels&&input.labels.length)||!!input.getAttribute('aria-label')||!!input.getAttribute('aria-labelledby')
