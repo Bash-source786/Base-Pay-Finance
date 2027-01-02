@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const root=resolve('dist');
@@ -158,7 +158,34 @@ try{
   process.stderr.write(JSON.stringify(violations,null,2)+'\\n');
   throw new Error('axe-core found '+violations.length+' WCAG violation group(s).');
  }
- console.log('Browser audit passed: all requested routes, eight responsive widths, axe-core WCAG 2.2 AA scans, no-JS fallback, and simulator startup success/failure.');
+
+ // WebKit is a Safari-engine compatibility smoke test; it is not a native iOS Safari or VoiceOver test.
+ const webkitBrowser=await webkit.launch({headless:true});
+ try{
+  const webkitContext=await webkitBrowser.newContext({viewport:{width:390,height:844},hasTouch:true});
+  const webkitPage=await webkitContext.newPage();
+  await webkitPage.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+  for(const route of routes){
+   const response=await webkitPage.goto('http://127.0.0.1:4173'+route,{waitUntil:'domcontentloaded'});
+   assert.equal(response?.status(),200,'WebKit route should load: '+route);
+   for(const width of [320,390,768,1440]){
+    await webkitPage.setViewportSize({width,height:900});
+    const dimensions=await webkitPage.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+    assert.ok(dimensions.scroll<=dimensions.client+1,'WebKit horizontal overflow at '+width+'px on '+route+': '+JSON.stringify(dimensions));
+   }
+  }
+  assert.equal((await webkitPage.goto('http://127.0.0.1:4173/basepay.md',{waitUntil:'domcontentloaded'}))?.status(),200,'WebKit BasePay markdown route should load');
+  await webkitPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await webkitPage.waitForFunction(()=>typeof window.startBasePay==='function'&&typeof window.BasePayCloud?.activateGuest==='function',{timeout:10000});
+  await webkitPage.locator('#bp-start').focus();
+  await webkitPage.keyboard.press('Enter');
+  await webkitPage.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:10000});
+  assert.equal(await webkitPage.evaluate(()=>document.activeElement?.classList.contains('tab-tutorial-start')),true,'WebKit keyboard startup must focus the first activity');
+  await webkitContext.close();
+ }finally{
+  await webkitBrowser.close();
+ }
+ console.log('Browser audit passed: all requested routes, Chromium and WebKit responsive checks, axe-core WCAG 2.2 AA scans, no-JS fallback, and simulator startup success/failure.');
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
