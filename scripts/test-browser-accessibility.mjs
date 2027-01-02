@@ -109,7 +109,7 @@ try{
 
  const failure=await browser.newPage();
  await failure.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
- await failure.route('**/basepay-cloud.js',route=>route.abort());
+ await failure.route('**/basepay-cloud.js*',route=>route.abort());
  await failure.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await failure.locator('#bp-start').click();
  await failure.locator('#bp-start-error').waitFor({state:'visible',timeout:5000});
