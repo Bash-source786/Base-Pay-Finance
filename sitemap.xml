@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://basepay.org.uk/</loc></url>
-  <url><loc>https://basepay.org.uk/terms</loc></url>
-  <url><loc>https://basepay.org.uk/privacy</loc></url>
-  <url><loc>https://basepay.org.uk/accessibility</loc></url>
-  <url><loc>https://basepay.org.uk/payslip-checker</loc></url>
-  <url><loc>https://basepay.org.uk/plan5-estimator</loc></url>
-  <url><loc>https://basepay.org.uk/minimum-wage-checker</loc></url>
-  <url><loc>https://basepay.org.uk/isa-guide</loc></url>
+  <url><loc>https://basepay.org.uk/about.html</loc></url>
+  <url><loc>https://basepay.org.uk/about-calculations.html</loc></url>
+  <url><loc>https://basepay.org.uk/isa-guide.html</loc></url>
+  <url><loc>https://basepay.org.uk/payslip-checker.html</loc></url>
+  <url><loc>https://basepay.org.uk/minimum-wage-checker.html</loc></url>
+  <url><loc>https://basepay.org.uk/plan5-estimator.html</loc></url>
+  <url><loc>https://basepay.org.uk/parents.html</loc></url>
+  <url><loc>https://basepay.org.uk/teachers.html</loc></url>
+  <url><loc>https://basepay.org.uk/contact.html</loc></url>
+  <url><loc>https://basepay.org.uk/changelog.html</loc></url>
+  <url><loc>https://basepay.org.uk/accessibility.html</loc></url>
+  <url><loc>https://basepay.org.uk/privacy.html</loc></url>
+  <url><loc>https://basepay.org.uk/terms.html</loc></url>
 </urlset>
