@@ -1,2 +1,6 @@
+# Explicit legacy URL redirects for Google and visitors.
+/about /about.html 301
+/guides /basepay.md 301
+
 # Cloudflare Workers Static Assets handles clean .html URLs automatically.
-# Retired routes remain 404 unless a verified replacement exists.
+# Retired routes without an equivalent replacement remain genuine 404s.
