@@ -31,4 +31,15 @@ assert.ok(payslip.includes('Clear all figures'),'Payslip tool needs a clear acti
 assert.ok(plan.includes('reset-salary')&&plan.includes('Correct the salary above'),'Plan 5 must clear stale invalid results and allow reset.');
 assert.ok(wage.includes('rate-help')&&wage.includes('reset-wage'),'Minimum wage must explain input format and allow reset.');
 assert.ok(isa.includes('BASEPAY_FINANCIAL_RULES')&&isa.includes('junior-isa-allowance')&&isa.includes('lifetime-isa-allowance'),'ISA allowances must use shared configuration.');
+const rules=context.window.BASEPAY_FINANCIAL_RULES;
+const displayed=id=>Number(isa.match(new RegExp('<span id="'+id+'">([^<]+)</span>'))?.[1]?.replace(/,/g,''));
+assert.equal(displayed('adult-isa-allowance'),rules.isaAllowances.adult);
+assert.equal(displayed('junior-isa-allowance'),rules.isaAllowances.junior);
+assert.equal(displayed('lifetime-isa-allowance'),rules.isaAllowances.lifetime);
+assert.equal(displayed('ftb-isa-annual'),rules.firstTimeBuyerIsa2029.annualContribution);
+assert.equal(displayed('ftb-isa-bonus'),rules.firstTimeBuyerIsa2029.bonusPercent);
+assert.equal(displayed('ftb-isa-cap'),rules.firstTimeBuyerIsa2029.propertyCap);
+assert.equal(displayed('ftb-isa-max'),rules.firstTimeBuyerIsa2029.maximumBonus);
+assert.ok(isa.includes('Last reviewed:')&&isa.includes('id="isa-reviewed-date"'),'ISA guide must show its review date.');
+
 console.log('Standalone calculator validation, field associations, reset and ISA configuration tests passed.');
