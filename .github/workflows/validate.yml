@@ -43,7 +43,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
-          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html']
+          pages = ['plan5-estimator.html','payslip-checker.html','minimum-wage-checker.html','isa-guide.html']
           for page in pages:
               source = pathlib.Path(page).read_text()
               scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, re.I|re.S)
