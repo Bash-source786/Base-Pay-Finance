@@ -61,7 +61,10 @@ try{
    assert.ok(box&&box.height>=44,name+' primary CTA must have a 44px touch target.');
    await page.keyboard.press('Tab');
    assert.ok(await page.evaluate(()=>document.activeElement?.classList.contains('skip-link')),name+' keyboard navigation must reach the skip link first.');
-   await axeScan(page,name+' homepage');
+   await page.evaluate(()=>{document.documentElement.dataset.theme='dark';});
+   await axeScan(page,name+' homepage dark theme');
+   await page.evaluate(()=>{document.documentElement.dataset.theme='light';});
+   await axeScan(page,name+' homepage light theme');
    await cta.click();
    await page.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:12000});
    const focus=await page.evaluate(()=>{
@@ -70,10 +73,29 @@ try{
    });
    assert.ok(focus.insideHome||focus.id==='app-main',name+' startup must move focus into the first app activity.');
    await noHorizontalOverflow(page,name+' simulator at 390px');
+   await axeScan(page,name+' simulator');
+   await page.setViewportSize({width:640,height:900});
+   await page.evaluate(()=>{document.documentElement.style.zoom='2';});
+   await noHorizontalOverflow(page,name+' homepage at 200% zoom');
+   await page.evaluate(()=>{document.documentElement.style.zoom='';});
    await page.emulateMedia({reducedMotion:'reduce'});
    const motion=await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior);
    assert.equal(motion,'auto',name+' must respect reduced motion.');
    assert.deepEqual(pageErrors,[],name+' must not throw uncaught page errors.');
+   await context.close();
+  }finally{await browser.close();}
+ }
+ // Scan standalone calculators, legal pages and safeguarding pages as well as the homepage.
+ {
+  const browser=await chromium.launch({headless:true});
+  try{
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+   const page=await context.newPage();await blockUnneededThirdParties(page);
+   for(const path of ['/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/privacy.html','/terms.html','/accessibility.html','/parents.html','/teachers.html','/contact.html','/changelog.html','/about.html']){
+    const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+    assert.ok(response&&response.ok(), 'Route did not load in the built site: '+path);
+    await axeScan(page,path);
+   }
    await context.close();
   }finally{await browser.close();}
  }
