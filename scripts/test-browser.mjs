@@ -103,7 +103,7 @@ try{
   try{
    const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
    const page=await context.newPage();await blockUnneededThirdParties(page);
-   for(const path of ['/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/privacy.html','/terms.html','/accessibility.html','/parents.html','/teachers.html','/contact.html','/changelog.html','/about.html']){
+   for(const path of ['/payslip-checker.html','/plan5-estimator.html','/minimum-wage-checker.html','/isa-guide.html','/privacy.html','/terms.html','/accessibility.html','/parents.html','/teachers.html','/contact.html','/changelog.html','/about.html','/about-calculations.html']){
     const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
     assert.ok(response&&response.ok(), 'Route did not load in the built site: '+path);
     await axeScan(page,path);
