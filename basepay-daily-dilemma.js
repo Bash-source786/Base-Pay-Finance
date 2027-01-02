@@ -61,7 +61,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
           ${hasChoice?`<p style="font-size:12px;margin:10px 0 0;">Penny: “${item.penny}”</p>
           <div class="btn-row" style="margin-top:12px;"><button class="btn primary" type="button" id="bp-dilemma-share">Share your pick</button><button class="btn ghost" type="button" id="bp-dilemma-copy">Copy link</button></div>`:''}
         </div>`}
-      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':reset?'Your vote was cleared by Reset. You can vote again tomorrow.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser. If shared results are available, your choice and the dilemma date are also sent to BasePay’s Supabase service to calculate the overall split; your email and bank details are not included.'}</p>
+      <p class="faint" style="font-size:10px;margin:12px 0 0;">${readOnly?'This archived dilemma is read-only.':reset?'Your vote was cleared by Reset. You can vote again tomorrow.':'One vote per browser each day. Tomorrow’s dilemma drops at 7am. No right-answer shaming. This is a discussion prompt, not a test. Your choice is saved on this browser. When you are online, your choice and the dilemma date are sent to BasePay’s Supabase service to calculate the overall split; your email and bank details are not included.'}</p>
     <p class="faint" style="font-size:10px;margin:6px 2px 0;"><a href="?dilemma=${readOnly?activeDate:yesterday}">${readOnly?'Play today’s dilemma':'Yesterday’s dilemma'}</a></p></section>`;
   }
   async function loadResults(){
