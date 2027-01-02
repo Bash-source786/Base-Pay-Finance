@@ -96,6 +96,12 @@ jobs:
               assert header in worker, f'Missing Worker security header: {header}'
           print('Cloudflare Workers static assets configuration, metadata route and security headers passed')
           PY
+      - name: Install browser audit dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright @axe-core/playwright
+          npx playwright install --with-deps chromium
+      - name: Run responsive, accessibility and startup browser tests
+        run: node scripts/test-browser-accessibility.mjs
       - name: Check HTML structure and local assets
         run: |
           python3 - <<'PY'
