@@ -60,12 +60,12 @@ async function verifyLocalLinks(page,label){
 }
 async function axeScan(page,label){
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
- const blocking=result.violations.filter(item=>['serious','critical'].includes(item.impact));
+ const blocking=result.violations;
  if(result.violations.length){
   console.log(label+' axe findings: '+result.violations.map(v=>v.id+' ('+v.impact+')').join(', '));
   for(const violation of result.violations)for(const node of violation.nodes)console.log(JSON.stringify({id:violation.id,target:node.target,summary:node.failureSummary}));
  }
- assert.equal(blocking.length,0,label+' has serious/critical accessibility violations: '+blocking.map(v=>v.id).join(', '));
+ assert.equal(blocking.length,0,label+' has accessibility violations: '+blocking.map(v=>v.id).join(', '));
 }
 try{
  await waitForServer();
@@ -104,6 +104,10 @@ try{
    await page.setViewportSize({width:320,height:700});
    const firstActionTop=await page.locator('.landing-quick-start').evaluate(node=>node.getBoundingClientRect().top);
    assert.ok(firstActionTop<700,name+' first-time actions must appear within the first mobile viewport.');
+   await page.setViewportSize({width:640,height:900});
+   await page.evaluate(()=>{document.documentElement.style.zoom='2';});
+   await noHorizontalOverflow(page,name+' homepage at 200% zoom');
+   await page.evaluate(()=>{document.documentElement.style.zoom='';});
    await page.setViewportSize({width:390,height:844});
    const cta=page.getByRole('button',{name:/get started/i});
    assert.equal(await cta.count(),1,name+' must expose one accessible primary CTA.');
