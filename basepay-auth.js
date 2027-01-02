@@ -169,7 +169,7 @@
             <button id="bp-password-toggle" class="btn ghost" type="button" aria-label="Show password" aria-controls="bp-auth-password" aria-pressed="false">Show</button></div>
           </div>
           <div id="bp-signup-consent" class="hide" aria-label="Account eligibility and terms">
-            <p class="bp-auth-caption">Creating an account sends your email to Supabase for sign-in and stores your simulator save files there so you can continue on other devices. Cloud account records are removed when the account is deleted; a local recovery copy may remain in this browser until its storage is cleared. Guest progress and your real-life budget stay in this browser only.</p>
+            <p class="bp-auth-caption">Creating an account sends your email to Supabase for sign-in and stores your simulator save files there so you can continue on other devices. Cloud account records are removed when the account is deleted; a local recovery copy may remain in this browser until its storage is cleared. Guest progress stays in this browser until you choose to save it to your account. Your real-life budget stays in this browser only.</p>
             <label class="bp-consent-check" for="bp-age-confirm">
               <input id="bp-age-confirm" type="checkbox" required>
               <span>I confirm that I am at least 13 years old.</span>
