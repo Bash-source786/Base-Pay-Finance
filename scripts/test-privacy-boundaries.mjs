@@ -24,6 +24,8 @@ for(const value of [
   "Permissions-Policy: camera=(), microphone=(), geolocation=()"
 ])assert.ok(headers.includes(value),'Missing security header: '+value);
 assert.ok(headerCsp.includes("img-src 'self' data: blob:"),'Images must be restricted to local/data/blob sources.');
+assert.ok(!headerCsp.includes("'unsafe-eval'"),'CSP must not permit unsafe-eval.');
+assert.ok(headerCsp.includes("object-src 'none'")&&headerCsp.includes("base-uri 'self'")&&headerCsp.includes("form-action 'self'")&&headerCsp.includes("frame-ancestors 'none'"),'CSP must keep its restrictive object, base, form and frame directives.');
 assert.ok(headerCsp.includes('https://vemddzmdagamlvbiorvq.supabase.co'),'CSP must allow only the configured Supabase project.');
 assert.ok(!headerCsp.includes('*.supabase.co'),'CSP must not use wildcard Supabase origins.');
 assert.ok(!headerCsp.includes('img-src') || !headerCsp.includes('https:;'),'CSP must not allow arbitrary HTTPS images.');
