@@ -61,7 +61,7 @@
 :root{
   --bg:#0b0e15; --bg-elevated:#10141f; --surface:#141a28; --surface-2:#1b2233; --surface-3:#222a3d;
   --border:#252d42; --border-soft:#1c2333;
-  --text:#e7eaf2; --text-dim:#8b93a7; --text-faint:#5c6478;
+  --text:#e7eaf2; --text-dim:#8b93a7; --text-faint:#8b93a7;
   --green:#2fa872; --green-dim:#12291f; --red:#d6555f; --red-dim:#33181b;
   --amber:#c99a3d; --amber-dim:#302711; --purple:#7d70c4; --purple-dim:#211d34; --cyan:#3496ac; --cyan-dim:#112631;
   --radius:14px; --radius-sm:9px; --maxw:560px;
@@ -70,10 +70,23 @@
   --font: var(--font-mono);
   --shadow-card: none;
 }
+:root[data-theme="light"] .landing-summary h2,
+:root[data-theme="light"] .landing-summary li,
+:root[data-theme="light"] .landing-summary p{color:#4f5665}
+:root[data-theme="light"] .btn.primary{color:#fff!important}
+:root[data-theme="light"] #landing-title{color:#4f5665!important}
+:root[data-theme="light"] #landing .landing-start{opacity:1!important}
+:root[data-theme="light"] #bp-start,
+:root[data-theme="light"] #bp-start:disabled{color:#fff!important;opacity:1!important}
+:root[data-theme="light"] .bp-logo-mobile>span{color:#4f5665!important;opacity:1!important}
+:root[data-theme="light"] #landing-summary-title,
+:root[data-theme="light"] .landing-summary li{color:#4f5665!important}
 :root[data-theme="light"]{
   --bg:#f5f6f9; --bg-elevated:#ffffff; --surface:#ffffff; --surface-2:#eef0f5; --surface-3:#e5e8ef;
   --border:#dfe2ea; --border-soft:#eaecf2;
-  --text:#161a23; --text-dim:#5a6172; --text-faint:#8790a1;
+  --text:#161a23; --text-dim:#5a6172; --text-faint:#626977;
+  --green:#176b4b; --red:#b23b46; --amber:#785500; --purple:#5e4c9b; --cyan:#216d7c;
+  --action:#176b4b; --action-text:#ffffff;
   --green-dim:#e2f4ec; --red-dim:#fbe9ea; --amber-dim:#f7ecd8; --purple-dim:#eeecf9; --cyan-dim:#e3f2f4;
   --shadow-card: 0 1px 2px rgba(20,24,34,.04);
 }
@@ -104,6 +117,21 @@ button{font-family:var(--font-ui);}
 .landing-actions .btn{display:inline-flex;align-items:center;gap:7px;min-height:36px}
 .ui-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .outline-icon{display:inline-block;vertical-align:-3px;flex:0 0 auto}
+.landing-start-status{min-height:1.4em;margin:8px 0 0;color:var(--text-dim);font-size:12px}.landing-start-status[role="alert"]{color:var(--red)}
+.landing-quick-start{max-width:624px;margin:0 auto 28px;padding:0 22px}
+.landing-quick-start h2{font-size:15px;margin:0 0 10px;color:var(--text)}
+.landing-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.landing-quick-link{display:flex;min-width:0;min-height:78px;flex-direction:column;justify-content:center;gap:4px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);text-decoration:none}
+.landing-quick-link strong{font-size:12px;line-height:1.35}
+.landing-quick-link span{font-size:11px;line-height:1.45;color:var(--text-dim)}
+.landing-quick-link:hover{border-color:var(--cyan)}
+.landing-quick-link:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.landing-nojs{max-width:624px;margin:0 auto 24px;padding:16px 22px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.landing-nojs h2{font-size:15px;margin-bottom:8px}
+.landing-nojs p,.landing-nojs li{font-size:12px;color:var(--text-dim)}
+.landing-nojs ul{padding-left:20px}
+.landing-nojs a{color:var(--cyan)}
+@media(max-width:480px){.landing-quick-grid{grid-template-columns:1fr}.landing-quick-link{min-height:68px}}
 .penny-home-intro{width:calc(100% - 44px);max-width:624px;min-width:0;margin:0 auto 34px;padding:16px 22px;display:flex;align-items:center;gap:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);font:inherit;text-align:left}
 .penny-home-intro img{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain}
 .penny-home-intro>span{display:block;flex:1;min-width:0}
@@ -258,7 +286,7 @@ main{flex:1; padding:12px 14px 90px 14px; overflow-x:hidden;}
 .btn.ghost{background:transparent;}
 .btn.block{width:100%; text-align:center;}
 .btn.sm{padding:6px 10px; font-size:11.5px;}
-.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn:disabled{opacity:1; cursor:not-allowed;}
 .btn-row{display:flex; gap:8px; flex-wrap:wrap;}
 
 input[type=number],input[type=text],select{
@@ -741,15 +769,15 @@ img,svg,video,canvas,iframe{max-width:100%}
 
 /* Consolidated landing layout: one restrained, consistent composition. */
 #landing{width:100%;min-height:100vh;min-height:100dvh;padding:0 0 24px;overflow-x:clip;display:flex;flex-direction:column}
-#landing-main{width:100%;flex:1;display:flex;flex-direction:column;justify-content:center;padding:0!important}
-#landing .landing-hero{width:100%;max-width:560px;margin:0 auto;padding:clamp(76px,11vh,112px) 28px 28px;overflow:visible}
+#landing-main{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:0!important}
+#landing .landing-hero{width:100%;max-width:560px;margin:0 auto;padding:clamp(32px,6vh,60px) 28px 20px;overflow:visible}
 #landing .landing-copy{width:100%;max-width:440px;margin:0 auto}
-#landing .landing-copy .bp-logo-mobile{display:flex;align-items:center;gap:10px;margin:0 0 34px;font-size:17px;font-weight:650;letter-spacing:-.35px}
+#landing .landing-copy .bp-logo-mobile{display:flex;align-items:center;gap:10px;margin:0 0 22px;font-size:17px;font-weight:650;letter-spacing:-.35px}
 #landing .landing-copy .bp-logo-mobile img{width:34px;height:34px;object-fit:contain}
 #landing .landing-copy>.eyebrow{margin:0 0 14px;padding:4px 9px;font-size:10px;letter-spacing:.9px}
 #landing .landing-copy h1{max-width:12ch;margin:0 0 14px;font-size:clamp(38px,7vw,50px);line-height:1.06;letter-spacing:-1.6px;font-weight:650}
 #landing .landing-copy p.lead{max-width:39ch;margin:0;color:var(--text-dim);font-size:16px;line-height:1.6}
-#landing .landing-copy .landing-start{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+#landing .landing-copy .landing-start{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 #landing .landing-copy .landing-start .btn{min-height:44px;min-width:0;padding:0 18px}
 #landing .landing-copy .landing-adult-start{background:transparent}
 #landing .landing-note{margin:11px 0 0;color:var(--text-faint);font-size:11px;line-height:1.5}
@@ -825,6 +853,7 @@ img,svg,video,canvas,iframe{max-width:100%}
 }
 @media(max-width:360px){#landing .landing-copy .landing-start{align-items:stretch}#landing .landing-copy .landing-start .btn{flex:1 1 100%}}
 
+.bp-number-error{display:block;grid-column:1/-1;color:var(--red);font-size:12px;line-height:1.4;margin:4px 0 0}.bp-number-error[hidden]{display:none}#app input[type="number"][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px var(--red-dim)}
 </style>
 <script defer src="analytics-config.js"></script>
 <script defer src="analytics.js"></script>
@@ -842,6 +871,33 @@ img,svg,video,canvas,iframe{max-width:100%}
 <link rel="alternate" type="text/markdown" href="basepay.md">
 <noscript><style>.requires-js{display:none}</style></noscript>
 <script src="/basepay-financial-rules.js"></script>
+<script>
+(function(){
+ let bootError=false;
+ function showBootError(){
+  const status=document.getElementById('bp-start-status');
+  const button=document.getElementById('bp-start');
+  if(!status||!button)return;
+  status.textContent='BasePay could not load. Reload the page to try again.';
+  status.setAttribute('role','alert');
+  status.setAttribute('aria-live','assertive');
+  button.textContent='Reload BasePay';
+  button.disabled=false;
+  button.removeAttribute('onclick');
+  button.addEventListener('click',()=>window.location.reload(),{once:true});
+ }
+ window.addEventListener('error',event=>{
+  if(event.target===window&&window.basepayStartupAttempted&&!window.basepayStarted){
+   bootError=true;
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showBootError,{once:true});
+   else showBootError();
+  }
+ },true);
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(bootError||typeof window.startBasePayForLanding!=='function')showBootError();
+ },{once:true});
+})();
+</script>
 </head>
 <body>
 <a class="skip-link" href="#landing-main" onclick="skipToMain(event)">Skip to main content</a>
@@ -861,11 +917,22 @@ img,svg,video,canvas,iframe{max-width:100%}
         <h1 id="landing-title">Make better money decisions.</h1>
         <p class="lead">Practise budgeting, saving and investing with BasePay’s free UK money simulations, including an interactive investment simulator. Explore freely. No real money involved.</p>
         <div class="landing-start requires-js">
-          <button class="btn primary" type="button" id="bp-start" onclick="startBasePayForLanding('youth')">Get started <span aria-hidden="true">→</span></button>
+          <button class="btn primary" type="button" id="bp-start" aria-describedby="bp-start-status" onclick="startBasePayForLanding('youth')">Get started <span aria-hidden="true">→</span></button>
           <button class="btn ghost landing-adult-start" type="button" onclick="startBasePayForLanding('adult')">Explore more money tools</button>
         </div>
         <p class="landing-note">Start straight away. Sign in only if you want to save your progress.</p>
+        <p id="bp-start-status" class="landing-start-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
+      </div>
+    </section>
+    <section class="landing-quick-start requires-js" aria-labelledby="landing-quick-start-title">
+      <h2 id="landing-quick-start-title">Choose where to start</h2>
+      <div class="landing-quick-grid">
+        <a class="landing-quick-link" href="/?dilemma=today"><strong>Try today’s Daily Dilemma</strong><span>Make a quick money choice and explore the trade-offs.</span></a>
+        <a class="landing-quick-link" href="/payslip-checker.html"><strong>Check a payslip</strong><span>Understand how deductions affect take-home pay.</span></a>
+        <a class="landing-quick-link" href="/plan5-estimator.html"><strong>Estimate Plan 5 repayments</strong><span>Explore an educational student-loan estimate.</span></a>
+        <a class="landing-quick-link" href="/isa-guide.html"><strong>Explore an ISA</strong><span>Learn how Junior, adult and Lifetime ISAs differ.</span></a>
+        <a class="landing-quick-link" href="/?tool=budget"><strong>Build a simple budget</strong><span>Practise planning income, spending and savings.</span></a>
       </div>
     </section>
     <aside class="penny-home-intro" role="note" aria-label="Meet Penny, the BasePay mascot">
@@ -881,10 +948,24 @@ img,svg,video,canvas,iframe{max-width:100%}
       </ul>
       <p>Free guest play for people aged 13 and over. No bank details, no real money and no public leaderboard.</p>
     </section>
+    <noscript>
+      <section class="landing-nojs" aria-labelledby="landing-nojs-title">
+        <h2 id="landing-nojs-title">Explore BasePay without the simulator</h2>
+        <p>The interactive simulator and Daily Dilemma need JavaScript. You can still use these standalone learning tools and read the static guides:</p>
+        <ul>
+          <li><a href="/payslip-checker.html">Check a payslip</a></li>
+          <li><a href="/plan5-estimator.html">Estimate Plan 5 repayments</a></li>
+          <li><a href="/minimum-wage-checker.html">Check minimum wage rates</a></li>
+          <li><a href="/isa-guide.html">Explore ISAs</a></li>
+          <li><a href="/basepay.md#simple-budget">Read the simple budgeting guide</a></li>
+          <li><a href="/basepay.md#daily-dilemma">Read how the Daily Dilemma works</a></li>
+        </ul>
+      </section>
+    </noscript>
   </main>
   <section class="save-files hide" id="save-files">
     <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
-    <p class="muted">Pick up where you left off or start a new simulation in an empty file. Each file saves separately to your account.</p>
+    <p class="muted">Pick up where you left off or start a new simulation in an empty file. When you save, your simulated progress is sent to BasePay’s Supabase service so you can resume it on another device. Standalone payslip and calculator figures are not included. Read the <a href="/privacy.html">Privacy Notice</a> before saving progress.</p>
     <div id="save-files-list" class="mode-cards"></div>
     <div id="save-files-recovery" class="card faint hide" role="status" aria-live="polite"></div>
   </section>
@@ -909,7 +990,7 @@ img,svg,video,canvas,iframe{max-width:100%}
         <div class="badge-row"><span class="badge green">Junior ISA</span><span class="badge gray">Turn 18 to unlock everything</span></div>
       </button>
       <button type="button" class="mode-card" onclick="startGame('adult')">
-        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5h8v2M3 12h18M10 12v2h4v-2"></path></svg> 18+ Mode <span class="badge cyan">18+</span></h4>
+        <h4><svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"></rect><path d="M8 7V5h8v2M3 12h18M10 12v2h4v-2"></path></svg> For ages 18 and over <span class="badge cyan">18+</span></h4>
         <p>Explore pay, budgeting, savings, credit, pensions, investing, trading and mortgages.</p>
         <div class="badge-row"><span class="badge amber">Pensions</span><span class="badge cyan">Credit</span><span class="badge green">Property</span></div>
       </button>
@@ -957,8 +1038,8 @@ img,svg,video,canvas,iframe{max-width:100%}
   </main>
   <footer class="footer-note">
     <p>BasePay is an educational simulation. It is not financial advice.</p>
-    <nav aria-label="Privacy">
-      <a href="privacy.html">Privacy</a> · <a href="/parents.html">For parents</a> · <a href="/teachers.html">For teachers</a> · <a href="/payslip-checker.html">Payslip checker</a> · <a href="/plan5-estimator.html">Plan 5 calculator</a> · <a href="/minimum-wage-checker.html">Minimum wage</a> · <a href="/isa-guide.html">ISA guide</a>
+    <nav aria-label="Site links">
+      <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/accessibility.html">Accessibility</a> · <a href="/parents.html">For parents</a> · <a href="/teachers.html">For teachers</a> · <a href="/payslip-checker.html">Payslip checker</a> · <a href="/plan5-estimator.html">Plan 5 calculator</a> · <a href="/minimum-wage-checker.html">Minimum wage</a> · <a href="/isa-guide.html">ISA guide</a>
       <button type="button" class="btn ghost sm analytics-settings" hidden>Analytics preferences</button>
     </nav>
     <div id="app-analytics"></div>
@@ -1900,7 +1981,7 @@ function recalcCreditScore(onTimePayment=false){
 function wrapperOptionsForMode(){ return state.mode==='youth' ? [{id:'junior',label:'Junior Stocks & Shares ISA'}] : [{id:'isaStocks',label:'Stocks & Shares ISA'},{id:'gia',label:'General Account (GIA)'}]; }
 function buyAsset(assetId, wrapper, amount){
  if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
- if(wrapper!=='junior'&&!adultToolsAvailable()){toast('These investment accounts are only available in 18+ Mode.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('These investment accounts are available only to people aged 18 and over.','warn');return;}
  const a=assetById(assetId);
  if(!a||!Number.isFinite(priceOf(assetId))||priceOf(assetId)<=0){toast('Choose a valid investment.','warn');return;}
  amount = Number(amount);
@@ -1920,7 +2001,7 @@ function buyAsset(assetId, wrapper, amount){
 }
 function sellAsset(assetId, wrapper, amount){
  if(!['gia','isaStocks','junior'].includes(wrapper)){toast('Choose a valid investment account.','warn');return;}
- if(wrapper!=='junior'&&!adultToolsAvailable()){toast('These investment accounts are only available in 18+ Mode.','warn');return;}
+ if(wrapper!=='junior'&&!adultToolsAvailable()){toast('These investment accounts are available only to people aged 18 and over.','warn');return;}
  const h = state.investments.find(x=>x.assetId===assetId && x.wrapper===wrapper);
  if(!h || h.units<=0){ toast('No holding to sell.','warn'); return; }
  const price = priceOf(assetId);
@@ -1972,7 +2053,7 @@ function withdrawPremiumBonds(amount){ amount=Number(amount); if(!amount||amount
 
 /* ---------------- ISAs ---------------- */
 function depositCashISA(amount){
- if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -1980,7 +2061,7 @@ function depositCashISA(amount){
  state.cash-=amount; state.isa.cash.balance+=amount; state.isaYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositStocksISA(amount){
- if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -1998,7 +2079,7 @@ function depositJuniorAccount(amount,account){
  state.cash-=amount; state.isa[account].balance+=amount; state.juniorYearContributed+=amount; checkAchievements(); saveState(); renderAll();
 }
 function depositLISA(amount){
- if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -2011,7 +2092,7 @@ function depositLISA(amount){
  toast(`Deposited £${amount.toLocaleString()} + a £${bonus.toLocaleString()} government bonus into your LISA.`);
 }
 function withdrawLISA(amount, reason, homePrice, hasMortgage){
- if(!adultToolsAvailable()){toast('Lifetime ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Lifetime ISA accounts are available only to people aged 18 and over.','warn');return;}
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.lifetime.balance){toast('Enter a valid amount available in your LISA.','warn'); return;}
  if(reason==='first-home'){
@@ -2019,7 +2100,7 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
   const openedDay=Number.isFinite(state.lisaOpenedDay)?state.lisaOpenedDay:(state.isa.lifetime.balance>0?1:null);
   const hasHeldFor12Months=openedDay!==null && (state.day-openedDay)>=360;
   const firstTimeBuyer=state.properties.length===0;
-  if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is only available in 18+ Mode.','warn');return;}
+  if(state.mode!=='adult'){toast('A Lifetime ISA first-home withdrawal is available only to people aged 18 and over.','warn');return;}
   if(!hasHeldFor12Months){toast('Your Lifetime ISA must have been open for at least 12 months before a penalty-free first-home withdrawal.','warn');return;}
   if(!firstTimeBuyer){toast('This simulation only allows the first-home withdrawal for a first-time buyer with no existing property.','warn');return;}
   if(!hasMortgage){toast('A qualifying first-home Lifetime ISA withdrawal must be used towards a home purchase with a mortgage.','warn');return;}
@@ -2041,21 +2122,21 @@ function withdrawLISA(amount, reason, homePrice, hasMortgage){
  saveState(); renderAll();
 }
 function withdrawCashISA(amount){
- if(!adultToolsAvailable()){toast('Cash ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Cash ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.cash.balance){toast('Enter an amount available in your Cash ISA.','warn');return;}
  state.isa.cash.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function withdrawStocksISA(amount){
- if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Stocks & Shares ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.isa.stocks.balance){toast('Enter an amount available as uninvested Stocks & Shares ISA cash.','warn');return;}
  state.isa.stocks.balance-=amount; state.cash+=amount; saveState(); renderAll();
 }
 function buyIFISALoan(amount){
- if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!Number.isFinite(amount)||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -2068,7 +2149,7 @@ function buyIFISALoan(amount){
  toast(`Funded a peer-to-peer loan part at an advertised ${yieldPct.toFixed(1)}% — remember, higher yield means real default risk.`);
 }
 function sellIFISALoan(id){
- if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  const loan=state.isa.innovative.loans.find(l=>l.id===id);
  if(!loan||loan.defaulted||loan.sold){toast('This loan part is no longer available to sell.','warn');return;}
@@ -2080,7 +2161,7 @@ function sellIFISALoan(id){
  toast(`Sold the loan part and returned ${fmt(principal)} to your Innovative Finance ISA cash balance.`);
 }
 function withdrawIFISA(amount){
- if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Innovative Finance ISA accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount); if(!Number.isFinite(amount)||amount<=0||amount>state.isa.innovative.balance){toast('Enter an amount available in your Innovative Finance ISA cash balance.','warn'); return;}
  state.isa.innovative.balance-=amount; state.cash+=amount; saveState(); renderAll();
@@ -2088,13 +2169,13 @@ function withdrawIFISA(amount){
 
 /* ---------------- PENSION ---------------- */
 function setPensionPct(pct){
- if(!adultToolsAvailable()){toast('Pension tools are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Pension tools are available only to people aged 18 and over.','warn');return;}
  pct=Number(pct);
  if(!Number.isFinite(pct)||pct<0||pct>20){toast('Choose a pension contribution between 0% and 20%.','warn');return;}
  state.pension.employeePct=pct;saveState();renderAll();
 }
 function pensionTopUp(amount){
- if(!adultToolsAvailable()){toast('Pension accounts are only available in 18+ Mode.','warn');return;}
+ if(!adultToolsAvailable()){toast('Pension accounts are available only to people aged 18 and over.','warn');return;}
 
  amount=Number(amount);
  if(!amount||amount<=0||amount>state.cash){toast('Enter a valid amount.','warn'); return;}
@@ -2208,7 +2289,7 @@ function makeBNPLPurchase(total){
 /* ---------------- PROPERTY ---------------- */
 function propertyGateOK(){ return adultToolsAvailable() && state.lessonsCompleted.includes(9); }
 function buyProperty(listingId, depositPct, termYears){
- if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (18+ Mode only).",'warn'); return; }
+ if(!propertyGateOK()){ toast("Complete 'Mortgages & Leverage' first (for people aged 18 and over).",'warn'); return; }
  depositPct=Number(depositPct); termYears=Number(termYears);
  if(!Number.isFinite(depositPct)||depositPct<5||depositPct>100){toast('Deposit percentage must be between 5% and 100%.','warn');return;}
  if(!Number.isInteger(termYears)||termYears<5||termYears>40){toast('Choose a whole-number mortgage term between 5 and 40 years.','warn');return;}
@@ -2548,7 +2629,7 @@ function renderTab(id){
  else if(id==='awards') renderAwards();
  const panel=document.getElementById('tab-'+id);
  const title=id==='home' ? 'Your money, in progress.' : TABS.find(tab=>tab.id===id)?.label;
- panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>${state.mode==='youth'?'Under 18':'18+'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
+ panel.insertAdjacentHTML('afterbegin',`<header class="page-heading"><div><h1>${title}</h1>${id==='home'?`<p>For ages 13 and over · ${state.mode==='youth'?'Under 18':'18 and over'} · ${window.BasePayScenarioOptions?.[state.mode]?.[state.startScenario]?.label || 'Simulation'} · Day ${state.day}</p>`:''}</div><button type="button" class="btn ghost tab-tutorial-start" onclick="window.BasePayTutorial?.start()">${id==='tools'?'Show me the money tools':'Show me '+TABS.find(tab=>tab.id===id).label}</button></header>`);
  window.BasePayTutorial?.render(id);
 }
 
@@ -2764,7 +2845,7 @@ function renderHomeActions(checkpoint){
   ${checkpoint || !state.lessonsCompleted.length
    ? `<details class="details-card"><summary>Get a suggested next step</summary><div class="details-content">${renderGuideCard()}</div></details>`
    : renderGuideCard()}
-  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior Stocks &amp; Shares ISA cash to practise investing. Adult products unlock at 18.':'Use your in-game cash to explore the 18+ simulation.'}</span></div>`:''}
+  ${state.freePlay?`<div class="card tight" style="border-color:var(--amber-dim); background:var(--amber-dim);"><span class="badge amber">${iconSVG('sparkles',13)} Free Play unlocked</span> <span class="faint">${state.mode==='youth'?'Use your Junior Stocks &amp; Shares ISA cash to practise investing. Additional products are available from age 18.':'Use your in-game cash to explore topics for people aged 18 and over.'}</span></div>`:''}
   <div class="card">
    <div class="faint" style="text-transform:uppercase; letter-spacing:1px;">Your goal</div>
    <p style="font-size:12.5px; margin-top:4px;">Build healthier money habits as you play. Your Financial Health Score updates with your decisions.</p>
@@ -2872,7 +2953,7 @@ async function resetGuestProgress(){
 function confirmTurn18(){
  openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
  <h3>Turn 18?</h3>
- <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. 18+ features become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
+ <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. More money topics become available when you turn 18, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
  <div class="btn-row"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn primary" onclick="turn18(); closeModal(); document.getElementById('app-main').focus();">Yes, turn 18</button></div>`);
 }
 
@@ -3672,7 +3753,7 @@ function renderTradingDesk(){
  const realised=tradeMoney(equity-TRADING_STARTING_CASH-unrealised);
  const sessionEnded=state.intradayStep>=TRADING_SESSION_STEPS;
  const news=state.tradingNews[0];
- return `<div class="section-title"><h2>Trading Lab</h2><span class="badge cyan">Simulated · 18+ in real life</span></div>
+ return `<div class="section-title"><h2>Trading Lab</h2><span class="badge cyan">Simulated · age 18+ in real life</span></div>
  <div class="card trade-note" role="note"><strong>Educational simulation only.</strong> Real day trading and leveraged forex are for adults. Most people who day trade lose money. These fictional prices and practice results do not predict real-market outcomes. No real money is involved.</div>
  <section class="card trade-desk" id="practice-trading-desk" aria-label="Practice market practice area" tabindex="-1">
   <details class="details-card" id="dt-gold-replay">
@@ -4164,10 +4245,61 @@ async function prepareNewSave(save){
 let landingDestination = null;
 let landingStartPromise = null;
 let landingStartMode = 'youth';
-function startBasePayForLanding(mode){
+let landingStartBusy = false;
+async function startBasePayForLanding(mode){
+ window.basepayStartupAttempted = true;
+ window.basepayStarted = false;
+ if(landingStartBusy) return false;
+ landingStartBusy = true;
+ const button = mode === 'adult' ? document.querySelector('.landing-adult-start') : document.getElementById('bp-start');
+ const status = document.getElementById('bp-start-status');
+ const controls = Array.from(document.querySelectorAll('.landing-start button'));
+ if(button){
+  if(!button.dataset.basepayIdleLabel) button.dataset.basepayIdleLabel = button.textContent.trim();
+  button.textContent = 'Starting…';
+ }
+ controls.forEach(control => { control.disabled = true; control.setAttribute('aria-busy','true'); });
+ if(status){status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent = 'Starting the simulator…';}
  landingStartMode = mode === 'adult' ? 'adult' : 'youth';
  window.basepayRequestedMode = landingStartMode;
- window.startBasePay();
+ const params = new URLSearchParams(location.search);
+ landingDestination = params.get('tool') === 'budget' ? 'tools' : null;
+ let opened = false;
+ try {
+  if(typeof window.startBasePay !== 'function') throw new Error('The simulator has not finished loading. Reload the page and try again.');
+  const accepted = window.startBasePay();
+  if(accepted === false) throw new Error('BasePay is still finishing setup. Please try again in a moment.');
+  const pending = landingStartPromise;
+  if(pending){
+   const started = await pending;
+   if(started === false) throw new Error('The starting simulation could not be created. Please try again.');
+  }
+  const app = document.getElementById('app');
+  const modeSelection = document.getElementById('mode-selection');
+  const saveFiles = document.getElementById('save-files');
+  const appVisible = !!app && !app.classList.contains('hide');
+  const recoveryVisible = (!!modeSelection && !modeSelection.classList.contains('hide')) || (!!saveFiles && !saveFiles.classList.contains('hide'));
+  if(recoveryVisible && !appVisible){
+   if(status){status.setAttribute('role','alert');status.setAttribute('aria-live','assertive');status.textContent='Your saved progress needs attention. Follow the recovery options below.';}
+   if(button) button.textContent = 'Try again →';
+   return false;
+  }
+  opened = appVisible;
+  if(!opened) throw new Error('The simulator did not open.');
+  if(status){status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='';}
+  window.basepayStarted = true;
+  return true;
+ } catch(error) {
+  window.basepayStarted = false;
+  landingDestination = null;
+  if(status){status.setAttribute('role','alert');status.setAttribute('aria-live','assertive');status.textContent='BasePay could not start. Check your connection and try again.';}
+  if(button) button.textContent = 'Try again →';
+  return false;
+ } finally {
+  controls.forEach(control => { control.disabled = false; control.removeAttribute('aria-busy'); });
+  if(!opened && button && button.textContent === 'Starting…') button.textContent = button.dataset.basepayIdleLabel || 'Get started →';
+  landingStartBusy = false;
+ }
 }
 function finishLandingDestination(){
  const destination = landingDestination;
@@ -4189,7 +4321,26 @@ async function startGame(mode){
  buildTabBar();
  switchTab('home');
  renderAll();
- document.querySelector('#tab-home .tab-tutorial-start')?.focus({preventScroll:true});
+ window.basepayPendingFirstActivityFocus=true;
+ document.getElementById('app-main')?.focus({preventScroll:true});
+ window.basepayFocusFirstActivity=()=>{
+  if(!window.basepayPendingFirstActivityFocus)return false;
+  const host=document.getElementById('bp-daily-dilemma');
+  const target=host?.querySelector('#bp-dilemma-title')
+   || host?.querySelector('[data-choice]:not([disabled])')
+   || document.getElementById('app-main');
+  if(!target)return false;
+  const active=document.activeElement;
+  if(active&&active!==document.body&&active.id!=='app-main'&&active.id!=='tab-home'){
+   window.basepayPendingFirstActivityFocus=false;
+   return false;
+  }
+  window.basepayPendingFirstActivityFocus=false;
+  target.focus({preventScroll:true});
+  return true;
+ };
+ requestAnimationFrame(()=>window.basepayFocusFirstActivity?.());
+ setTimeout(()=>window.basepayFocusFirstActivity?.(),1200);
 }
 function resumeGame(saved){
  trackAnalytics('simulator_resumed');
@@ -4234,8 +4385,8 @@ function basepayLoadAccountFiles(slots){
  document.getElementById('save-files-list').innerHTML = slots.map((save, index)=>`
   <button type="button" class="mode-card" onclick="openSaveFile(${index})">
    <span class="badge ${save?'green':'gray'}">Save file ${index+1}</span>
-   <h4>${save?(save.mode==='adult'?'18+ simulation':'Under 18 simulation'):'Start a new simulation'}</h4>
-   <p>${save?`${save.mode==='adult'?'18+':'Under 18'} Mode · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose Under 18 or 18+ Mode.'}</p>
+   <h4>${save?(save.mode==='adult'?'18 and over simulation':'Under 18 simulation'):'Start a new simulation'}</h4>
+   <p>${save?`${save.mode==='adult'?'18 and over':'Under 18'} · Day ${Number(save.day)} · ${save.lessonsCompleted?.length ?? 0} lessons completed`:'Empty file. Choose the option that matches your age.'}</p>
    ${save?`<div class="save-file-progress progress-bar"><div style="width:${Math.min(100,(save.lessonsCompleted?.length ?? 0)/LESSONS.length*100)}%"></div></div><div class="save-preview"><span>${fmt(save.cash)} cash</span><span>${formatSaveDate(save.savedAt)}</span></div>`:''}
   </button>`).join('');
  renderCloudSaveRecovery();
@@ -4285,8 +4436,16 @@ function basepayLoadGuestSave({save, issue, damaged}){
  if(!issue){
   const preferredMode = landingStartMode;
   landingStartMode = 'youth';
-  landingStartPromise = startGame(preferredMode);
-  landingStartPromise.then(()=>{ landingStartPromise = null; finishLandingDestination(); });
+  const startup = startGame(preferredMode);
+  landingStartPromise = startup;
+  startup.then(()=>{
+   if(landingStartPromise === startup) landingStartPromise = null;
+   finishLandingDestination();
+  }).catch(error=>{
+   if(landingStartPromise === startup) landingStartPromise = null;
+   const message = document.getElementById('mode-error');
+   if(message) message.textContent = 'The simulator could not start. Please try again.';
+  });
   return;
  }
  document.getElementById('mode-selection').classList.remove('hide');
@@ -4334,6 +4493,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <script src="/basepay-missions.js" defer></script>
 <script type="module" src="/basepay-daily-dilemma.js"></script>
 <script src="/basepay-review-fixes.js" defer></script>
+<script src="/basepay-input-validation.js" defer></script>
 <script src="/basepay-challenges.js" defer></script>
 <script src="/penny.js" defer></script>
 </body>

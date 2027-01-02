@@ -4,8 +4,8 @@
   'use strict';
   root.BASEPAY_FINANCIAL_RULES = Object.freeze({
     taxYear: '2026/27',
-    lastReviewed: '25 December 2026',
-    lastReviewedISO: '2026-12-25',
+    lastReviewed: '2 January 2027',
+    lastReviewedISO: '2027-01-02',
     sources: Object.freeze({
       studentLoans: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay',
       studentLoansPayroll: 'https://www.gov.uk/government/publications/sl3-student-loan-deduction-tables/2026-to-2027-student-and-postgraduate-loan-deduction-tables',
@@ -13,7 +13,10 @@
       minimumWage: 'https://www.gov.uk/national-minimum-wage-rates',
       incomeTax: 'https://www.gov.uk/income-tax-rates',
       scottishIncomeTax: 'https://www.gov.uk/scottish-income-tax/how-it-works',
-      nationalInsurance: 'https://www.gov.uk/national-insurance-rates-letters'
+      nationalInsurance: 'https://www.gov.uk/national-insurance-rates-letters',
+      isaGuidance: 'https://www.gov.uk/individual-savings-accounts',
+      lifetimeIsa: 'https://www.gov.uk/lifetime-isa',
+      firstTimeBuyerIsa: 'https://www.gov.uk/government/consultations/first-time-buyer-isa-consultation/outcome/first-time-buyer-isa-consultation-government-response'
     }),
     limits: Object.freeze({
       maximumAnnualSalary: 10000000,
@@ -35,6 +38,13 @@
       nextAnnualThreshold: 26025
     }),
     isaAllowances: Object.freeze({ adult: 20000, junior: 9000, lifetime: 4000 }),
+    firstTimeBuyerIsa2029: Object.freeze({
+      launch: 'April 2029',
+      annualContribution: 4000,
+      bonusPercent: 25,
+      maximumBonus: 20000,
+      propertyCap: 450000
+    }),
     incomeTax: Object.freeze({
       standardPersonalAllowance: 12570,
       basicRateUpperThreshold: 50270,

@@ -345,8 +345,12 @@
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='bp-seasonal-dismiss';dismiss.textContent='Dismiss';dismiss.setAttribute('aria-label','Dismiss seasonal message');
     dismiss.addEventListener('click',()=>{try{localStorage.setItem(storageKey,'1');}catch(_){}banner.remove();});
     banner.append(kicker,copy,link,dismiss);
-    const hero=landing.querySelector('.landing-hero');
-    if(hero)hero.insertAdjacentElement('beforebegin',banner);else landing.prepend(banner);
+    const firstActions=landing.querySelector('.landing-quick-start');
+    if(firstActions)firstActions.insertAdjacentElement('afterend',banner);
+    else{
+      const hero=landing.querySelector('.landing-hero');
+      if(hero)hero.insertAdjacentElement('afterend',banner);else landing.append(banner);
+    }
     const css=document.createElement('style');
     css.textContent='.bp-seasonal-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);width:100%;box-sizing:border-box}.bp-seasonal-prompt .section-kicker{flex:0 0 100%;font-size:10px}.bp-seasonal-prompt p{margin:0;flex:1 1 180px;min-width:0;font-size:13px;overflow-wrap:anywhere;color:var(--text)}.bp-seasonal-prompt a{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;font-size:12px;font-weight:650;color:var(--accent);flex:0 1 auto}.bp-seasonal-dismiss{border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-dim);padding:8px 10px;min-height:44px;cursor:pointer}@media(max-width:380px){.bp-seasonal-prompt{gap:8px;padding:10px}.bp-seasonal-prompt p{flex-basis:100%}.bp-seasonal-prompt a{flex:1 1 140px}}';
     document.head.append(css);

@@ -86,7 +86,7 @@
       rememberRetry(activeRetryKey,Number(wait[1]));
       message('An email was requested recently. You can request another in ' + wait[1] + ' seconds. Check your inbox and junk folder for the first email.','error');
     } else if (limit) {
-      message('Email requests are temporarily limited. Please try again later. You can still sign in with a verified account or continue as a guest.','error');
+      message('Email requests are temporarily limited. Please try again later. You can still sign in with a verified account or continue with guest play.','error');
     } else if (error.code === 'email_not_confirmed') {
       message('Please verify your email first. Check your inbox and junk folder, or use “Resend verification email” below.','error');
       $('bp-auth-verify').classList.remove('hide');
@@ -156,7 +156,7 @@
       <section class="bp-auth-panel" role="dialog" aria-modal="true" aria-labelledby="bp-auth-title" aria-describedby="bp-auth-description">
         <button type="button" class="bp-auth-close" id="bp-auth-close" aria-label="Close">✕</button>
         <div class="bp-auth-brand"><img src="/assets/basepay-icon-bw.svg" alt="" width="54" height="54"><span>BasePay</span></div>
-        <p class="bp-auth-caption">Build confidence with money, one decision at a time.</p>
+        <p class="bp-auth-caption">For people aged 13 and over. Build confidence with money, one decision at a time.</p>
         <h2 id="bp-auth-title" tabindex="-1">Sign in</h2>
         <p id="bp-auth-description" class="bp-auth-caption">Sign in with your email address.</p>
         <p id="bp-signup-email-note" class="bp-auth-caption hide" role="note">We’ll send you an email to verify your account. Please check your inbox, including your junk or spam folder, for the verification link.</p>
@@ -207,7 +207,7 @@
         <footer class="footer-note">
           <p>BasePay is an educational simulation. It is not financial advice.</p>
           <nav aria-label="Privacy">
-            <a href="privacy.html">Privacy</a>
+            <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="accessibility.html">Accessibility</a>
           </nav>
         </footer>
       </section>`;
@@ -241,7 +241,12 @@
   let mode = 'signin';
   function continueAsGuest(requestedMode = 'youth') {
     if (submitting || user || entering || mode === 'new-password') return;
-    if (guest) { allowAccess(); return; }
+    if (guest) {
+      const result = window.BasePayCloud.activateGuest(requestedMode);
+      window.basepayLoadGuestSave(result);
+      allowAccess();
+      return true;
+    }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
@@ -253,11 +258,13 @@
     return true;
   }
   window.startBasePay = () => {
-    if (restoringSession || entering || user) return;
+    if (restoringSession || entering || user) return false;
     trackAuth('landing_start_clicked');
     const requestedMode = window.basepayRequestedMode === 'adult' ? 'adult' : 'youth';
     window.basepayRequestedMode = null;
-    if (continueAsGuest(requestedMode)) trackAuth('guest_entered');
+    const started = continueAsGuest(requestedMode);
+    if (started) trackAuth('guest_entered');
+    return !!started;
   };
   function setPasswordVisible(visible) {
     const input = $('bp-auth-password'), toggle = $('bp-password-toggle');
@@ -432,7 +439,7 @@
       if (generation === expectedGeneration) {
         document.body.classList.remove('bp-auth-locked');
         setMode('signin');
-        message('Could not load your account progress. Refresh to try again, or sign out to continue as a guest.', 'error');
+        message('Could not load your account progress. Refresh to try again, or sign out to continue with guest play.', 'error');
       }
     }).finally(()=>{ entering = null; });
   }
@@ -440,7 +447,7 @@
     if (window.BasePayCloud.takeGuestRestart()) continueAsGuest();
     updateButtons();
     if (!configured() || !window.supabase?.createClient) {
-      message('Account sign-in is temporarily unavailable. You can still use Guest Mode.', 'error');
+      message('Account sign-in is temporarily unavailable. You can still continue with guest play.', 'error');
       return;
     }
     try {
@@ -482,7 +489,7 @@
       restoringSession = false;
       $('bp-start').disabled = false;
       console.warn('BasePay: Could not initialize authentication',error);
-      message('Could not start account sign-in. Check your connection and try again, or continue as a guest.', 'error');
+      message('Could not start account sign-in. Check your connection and try again, or continue with guest play.', 'error');
     }
   }
   document.addEventListener('keydown',event=>{

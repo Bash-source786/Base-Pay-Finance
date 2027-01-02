@@ -148,12 +148,12 @@
         <h2 id="personal-budget-title">Your monthly budget</h2>
         <p class="muted">Enter your own amounts or use estimates. This budget is separate from the simulation and stays in this browser, even when you sign in. Anyone using this browser can open it.</p>
         <div class="field"><label for="budget-month">Budget month</label><input id="budget-month" type="month"></div>
-        <form class="personal-budget-form">
+        <form class="personal-budget-form" novalidate>
           <div class="budget-pair">
             <div class="field"><label for="budget-expected">Expected take-home income (£)</label><input id="budget-expected" type="number" min="0" max="1000000" step="0.01"></div>
             <div class="field"><label for="budget-received">Income received so far (£)</label><input id="budget-received" type="number" min="0" max="1000000" step="0.01"></div>
           </div>
-          <div class="budget-totals" role="region" aria-label="Budget summary"></div>
+          <div class="budget-totals" role="region" aria-label="Budget summary" aria-live="polite" aria-atomic="true"></div>
           <h3>Spending and savings</h3>
           <p class="muted">Start with what you plan to spend. You can leave actual spending blank and fill it in as you go.</p>
           <div class="budget-rows"></div>
@@ -189,6 +189,35 @@
     const rows = form.querySelector('.budget-rows');
     const categoryPicker = form.querySelector('#budget-category');
     const status = form.querySelector('.budget-save-status');
+    let nextBudgetErrorId = 0;
+    function attachMoneyValidation(input) {
+      const error = document.createElement('p');
+      error.id = input.id ? input.id + '-error' : 'budget-amount-error-' + (++nextBudgetErrorId);
+      error.className = 'error budget-input-error';
+      error.setAttribute('role', 'alert');
+      error.hidden = true;
+      input.setAttribute('aria-describedby', error.id);
+      const label = input.closest('label');
+      if (label) label.after(error); else input.after(error);
+      const validate = () => {
+        const raw = input.value.trim();
+        const valid = raw === '' || safeMoneyInput(raw) !== '';
+        if (valid) {
+          input.removeAttribute('aria-invalid');
+          error.textContent = '';
+          error.hidden = true;
+        } else {
+          input.setAttribute('aria-invalid', 'true');
+          error.textContent = 'Enter an amount from £0 to £1,000,000 with up to two decimal places. Do not include commas or a £ sign.';
+          error.hidden = false;
+        }
+        return valid;
+      };
+      input.addEventListener('input', validate);
+      validate.input = input;
+      return validate;
+    }
+    const moneyValidators = new Set();
 
     function refreshCategoryPicker() {
       const selected = categoryPicker.value;
@@ -199,6 +228,14 @@
     }
 
     function updateSummary() {
+      const invalidAmount = [...form.querySelectorAll('input[type="number"]')].some(input =>
+        input.value.trim() !== '' && safeMoneyInput(input.value) === ''
+      );
+      if (invalidAmount) {
+        form.querySelector('.budget-totals').textContent = 'Correct the highlighted amounts to update your budget summary.';
+        form.querySelector('.budget-goal-result').textContent = '';
+        return;
+      }
       let planned = 0;
       let actual = 0;
       let monthlySavings = 0;
@@ -245,6 +282,7 @@
     })) {
       const input = form.querySelector('#' + id);
       input.value = draft[key];
+      moneyValidators.add(attachMoneyValidation(input));
       input.oninput = () => { draft[key] = input.value; changed(); };
     }
 
@@ -275,6 +313,7 @@
       for (const input of fieldset.querySelectorAll('[data-key]')) {
         const key = input.dataset.key;
         input.value = row[key] ?? (key === 'frequency' ? 'monthly' : '');
+        if (input.type === 'number') moneyValidators.add(attachMoneyValidation(input));
         input.oninput = () => {
           row[key] = input.value;
           if (key === 'name') { nameRow(); refreshCategoryPicker(); }
@@ -310,6 +349,17 @@
     };
     form.onsubmit = event => {
       event.preventDefault();
+      const invalidAmounts = [...form.querySelectorAll('input[type="number"]')].filter(input => {
+        const valid = input.value.trim() === '' || safeMoneyInput(input.value) !== '';
+        const validator = [...moneyValidators].find(validate => validate.input === input);
+        if (!valid && validator) validator();
+        return !valid;
+      });
+      if (invalidAmounts.length) {
+        status.textContent = 'Correct the highlighted amounts before saving.';
+        invalidAmounts[0].focus();
+        return;
+      }
       const unnamed = [...rows.querySelectorAll('[data-key="name"]')].find(input => !input.value.trim());
       if (unnamed) {
         status.textContent = 'Give each category a name before saving.';
@@ -318,7 +368,14 @@
       }
       try {
         const budgets = readBudgets();
-        budgets[selectedMonth] = draft;
+        const cleanDraft = {
+          expected: safeMoneyInput(draft.expected),
+          received: safeMoneyInput(draft.received),
+          target: safeMoneyInput(draft.target),
+          alreadySaved: safeMoneyInput(draft.alreadySaved),
+          rows: draft.rows.map(safeBudgetRow).filter(Boolean)
+        };
+        budgets[selectedMonth] = cleanDraft;
         localStorage.setItem(storageKey, JSON.stringify(budgets));
         dirty = false;
         status.textContent = 'Saved on this device.';
