@@ -18,12 +18,24 @@ for (const raw of ['', '  ', '-1', '1,000', '£1000']) {
 }
 const normal=calc.calculatePayslip({gross:'2500.50',tax:'200',ni:'120.25',loan:'0',pension:'50',other:'10',actual:'2120.25'});
 assert.equal(normal.valid,true);assert.equal(normal.net,2120.25);assert.equal(normal.difference,0);
+const zero=calc.calculatePayslip({gross:'0',tax:'0',ni:'0',loan:'0',pension:'0',other:'0',actual:'0'});
+assert.equal(zero.valid,true);assert.equal(zero.net,0);assert.equal(zero.difference,0);
+const maximum=calc.calculatePayslip({gross:'10000000',tax:'0',ni:'0',loan:'0',pension:'0',other:'0',actual:''});
+assert.equal(maximum.valid,true);assert.equal(maximum.net,10000000);
+const overMaximum=calc.calculatePayslip({gross:'10000000.01',tax:'0',ni:'0',loan:'0',pension:'0',other:'0',actual:''});
+assert.equal(overMaximum.valid,false);assert.equal(overMaximum.field,'gross');
 const tooMuch=calc.calculatePayslip({gross:'100',tax:'80',ni:'30',loan:'0',pension:'0',other:'0',actual:''});
 assert.equal(tooMuch.valid,false);assert.equal(tooMuch.field,'gross');
 const actualInvalid=calc.calculatePayslip({gross:'100',tax:'0',ni:'0',loan:'0',pension:'0',other:'0',actual:'-1'});
 assert.equal(actualInvalid.valid,false);assert.equal(actualInvalid.field,'actual');
-assert.equal(calc.calculateMinimumWage('12.71','21plus',false).meetsRate,true);
-assert.equal(calc.calculateMinimumWage('12.70','21plus',false).meetsRate,false);
+for(const [age,rate] of [['under18','8.00'],['age18to20','10.85'],['21plus','12.71']]){
+ assert.equal(calc.calculateMinimumWage(rate,age,false).meetsRate,true,'Exact minimum wage boundary for '+age);
+ assert.equal(calc.calculateMinimumWage((Number(rate)-0.01).toFixed(2),age,false).meetsRate,false,'One penny below minimum wage for '+age);
+}
+assert.equal(calc.calculateMinimumWage('8.00','21plus',true).meetsRate,true,'Apprentice rate boundary');
+assert.equal(calc.calculateMinimumWage('0','21plus',false).valid,true,'Zero hourly pay is a valid comparison input');
+assert.equal(calc.calculateMinimumWage('10000','21plus',false).valid,true,'Configured maximum hourly pay is accepted');
+assert.equal(calc.calculateMinimumWage('10000.01','21plus',false).valid,false,'Hourly pay above the maximum is rejected');
 assert.equal(calc.calculateMinimumWage('100000000','21plus',false).valid,false);
 const payslip=readFileSync('payslip-checker.html','utf8'),plan=readFileSync('plan5-estimator.html','utf8'),wage=readFileSync('minimum-wage-checker.html','utf8'),isa=readFileSync('isa-guide.html','utf8');
 for(const id of ['gross-error','tax-error','ni-error','loan-error','pension-error','other-error','actual-error'])assert.ok(payslip.includes('id="'+id+'"'),'Missing payslip field error: '+id);
