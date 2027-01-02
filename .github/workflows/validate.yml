@@ -222,7 +222,7 @@ jobs:
           assert 'Penny is here to help you practise everyday money decisions.' in html, 'Penny introduction copy must be current'
           assert '#landing .landing-summary li' in html and 'cursor:default' in html, 'Learning summaries must not look clickable'
           assert '#landing .landing-actions' in html and 'flex-wrap:wrap' in html, 'Landing controls must wrap without overlap'
-          assert '#landing .landing-summary ul{grid-template-columns:1fr}' in html, 'Landing summary must stack on smaller screens'
+          assert '#landing .landing-summary ul{grid-template-columns:1fr;' in html, 'Landing summary must stack on smaller screens'
           assert 'basepay-shell-v16' not in worker, 'Previous offline shell cache is still active'
           print('Responsive layout, safe-area, dialog and offline-cache safeguards passed')
           PY
