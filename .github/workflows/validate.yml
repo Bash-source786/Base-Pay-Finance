@@ -140,10 +140,18 @@ jobs:
               raise SystemExit('Sitemap is empty or contains duplicate URLs')
           for url in locations:
               path = url.removeprefix('https://basepay.org.uk/').split('?', 1)[0].strip('/')
-              if path:
-                  candidates = [Path(path), Path(path + '.html'), Path(path) / 'index.html']
-                  if not any(candidate.is_file() for candidate in candidates):
-                      raise SystemExit(f'Sitemap points to a missing page: {path}')
+              if not path:
+                  source = Path('index.html')
+                  expected = 'https://basepay.org.uk/'
+              else:
+                  source = Path(path) if path.endswith(('.html', '.md', '.xml', '.txt')) else Path(path + '.html')
+                  expected = 'https://basepay.org.uk/' + path
+              if not source.is_file():
+                  raise SystemExit(f'Sitemap points to a missing page: {path}')
+              if source.suffix == '.html':
+                  html = source.read_text()
+                  if f'<link rel="canonical" href="{expected}">' not in html:
+                      raise SystemExit(f'{source} canonical does not match sitemap URL {expected}')
           contact = Path('contact.html').read_text()
           if 'https://forms.gle/3Ae46CPYuQJwinkZ7' not in contact or 'github.com/Bash-source786/Base-Pay-Finance/issues' not in contact or 'within seven days' not in contact or 'parent or guardian' not in contact:
               raise SystemExit('Contact page must offer feedback, response expectations and parent-aware commercial contact')
