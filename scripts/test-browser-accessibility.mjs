@@ -136,7 +136,21 @@ try{
  await failure.locator('#bp-start').click();
  await failure.locator('#bp-start-error').waitFor({state:'visible',timeout:5000});
  assert.ok((await failure.locator('#bp-start-error-message').innerText()).length>0,'Startup failure must explain the problem');
+ assert.ok(await failure.locator('#bp-start-retry').isVisible(),'Startup failure must provide a visible retry action');
  await failure.close();
+
+ const inlineFailure=await browser.newPage();
+ await inlineFailure.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await inlineFailure.route('http://127.0.0.1:4173/',async route=>{
+  const response=await route.fetch();
+  const html=await response.text();
+  await route.fulfill({response,body:html.replace('function startBasePayForLanding','function startBasePayForLandingMissing')});
+ });
+ await inlineFailure.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await inlineFailure.locator('#bp-start').click();
+ await inlineFailure.locator('#bp-start-error').waitFor({state:'visible',timeout:5000});
+ assert.ok((await inlineFailure.locator('#bp-start-error-message').innerText()).includes('could not load'),'Missing startup code must produce a visible fallback error');
+ await inlineFailure.close();
 
  if(violations.length){
   process.stderr.write(JSON.stringify(violations,null,2)+'\\n');
