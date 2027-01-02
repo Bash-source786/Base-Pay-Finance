@@ -8,7 +8,7 @@ const dilemma = readFileSync('basepay-daily-dilemma.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
 
 // Seasonal prompt: normal flow, explicit date range, dismissible per campaign.
-for (const marker of ['christmas-2026','new-year-2027','exam-season-2027','summer-2027','data-end-date','basepay-seasonal-dismissed:','Dismiss seasonal message','beforebegin']) {
+for (const marker of ['christmas-2026','new-year-2027','exam-season-2027','summer-2027','data-end-date','basepay-seasonal-dismissed:','Dismiss seasonal message',"firstActions.insertAdjacentElement('afterend',banner)"]) {
   assert.ok(fixes.includes(marker), 'Seasonal prompt is missing: ' + marker);
 }
 assert.ok(fixes.includes("timeZone:'Europe/London'"), 'Seasonal dates must use UK time.');
