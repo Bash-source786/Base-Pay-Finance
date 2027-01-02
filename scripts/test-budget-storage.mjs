@@ -7,6 +7,9 @@ assert.ok(source.includes("raw.length > 100000"), "Budget storage reads must be 
 assert.ok(source.includes("saved.rows.slice(0, 50)"), "Budget storage must cap restored categories.");
 assert.ok(source.includes("draft.rows.length >= 50"), "Budget editing must cap categories.");
 assert.ok(source.includes("safeBudgetRow") && source.includes("safeMoneyInput"), "Saved budget data must be normalized before rendering.");
+assert.ok(source.includes('class="personal-budget-form" novalidate') && source.includes("attachMoneyValidation"), "Personal budget inputs need custom inline validation.");
+assert.ok(source.includes("Correct the highlighted amounts before saving.") && source.includes("aria-invalid"), "Invalid budget amounts must be announced and block saving.");
+assert.ok(source.includes("const cleanDraft =") && source.includes("rows: draft.rows.map(safeBudgetRow)"), "Only normalized budget values may be written to browser storage.");
 
 const moneyMatch = source.match(/function safeMoneyInput\(value\) \{[\s\S]*?\n  \}/);
 assert.ok(moneyMatch, "safeMoneyInput must exist.");
