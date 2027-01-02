@@ -52,7 +52,7 @@
  document.getElementById('next-year-threshold').replaceChildren(document.createTextNode(rules.plan5.nextPeriod+': the Plan 5 annual repayment threshold is announced to rise to '+money(rules.plan5.nextAnnualThreshold)+'. This calculator continues to use the '+rules.taxYear+' threshold until 5 April 2027. See the '),futureLink,'.');
  function calculate(){
    const result=calculators.calculatePlan5(salary.value);
-   if(!result.valid){error.textContent=result.error;error.hidden=false;salary.setAttribute('aria-invalid','true');return;}
+   if(!result.valid){error.textContent=result.error;error.hidden=false;salary.setAttribute('aria-invalid','true');document.getElementById('monthly').textContent='—';document.getElementById('annual').textContent='—';document.getElementById('basis').textContent='Correct the salary input to see the updated estimate.';return;}
    error.textContent='';error.hidden=true;salary.removeAttribute('aria-invalid');
    document.getElementById('monthly').textContent=money(result.monthlyPayrollRepayment);
    document.getElementById('annual').textContent='Annual amount before payroll rounding: '+money(result.annualRepayment)+'.';
