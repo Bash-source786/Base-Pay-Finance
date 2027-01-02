@@ -9,4 +9,5 @@ assert.ok(auth.includes('local recovery copy may remain in this browser'), 'Sign
 assert.ok(dilemma.includes('sent to Supabase') && dilemma.includes('no automatic expiry'), 'Daily Dilemma must disclose vote destination and retention.');
 assert.ok(dilemma.includes('For ages 13 and over') && dilemma.includes('no real money is involved'), 'Daily Dilemma must show age and simulated-money guidance.');
 assert.ok(contact.includes('BasePay is for people aged 13 and over') && contact.includes('parent or guardian'), 'Contact/support must include age-appropriate guidance.');
+assert.ok(contact.includes('Google Forms') && contact.includes('sent to Google') && contact.includes('until deleted'), 'Contact must disclose Google Forms data flow and retention.');
 console.log('Privacy-flow and age/safeguarding disclosure tests passed.');
