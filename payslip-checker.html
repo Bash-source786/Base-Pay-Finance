@@ -6,17 +6,17 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#18231f;font:16px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px}a{color:#075c3d;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #075c3d;outline-offset:3px}header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px}h1{font-size:clamp(32px,6vw,48px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}.panel{background:#fff;border:1px solid #d7dfd9;border-radius:16px;padding:20px;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:7px;margin:10px 0}label{font-size:14px;font-weight:700}input{font:inherit;padding:11px;border:1px solid #87958c;border-radius:9px;width:100%;min-height:48px;color:#18231f;background:#fff}.result{font-size:clamp(28px,6vw,40px);font-weight:800;color:#124d36}.muted{font-size:13px;color:#4d5b53}.error{color:#9b1c2c;font-weight:650}.btn{background:#075c3d;color:white;padding:11px 15px;border:0;border-radius:9px;font:inherit;font-weight:700;min-height:44px;cursor:pointer}.notice{border-left:4px solid #176d4c;padding:10px 14px;background:#edf5ef}details{border-top:1px solid #d7dfd9;margin-top:16px;padding-top:12px}summary{font-weight:700;cursor:pointer;padding:8px 0}@media(max-width:540px){.grid{grid-template-columns:1fr}}@media(forced-colors:active){.panel,input{border:1px solid CanvasText}.btn{border:1px solid ButtonText}}
 </style></head><body><main>
 <header><a href="/">← BasePay</a><strong>BASEPAY · FREE TOOLS</strong></header><p class="muted">UK PAY & DEDUCTIONS</p><h1>Payslip checker</h1>
-<p>Check the arithmetic from gross pay to take-home pay. Figures are calculated in this browser; nothing is sent or saved.</p>
+<p>Check the arithmetic from gross pay to take-home pay. Figures are calculated in this browser; nothing is sent or saved. Enter numbers only, without £ signs or commas.</p>
 <section class="panel">
 <form id="payslip-form" novalidate><div class="grid">
-<div class="field"><label for="gross">Gross pay (£)</label><input id="gross" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="2500" required></div>
-<div class="field"><label for="tax">Income Tax (£)</label><input id="tax" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="200" required></div>
-<div class="field"><label for="ni">National Insurance (£)</label><input id="ni" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="120" required></div>
-<div class="field"><label for="loan">Student loan (£)</label><input id="loan" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="0" required></div>
-<div class="field"><label for="pension">Pension (£)</label><input id="pension" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="0" required></div>
-<div class="field"><label for="other">Other deductions (£)</label><input id="other" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="0" required></div>
-</div><div class="field"><label for="actual">Take-home pay shown on payslip (£), optional</label><input id="actual" type="number" inputmode="decimal" min="0" max="10000000" step=".01" placeholder="Enter your actual net pay"></div>
-<p id="form-error" class="error" role="alert" hidden></p><button class="btn" type="submit">Check figures</button> <button class="btn" id="reset" type="button">Reset figures</button></form>
+<div class="field"><label for="gross">Gross pay (£)</label><input id="gross" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="2500" required aria-describedby="gross-error"><p id="gross-error" class="error" hidden></p></div>
+<div class="field"><label for="tax">Income Tax (£)</label><input id="tax" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="200" required aria-describedby="tax-error"><p id="tax-error" class="error" hidden></p></div>
+<div class="field"><label for="ni">National Insurance (£)</label><input id="ni" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="120" required aria-describedby="ni-error"><p id="ni-error" class="error" hidden></p></div>
+<div class="field"><label for="loan">Student loan (£)</label><input id="loan" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="0" required aria-describedby="loan-error"><p id="loan-error" class="error" hidden></p></div>
+<div class="field"><label for="pension">Pension (£)</label><input id="pension" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="0" required aria-describedby="pension-error"><p id="pension-error" class="error" hidden></p></div>
+<div class="field"><label for="other">Other deductions (£)</label><input id="other" type="number" inputmode="decimal" min="0" max="10000000" step=".01" value="0" required aria-describedby="other-error"><p id="other-error" class="error" hidden></p></div>
+</div><div class="field"><label for="actual">Take-home pay shown on payslip (£), optional</label><input id="actual" type="number" inputmode="decimal" min="0" max="10000000" step=".01" placeholder="Enter your actual net pay" aria-describedby="actual-error"><p id="actual-error" class="error" hidden></p></div>
+<p id="form-error" class="error" role="alert" aria-live="assertive" hidden></p><button class="btn" type="submit">Check figures</button> <button class="btn" id="reset" type="button">Reset figures</button></form>
 <div id="results" aria-live="polite" aria-atomic="true"><p class="muted">Estimated take-home from the figures entered</p><output class="result" id="net">£2,180.00</output><p id="comparison" class="muted">Enter the figures to compare.</p></div>
 <p class="notice"><strong>Educational arithmetic check only, not financial advice.</strong> It does not establish whether your employer calculated tax, National Insurance, pension or student-loan deductions correctly.</p>
 <details><summary>Details: assumptions and limitations</summary><p>This tool subtracts the deductions you enter from gross pay. It does not calculate payroll deductions or account for tax codes, pay frequency, National Insurance category, pension scheme rules, benefits, court orders or other adjustments.</p><p>Official guidance: <a href="https://www.gov.uk/check-income-tax-current-year" rel="noopener">GOV.UK Income Tax</a> · <a href="https://www.gov.uk/national-insurance-rates-letters" rel="noopener">GOV.UK National Insurance</a> · <a href="https://www.moneyhelper.org.uk/en/work/employment/payslips" rel="noopener">MoneyHelper payslips</a>.</p></details>
@@ -28,17 +28,39 @@
  const ids=['gross','tax','ni','loan','pension','other','actual'],form=document.getElementById('payslip-form'),error=document.getElementById('form-error');
  const money=v=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(v);
  document.getElementById('reviewed-date').textContent=window.BASEPAY_FINANCIAL_RULES.lastReviewed;document.getElementById('reviewed-date').dateTime=window.BASEPAY_FINANCIAL_RULES.lastReviewedISO;
+ function clearErrors(){
+  error.textContent='';error.hidden=true;
+  ids.forEach(id=>{
+   const input=document.getElementById(id);
+   input.removeAttribute('aria-invalid');
+   const fieldError=document.getElementById(id+'-error');
+   fieldError.textContent='';fieldError.hidden=true;
+  });
+ }
  function calculate(){
+  clearErrors();
   const values=Object.fromEntries(ids.map(id=>[id,document.getElementById(id).value]));
   const result=window.BasePayCalculators.calculatePayslip(values);
-  if(!result.valid){error.textContent=result.error;error.hidden=false;ids.filter(id=>id!=='actual'||values.actual!=='').forEach(id=>document.getElementById(id).setAttribute('aria-invalid','true'));return;}
-  error.textContent='';error.hidden=true;ids.forEach(id=>document.getElementById(id).removeAttribute('aria-invalid'));
+  if(!result.valid){
+   if(result.field){
+    const input=document.getElementById(result.field),fieldError=document.getElementById(result.field+'-error');
+    input.setAttribute('aria-invalid','true');fieldError.textContent=result.error;fieldError.hidden=false;
+   }else{error.textContent=result.error;error.hidden=false;}
+   return false;
+  }
   document.getElementById('net').textContent=money(result.net);
   document.getElementById('comparison').textContent=result.actual===null?'Enter the actual net pay to compare.':Math.abs(result.difference)<0.01?'The figures balance to the penny.':'Your payslip take-home is '+money(Math.abs(result.difference))+(result.difference>0?' higher':' lower')+' than the entered deductions suggest. Check for missing or duplicated items.';
+  return true;
  }
- form.addEventListener('submit',event=>{event.preventDefault();calculate();});
- ids.forEach(id=>document.getElementById(id).addEventListener('input',()=>{if(error.hidden)calculate();}));
- document.getElementById('reset').addEventListener('click',()=>{document.getElementById('gross').value='2500';document.getElementById('tax').value='200';document.getElementById('ni').value='120';['loan','pension','other'].forEach(id=>document.getElementById(id).value='0');document.getElementById('actual').value='';calculate();});
+ let submitting=false;
+ form.addEventListener('submit',event=>{event.preventDefault();if(submitting)return;submitting=true;try{calculate();}finally{submitting=false;}});
+ ids.forEach(id=>document.getElementById(id).addEventListener('input',calculate));
+ document.getElementById('reset').addEventListener('click',()=>{
+  ids.forEach(id=>{document.getElementById(id).value='';});
+  clearErrors();
+  document.getElementById('net').textContent='—';
+  document.getElementById('comparison').textContent='Figures cleared. Enter new values to check your payslip.';
+ });
  calculate();
 })();
 </script> <script src="/penny.js" defer></script>
