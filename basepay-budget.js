@@ -213,6 +213,7 @@
         return valid;
       };
       input.addEventListener('input', validate);
+      validate.input = input;
       return validate;
     }
     const moneyValidators = new Set();
