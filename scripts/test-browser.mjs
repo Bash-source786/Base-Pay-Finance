@@ -36,6 +36,28 @@ async function noLandingOverlap(page,label){
  });
  if(result.checked)assert.equal(result.overlap,false,label+' has an overlapping hero CTA and first-action section.');
 }
+async function verifyLocalLinks(page,label){
+ const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')).filter(Boolean));
+ const checked=new Set();
+ for(const href of links){
+  if(href.startsWith('#')||/^(mailto:|tel:|javascript:|data:)/i.test(href))continue;
+  let url;
+  try{url=new URL(href,origin);}catch(_){continue;}
+  if(![origin,'https://basepay.org.uk','http://basepay.org.uk','https://www.basepay.org.uk'].includes(url.origin))continue;
+  let path=decodeURIComponent(url.pathname);
+  const candidates=[path];
+  if(path.endsWith('/'))candidates.push(path+'index.html');
+  else if(!/\.[a-z0-9]+$/i.test(path))candidates.push(path+'.html');
+  const key=path+url.search;
+  if(checked.has(key))continue;
+  checked.add(key);
+  let ok=false;
+  for(const candidate of candidates){
+   try{const response=await page.request.get(origin+candidate+url.search);if(response.ok()){ok=true;break;}}catch(_){}
+  }
+  assert.ok(ok,label+' contains a broken local link: '+href);
+ }
+}
 async function axeScan(page,label){
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
  const blocking=result.violations.filter(item=>['serious','critical'].includes(item.impact));
@@ -132,6 +154,7 @@ try{
     const response=await page.goto(origin+path,{waitUntil:'domcontentloaded'});
     assert.ok(response&&response.ok(), 'Route did not load in the built site: '+path);
     await axeScan(page,path);
+    await verifyLocalLinks(page,path);
    }
    await context.close();
   }finally{await browser.close();}
