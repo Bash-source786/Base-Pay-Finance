@@ -94,5 +94,9 @@ assert.ok(readFileSync('minimum-wage-checker.html','utf8').includes('id="clear-r
 const isa=readFileSync('isa-guide.html','utf8');
 assert.ok(isa.includes('data-isa-allowance="adult"') && isa.includes('id="isa-reviewed-date"'), 'ISA guide must display a dated allowance year and review date');
 assert.ok(rules.isaAllowances.adult===20000 && rules.isaAllowances.junior===9000 && rules.isaAllowances.lifetime===4000, 'ISA allowances must come from the shared rules configuration');
+assert.equal(rules.isaAllowances.lifetimeFirstHomeAboveCapChargeRate,0.20,'Qualifying LISA first-home purchases above the cap use the 20% rate');
+assert.equal(rules.isaAllowances.lifetimeWithdrawalChargeRate,0.25,'Other unauthorised LISA withdrawals retain the 25% rate');
+assert.ok(isa.includes('registered contact at 16') && isa.includes('cannot withdraw the money until turning 18'), 'Junior ISA control and withdrawal ages must be distinguished');
+assert.ok(isa.includes('lifetime-isa/withdrawing-money-from-your-lifetime-isa'), 'ISA guide must link to current official withdrawal guidance');
 
 console.log('Plan 5 calculator tests passed: zero, threshold, £25,001, £30k, £50k, decimals, invalid values and payroll rounding.');
