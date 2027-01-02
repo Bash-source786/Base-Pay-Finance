@@ -226,7 +226,7 @@ jobs:
               assert stale_label not in html, f'Legacy landing copy remains: {stale_label}'
           for asset in ['/assets/penny.svg']:
               assert html.count(asset) >= 1 and asset in worker, f'Penny artwork is not consistently referenced: {asset}'
-          assert 'Explore more money tools' in html, 'Adult-mode CTA must use clear, welcoming wording'
+          assert 'More money tools (18+)' in html, 'Age-restricted tools CTA must use clear, welcoming wording'
           assert 'Explore 18+ features' not in html, 'Unwanted adult-mode CTA wording remains'
           assert 'Penny is here to help you practise everyday money decisions.' in html, 'Penny introduction copy must be current'
           assert '#landing .landing-summary li' in html and 'cursor:default' in html, 'Learning summaries must not look clickable'
