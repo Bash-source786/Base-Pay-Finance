@@ -194,6 +194,12 @@ jobs:
                   raise SystemExit(f'{page} is missing an announced validation error region')
           print('Calculator controls have accessible labels, live results and error announcements.')
           PY
+      - name: Install browser accessibility test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright @axe-core/playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Run Chromium and WebKit responsive and accessibility tests
+        run: node scripts/test-browser.mjs
       - name: Check responsive interface safeguards
         run: |
           python3 - <<'PY'
