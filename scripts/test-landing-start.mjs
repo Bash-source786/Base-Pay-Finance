@@ -46,6 +46,7 @@ const context={
 const startGame=extract(html,'async function startGame(mode){','\nfunction resumeGame');
 const startWrapper=extract(html,'function startBasePayForLanding(mode){','\nfunction retryBasePayStart');
 runInNewContext(startGame+'\n'+startWrapper,context);
+context.window.startBasePay=()=>context.startGame(context.landingStartMode);
 
 const startup=context.startBasePayForLanding('youth');
 assert.equal(startButton.disabled,true,'CTA is disabled immediately to prevent duplicate activation.');
