@@ -101,6 +101,9 @@ try{
     await noHorizontalOverflow(page,name+' homepage at '+width+'px');
     await noLandingOverlap(page,name+' homepage at '+width+'px');
    }
+   await page.setViewportSize({width:320,height:700});
+   const firstActionTop=await page.locator('.landing-quick-start').evaluate(node=>node.getBoundingClientRect().top);
+   assert.ok(firstActionTop<700,name+' first-time actions must appear within the first mobile viewport.');
    await page.setViewportSize({width:390,height:844});
    const cta=page.getByRole('button',{name:/get started/i});
    assert.equal(await cta.count(),1,name+' must expose one accessible primary CTA.');
