@@ -205,6 +205,9 @@ try{
    await standalonePage.waitForSelector('#bp-dilemma-standalone');
    await standalonePage.waitForSelector('#bp-daily-dilemma .bp-dilemma',{state:'visible',timeout:8000});
    assert.ok((await standalonePage.locator('#bp-daily-dilemma').innerText()).includes('The Daily Dilemma'),name+' standalone Daily Dilemma must render without waiting for Supabase.');
+   await standalonePage.locator('#bp-daily-dilemma [data-choice="0"]').click();
+   await standalonePage.waitForFunction(()=>document.getElementById('bp-daily-dilemma')?.innerText.includes('Saved on this device'));
+   assert.equal(await standalonePage.locator('#bp-daily-dilemma [data-choice]').count(),0,name+' must prevent duplicate Daily Dilemma votes after a choice is saved locally.');
    assert.deepEqual(standaloneErrors,[],name+' standalone Daily Dilemma must not throw JavaScript errors.');
    await verifyLocalLinks(standalonePage,name+' standalone Daily Dilemma');
    await standalonePage.close();
