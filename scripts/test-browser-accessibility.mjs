@@ -116,6 +116,7 @@ try{
  await success.keyboard.press('Enter');
  await success.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:10000});
  assert.equal(await success.evaluate(()=>document.activeElement?.classList.contains('tab-tutorial-start')),true,'Successful startup must focus the first activity');
+ assert.ok(await success.locator('.simulator-safety-note').innerText().then(t=>t.includes('ages 13 and over')&&t.includes('No real money')),'Simulator must display age and simulated-money guidance.');
  await success.close();
 
  const failure=await browser.newPage();
