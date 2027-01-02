@@ -140,6 +140,13 @@ try{
    }
    await page.setViewportSize({width:390,height:844});
    await axeScan(page,name+' simulator');
+   const numericFields=await page.locator('#app input[type="number"]').evaluateAll(nodes=>nodes.map(input=>({
+    id:input.id,min:input.getAttribute('min'),max:input.getAttribute('max'),step:input.getAttribute('step'),
+    described:input.getAttribute('aria-describedby'),bound:input.dataset.bpValidationBound
+   })));
+   assert.ok(numericFields.length>0,name+' simulator must expose its numeric practice fields.');
+   assert.ok(numericFields.every(field=>field.id&&field.min!==null&&field.max!==null&&field.step!==null&&field.described&&field.bound==='true'),
+    name+' every simulator numeric input must have limits and an associated accessible error.');
    await page.setViewportSize({width:640,height:900});
    await page.evaluate(()=>{document.documentElement.style.zoom='2';});
    await noHorizontalOverflow(page,name+' homepage at 200% zoom');
