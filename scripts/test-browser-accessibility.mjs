@@ -102,7 +102,8 @@ try{
  await success.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await success.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await success.waitForFunction(()=>typeof window.startBasePay==='function'&&typeof window.BasePayCloud?.activateGuest==='function',{timeout:10000});
- await success.locator('#bp-start').click();
+ await success.locator('#bp-start').focus();
+ await success.keyboard.press('Enter');
  await success.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:10000});
  assert.equal(await success.evaluate(()=>document.activeElement?.classList.contains('tab-tutorial-start')),true,'Successful startup must focus the first activity');
  await success.close();
