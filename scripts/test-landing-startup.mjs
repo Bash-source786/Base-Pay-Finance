@@ -29,7 +29,7 @@ function makeHarness({ search = '', startBasePay } = {}) {
     textContent: 'Explore more money tools', disabled: false, dataset: {},
     setAttribute() {}, removeAttribute() {}
   };
-  const status = { textContent: '' };
+  const status = { textContent: '', setAttribute() {} };
   const app = { classList: { contains: value => value === 'hide' ? appHidden : false } };
   const mode = { classList: { contains: value => value === 'hide' ? modeHidden : false } };
   const saves = { classList: { contains: value => value === 'hide' ? savesHidden : false } };
