@@ -88,6 +88,8 @@ try{
  const plan5=await browser.newPage();
  await plan5.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await plan5.goto('http://127.0.0.1:4173/plan5-estimator.html',{waitUntil:'domcontentloaded'});
+ await plan5.locator('#salary').fill('30000');
+ assert.equal(await plan5.locator('#monthly').innerText(),'£37','A valid £30,000 salary must show the expected whole-pound Plan 5 payroll estimate.');
  await plan5.locator('#salary').fill('-1');
  assert.equal(await plan5.locator('#salary').getAttribute('aria-invalid'),'true','Plan 5 errors must be associated with the salary field');
  assert.equal(await plan5.locator('#monthly').innerText(),'—','Invalid Plan 5 inputs must clear stale results');
