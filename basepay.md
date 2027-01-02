@@ -19,4 +19,4 @@ Guest progress stays in the current browser. Sign in with email to keep progress
 
 BasePay is an educational simulation. It does not connect to your bank, move real money or provide financial advice.
 
-[Privacy](https://basepay.org.uk/privacy.html) · [Privacy in plain text](https://basepay.org.uk/privacy.md)
+[Privacy](https://basepay.org.uk/privacy) · [Privacy in plain text](https://basepay.org.uk/privacy.md)
