@@ -8,7 +8,7 @@
     const text = String(raw ?? '').trim();
     if (!text) return { valid: false, error: 'Enter ' + label + '.' };
     if (!/^(?:\d+|\d*\.\d{1,2})$/.test(text)) {
-      return { valid: false, error: 'Enter ' + label + ' as a number with no more than two decimal places.' };
+      return { valid: false, error: 'Enter ' + label + ' using numbers only, with no £ sign or commas and no more than two decimal places.' };
     }
     const value = Number(text);
     if (!Number.isFinite(value)) return { valid: false, error: 'Enter a valid ' + label + '.' };
@@ -59,7 +59,7 @@
     const values = {};
     for (const [key, label] of Object.entries(labels)) {
       const parsed = parseMoneyInput(rawValues[key], label, rules.limits.maximumAnnualSalary);
-      if (!parsed.valid) return parsed;
+      if (!parsed.valid) return { ...parsed, field: key };
       values[key] = parsed.value;
     }
     const deductions = values.tax + values.ni + values.loan + values.pension + values.other;
@@ -70,7 +70,7 @@
     let actual = null;
     if (actualText) {
       const parsed = parseMoneyInput(actualText, 'actual take-home pay', rules.limits.maximumAnnualSalary);
-      if (!parsed.valid) return parsed;
+      if (!parsed.valid) return { ...parsed, field: 'actual' };
       actual = parsed.value;
     }
     const net = Math.round((values.gross - deductions) * 100) / 100;
