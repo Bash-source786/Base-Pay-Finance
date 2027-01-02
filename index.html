@@ -875,7 +875,7 @@ img,svg,video,canvas,iframe{max-width:100%}
         <p class="lead">Practise budgeting, saving and investing with BasePay’s free UK money simulations, including an interactive investment simulator. Explore freely. No real money involved.</p>
         <div class="landing-start requires-js">
           <button class="btn primary" type="button" id="bp-start" onclick="startBasePayForLanding('youth')"><span data-start-label>Get started</span> <span aria-hidden="true">→</span></button>
-          <button class="btn ghost landing-adult-start" id="bp-start-adult" type="button" onclick="startBasePayForLanding('adult')"><span data-start-label>Explore more money tools</span></button>
+          <button class="btn ghost landing-adult-start" id="bp-start-adult" type="button" onclick="startBasePayForLanding('adult')"><span data-start-label>More money tools (18+)</span></button>
         </div>
         <p class="landing-note">Start straight away. Sign in only if you want to save your progress.</p>
         <p id="bp-start-status" class="bp-start-status" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -2900,7 +2900,7 @@ async function resetGuestProgress(){
 function confirmTurn18(){
  openModal(`<button class="modal-close" onclick="closeModal()">${iconSVG('x',16)}</button>
  <h3>Turn 18?</h3>
- <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. 18+ features become available, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
+ <p class="faint">Your Junior Cash ISA and Junior Stocks &amp; Shares ISA mature into their matching adult ISA types. additional money tools become available when you are 18 or over, and any lesson requirements still apply. You keep your lesson progress and XP, and your credit score starts at 640.</p>
  <div class="btn-row"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn primary" onclick="turn18(); closeModal(); document.getElementById('app-main').focus();">Yes, turn 18</button></div>`);
 }
 
@@ -4227,7 +4227,7 @@ function startBasePayForLanding(mode){
  }).finally(() => {
   buttons.forEach((button,index) => { button.disabled = priorDisabled[index]; });
   if(activeButton) activeButton.removeAttribute('aria-busy');
-  if(activeLabel) activeLabel.textContent = landingStartMode === 'adult' ? 'Explore more money tools' : 'Get started';
+  if(activeLabel) activeLabel.textContent = landingStartMode === 'adult' ? 'More money tools (18+)' : 'Get started';
   landingStartPromise = null;
  });
  return landingStartPromise;
