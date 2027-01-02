@@ -99,7 +99,7 @@ jobs:
       - name: Install browser audit dependencies
         run: |
           npm install --no-save --no-package-lock playwright @axe-core/playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Run responsive, accessibility and startup browser tests
         run: node scripts/test-browser-accessibility.mjs
       - name: Check HTML structure and local assets
