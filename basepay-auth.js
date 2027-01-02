@@ -241,7 +241,12 @@
   let mode = 'signin';
   function continueAsGuest(requestedMode = 'youth') {
     if (submitting || user || entering || mode === 'new-password') return;
-    if (guest) { allowAccess(); return true; }
+    if (guest) {
+      const result = window.BasePayCloud.activateGuest(requestedMode);
+      window.basepayLoadGuestSave(result);
+      allowAccess();
+      return true;
+    }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
