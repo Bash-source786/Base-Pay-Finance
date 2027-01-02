@@ -35,7 +35,7 @@ try{
   assert.equal(response?.status(),200,'Route should load: '+route);
   for(const width of widths){
    await page.setViewportSize({width,height:900});
-   const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+   const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,offenders:[...document.querySelectorAll('body *')].map(el=>{const r=el.getBoundingClientRect();return{tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};}).filter(el=>el.right>innerWidth+1||el.left< -1).slice(0,8)}));
    assert.ok(overflow.scroll<=overflow.client+1,'Horizontal overflow at '+width+'px on '+route+': '+JSON.stringify(overflow));
   }
   for(const width of [390,1440]){
