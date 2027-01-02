@@ -147,6 +147,22 @@ try{
    assert.ok(numericFields.length>0,name+' simulator must expose its numeric practice fields.');
    assert.ok(numericFields.every(field=>field.id&&field.min!==null&&field.max!==null&&field.step!==null&&field.described&&field.bound==='true'),
     name+' every simulator numeric input must have limits and an associated accessible error.');
+   const firstNumericId=numericFields[0].id;
+   const invalidField=await page.evaluate(id=>{
+    const input=document.getElementById(id),min=Number(input.min);
+    input.value=String(min-1);
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('blur'));
+    const error=document.getElementById(id+'-bp-error');
+    const invalid={flag:input.getAttribute('aria-invalid'),message:error?.textContent,visible:!!error&&!error.hidden};
+    input.value=String(min);
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('blur'));
+    return {invalid,cleared:!input.hasAttribute('aria-invalid')&&!!error?.hidden};
+   },firstNumericId);
+   assert.equal(invalidField.invalid.flag,'true',name+' must flag a negative simulator value.');
+   assert.ok(invalidField.invalid.message&&invalidField.invalid.visible,name+' must show an inline error beside the invalid simulator field.');
+   assert.equal(invalidField.cleared,true,name+' must clear the error when the value is corrected.');
    await page.setViewportSize({width:640,height:900});
    await page.evaluate(()=>{document.documentElement.style.zoom='2';});
    await noHorizontalOverflow(page,name+' homepage at 200% zoom');
