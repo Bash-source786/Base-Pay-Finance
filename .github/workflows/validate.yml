@@ -235,6 +235,8 @@ jobs:
         run: node scripts/test-scenario-source-of-truth.mjs
       - name: Test 2026/27 student-loan calculations
         run: node scripts/test-student-loan-plans.mjs
+      - name: Test standalone calculator validation and ISA configuration
+        run: node scripts/test-standalone-calculators.mjs
       - name: Test Plan 5, minimum wage and payslip calculators
         run: node scripts/test-plan5-estimator.mjs
       - name: Test Lifetime ISA withdrawal rules
