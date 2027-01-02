@@ -4217,7 +4217,7 @@ async function startBasePayForLanding(mode){
   button.textContent = 'Starting…';
  }
  controls.forEach(control => { control.disabled = true; control.setAttribute('aria-busy','true'); });
- if(status) status.textContent = 'Starting the simulator…';
+ if(status){status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent = 'Starting the simulator…';}
  landingStartMode = mode === 'adult' ? 'adult' : 'youth';
  window.basepayRequestedMode = landingStartMode;
  const params = new URLSearchParams(location.search);
@@ -4237,13 +4237,18 @@ async function startBasePayForLanding(mode){
   const saveFiles = document.getElementById('save-files');
   const appVisible = !!app && !app.classList.contains('hide');
   const recoveryVisible = (!!modeSelection && !modeSelection.classList.contains('hide')) || (!!saveFiles && !saveFiles.classList.contains('hide'));
-  opened = !!state || appVisible || recoveryVisible;
-  if(!opened) throw new Error('The simulator did not open. Please try again.');
-  if(status) status.textContent = recoveryVisible && !appVisible ? 'Your saved progress needs attention. Follow the recovery options below.' : '';
+  if(recoveryVisible && !appVisible){
+   if(status){status.setAttribute('role','alert');status.setAttribute('aria-live','assertive');status.textContent='Your saved progress needs attention. Follow the recovery options below.';}
+   if(button) button.textContent = 'Try again →';
+   return false;
+  }
+  opened = appVisible;
+  if(!opened) throw new Error('The simulator did not open.');
+  if(status){status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='';}
   return true;
  } catch(error) {
   landingDestination = null;
-  if(status) status.textContent = (error?.message || 'Something went wrong while starting BasePay.') + ' Select Try again to retry.';
+  if(status){status.setAttribute('role','alert');status.setAttribute('aria-live','assertive');status.textContent='BasePay could not start. Check your connection and try again.';}
   if(button) button.textContent = 'Try again →';
   return false;
  } finally {
@@ -4379,7 +4384,7 @@ function basepayLoadGuestSave({save, issue, damaged}){
   }).catch(error=>{
    if(landingStartPromise === startup) landingStartPromise = null;
    const message = document.getElementById('mode-error');
-   if(message) message.textContent = error?.message || 'The simulator could not start. Please try again.';
+   if(message) message.textContent = 'The simulator could not start. Please try again.';
   });
   return;
  }
