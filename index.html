@@ -4196,6 +4196,7 @@ function startBasePayForLanding(mode){
  if(landingStartPromise) return landingStartPromise;
  landingStartMode = mode === 'adult' ? 'adult' : 'youth';
  const buttons = [document.getElementById('bp-start'),document.getElementById('bp-start-adult')].filter(Boolean);
+ const priorDisabled = buttons.map(button => button.disabled);
  const activeButton = document.getElementById(landingStartMode === 'adult' ? 'bp-start-adult' : 'bp-start');
  const activeLabel = activeButton?.querySelector('[data-start-label]');
  const status = document.getElementById('bp-start-status');
@@ -4224,7 +4225,7 @@ function startBasePayForLanding(mode){
   if(errorPanel) errorPanel.hidden = false;
   return false;
  }).finally(() => {
-  buttons.forEach(button => { button.disabled = false; });
+  buttons.forEach((button,index) => { button.disabled = priorDisabled[index]; });
   if(activeButton) activeButton.removeAttribute('aria-busy');
   if(activeLabel) activeLabel.textContent = landingStartMode === 'adult' ? 'Explore more money tools' : 'Get started';
   landingStartPromise = null;
@@ -4245,6 +4246,7 @@ function finishLandingDestination(){
  }
 }
 async function startGame(mode){
+ window.basepaySimulatorActive = false;
  const save = defaultState(mode);
  save.savedAt=new Date().toISOString();
  if(!await prepareNewSave(save)) return false;
@@ -4257,27 +4259,40 @@ async function startGame(mode){
   buildTabBar();
   switchTab('home');
   renderAll();
+  window.basepaySimulatorActive = true;
   document.querySelector('#tab-home .tab-tutorial-start')?.focus({preventScroll:true});
   return true;
  } catch(error) {
   state = null;
+  window.basepaySimulatorActive = false;
   document.getElementById('app')?.classList.add('hide');
   document.getElementById('landing')?.classList.remove('hide');
   throw error;
  }
 }
 function resumeGame(saved){
- trackAnalytics('simulator_resumed');
- // Preserve the former Plan 2 calculation for existing saves; new adult saves default to Plan 5.
- if(!saved.studentLoanPlan) saved.studentLoanPlan=saved.studentLoan?'plan2':'plan5';
- if(!STUDENT_LOAN_PLANS[saved.studentLoanPlan]) saved.studentLoanPlan='plan5';
- state = saved;
- document.getElementById('landing').classList.add('hide');
- document.getElementById('app').classList.remove('hide');
- buildTabBar();
- switchTab('home');
- renderAll();
- document.getElementById('app-main')?.focus({preventScroll:true});
+ window.basepaySimulatorActive = false;
+ try {
+  trackAnalytics('simulator_resumed');
+  // Preserve the former Plan 2 calculation for existing saves; new adult saves default to Plan 5.
+  if(!saved.studentLoanPlan) saved.studentLoanPlan=saved.studentLoan?'plan2':'plan5';
+  if(!STUDENT_LOAN_PLANS[saved.studentLoanPlan]) saved.studentLoanPlan='plan5';
+  state = saved;
+  document.getElementById('landing').classList.add('hide');
+  document.getElementById('app').classList.remove('hide');
+  buildTabBar();
+  switchTab('home');
+  renderAll();
+  window.basepaySimulatorActive = true;
+  document.getElementById('app-main')?.focus({preventScroll:true});
+  return true;
+ } catch(error) {
+  state = null;
+  window.basepaySimulatorActive = false;
+  document.getElementById('app')?.classList.add('hide');
+  document.getElementById('landing')?.classList.remove('hide');
+  throw error;
+ }
 }
 let showingSaveFiles = false;
 function formatSaveDate(value){
@@ -4330,8 +4345,12 @@ async function showSaveFiles(){
 function openSaveFile(index){
  const save = window.BasePayCloud.selectFile(index);
  if(save){
-  resumeGame(save);
-  document.getElementById('app-main').focus();
+  try {
+   resumeGame(save);
+   document.getElementById('app-main')?.focus();
+  } catch(error) {
+   toast(error.message || 'Could not open this save file. Please try again.','warn');
+  }
   return;
  }
  document.getElementById('landing').classList.remove('choosing-save');
@@ -4364,6 +4383,11 @@ function basepayLoadGuestSave({save, issue, damaged}){
    if(!started) throw new Error('Could not create a simulator save. Please try again.');
    finishLandingDestination();
    return true;
+  }).catch(error => {
+   const modeError = document.getElementById('mode-error');
+   if(modeError) modeError.textContent = error?.message || 'The simulator could not start. Please try again.';
+   document.getElementById('mode-selection')?.classList.remove('hide');
+   throw error;
   });
   return landingStartPromise;
  }
