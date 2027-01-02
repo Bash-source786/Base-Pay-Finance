@@ -4323,8 +4323,8 @@ async function startGame(mode){
  window.basepayFocusFirstActivity=()=>{
   if(!window.basepayPendingFirstActivityFocus)return false;
   const host=document.getElementById('bp-daily-dilemma');
-  const target=host?.querySelector('[data-choice]:not([disabled])')
-   || host?.querySelector('#bp-dilemma-title')
+  const target=host?.querySelector('#bp-dilemma-title')
+   || host?.querySelector('[data-choice]:not([disabled])')
    || document.getElementById('app-main');
   if(!target)return false;
   const active=document.activeElement;
