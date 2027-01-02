@@ -251,6 +251,8 @@ jobs:
         run: node scripts/test-teacher-kit.mjs
       - name: Test homepage simulator startup
         run: node scripts/test-landing-start.mjs
+      - name: Test privacy data flows and safeguarding disclosures
+        run: node scripts/test-privacy-flows.mjs
       - name: Test Home and completion UX
         run: node scripts/test-home-ux.mjs
       - name: Test progression grammar
