@@ -76,7 +76,7 @@ jobs:
       - name: Build Cloudflare Pages output
         run: |
           node scripts/build.mjs
-          for file in basepay-financial-rules.js basepay-calculators.js about-calculations.html basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html plan5-estimator.html payslip-checker.html minimum-wage-checker.html isa-guide.html _redirects; do
+          for file in basepay-financial-rules.js basepay-calculators.js basepay-input-validation.js about-calculations.html basepay-daily-dilemma.js basepay-review-fixes.js basepay-challenges.js about.html terms.html accessibility.html changelog.html contact.html plan5-estimator.html payslip-checker.html minimum-wage-checker.html isa-guide.html _redirects; do
             test -f "dist/$file" || { echo "Missing dist/$file"; exit 1; }
           done
           test -f functions/index.js || { echo 'Missing dynamic dilemma metadata function'; exit 1; }
@@ -253,6 +253,8 @@ jobs:
         run: node scripts/test-supabase-migration-history.mjs
       - name: Test budget storage and input validation
         run: node scripts/test-budget-storage.mjs
+      - name: Test simulator numeric input validation
+        run: node scripts/test-simulator-input-validation.mjs
       - name: Test Buy Now Pay Later calculations
         run: node scripts/test-bnpl.mjs
       - name: Test cloud save conflict recovery
