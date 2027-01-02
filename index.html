@@ -104,6 +104,21 @@ button{font-family:var(--font-ui);}
 .landing-actions .btn{display:inline-flex;align-items:center;gap:7px;min-height:36px}
 .ui-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .outline-icon{display:inline-block;vertical-align:-3px;flex:0 0 auto}
+.landing-start-status{min-height:1.4em;margin:8px 0 0;color:var(--red);font-size:12px}
+.landing-quick-start{max-width:624px;margin:0 auto 28px;padding:0 22px}
+.landing-quick-start h2{font-size:15px;margin:0 0 10px;color:var(--text)}
+.landing-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.landing-quick-link{display:flex;min-width:0;min-height:78px;flex-direction:column;justify-content:center;gap:4px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);text-decoration:none}
+.landing-quick-link strong{font-size:12px;line-height:1.35}
+.landing-quick-link span{font-size:11px;line-height:1.45;color:var(--text-dim)}
+.landing-quick-link:hover{border-color:var(--cyan)}
+.landing-quick-link:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.landing-nojs{max-width:624px;margin:0 auto 24px;padding:16px 22px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.landing-nojs h2{font-size:15px;margin-bottom:8px}
+.landing-nojs p,.landing-nojs li{font-size:12px;color:var(--text-dim)}
+.landing-nojs ul{padding-left:20px}
+.landing-nojs a{color:var(--cyan)}
+@media(max-width:480px){.landing-quick-grid{grid-template-columns:1fr}.landing-quick-link{min-height:68px}}
 .penny-home-intro{width:calc(100% - 44px);max-width:624px;min-width:0;margin:0 auto 34px;padding:16px 22px;display:flex;align-items:center;gap:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);font:inherit;text-align:left}
 .penny-home-intro img{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain}
 .penny-home-intro>span{display:block;flex:1;min-width:0}
@@ -861,11 +876,22 @@ img,svg,video,canvas,iframe{max-width:100%}
         <h1 id="landing-title">Make better money decisions.</h1>
         <p class="lead">Practise budgeting, saving and investing with BasePay’s free UK money simulations, including an interactive investment simulator. Explore freely. No real money involved.</p>
         <div class="landing-start requires-js">
-          <button class="btn primary" type="button" id="bp-start" onclick="startBasePayForLanding('youth')">Get started <span aria-hidden="true">→</span></button>
+          <button class="btn primary" type="button" id="bp-start" aria-describedby="bp-start-status" onclick="startBasePayForLanding('youth')">Get started <span aria-hidden="true">→</span></button>
           <button class="btn ghost landing-adult-start" type="button" onclick="startBasePayForLanding('adult')">Explore more money tools</button>
         </div>
         <p class="landing-note">Start straight away. Sign in only if you want to save your progress.</p>
+        <p id="bp-start-status" class="landing-start-status" role="status" aria-live="polite" aria-atomic="true"></p>
         <noscript><p>Enable JavaScript to start the simulator. <a href="basepay.md">Read the BasePay guide</a>.</p></noscript>
+      </div>
+    </section>
+    <section class="landing-quick-start requires-js" aria-labelledby="landing-quick-start-title">
+      <h2 id="landing-quick-start-title">Choose where to start</h2>
+      <div class="landing-quick-grid">
+        <a class="landing-quick-link" href="/?dilemma=today"><strong>Try today’s Daily Dilemma</strong><span>Make a quick money choice and explore the trade-offs.</span></a>
+        <a class="landing-quick-link" href="/payslip-checker.html"><strong>Check a payslip</strong><span>Understand how deductions affect take-home pay.</span></a>
+        <a class="landing-quick-link" href="/plan5-estimator.html"><strong>Estimate Plan 5 repayments</strong><span>Explore an educational student-loan estimate.</span></a>
+        <a class="landing-quick-link" href="/isa-guide.html"><strong>Explore an ISA</strong><span>Learn how Junior, adult and Lifetime ISAs differ.</span></a>
+        <a class="landing-quick-link" href="/?tool=budget"><strong>Build a simple budget</strong><span>Practise planning income, spending and savings.</span></a>
       </div>
     </section>
     <aside class="penny-home-intro" role="note" aria-label="Meet Penny, the BasePay mascot">
@@ -881,6 +907,20 @@ img,svg,video,canvas,iframe{max-width:100%}
       </ul>
       <p>Free guest play for people aged 13 and over. No bank details, no real money and no public leaderboard.</p>
     </section>
+    <noscript>
+      <section class="landing-nojs" aria-labelledby="landing-nojs-title">
+        <h2 id="landing-nojs-title">Explore BasePay without the simulator</h2>
+        <p>The interactive simulator and Daily Dilemma need JavaScript. You can still use these standalone learning tools and read the static guides:</p>
+        <ul>
+          <li><a href="/payslip-checker.html">Check a payslip</a></li>
+          <li><a href="/plan5-estimator.html">Estimate Plan 5 repayments</a></li>
+          <li><a href="/minimum-wage-checker.html">Check minimum wage rates</a></li>
+          <li><a href="/isa-guide.html">Explore ISAs</a></li>
+          <li><a href="/basepay.md#simple-budget">Read the simple budgeting guide</a></li>
+          <li><a href="/basepay.md#daily-dilemma">Read how the Daily Dilemma works</a></li>
+        </ul>
+      </section>
+    </noscript>
   </main>
   <section class="save-files hide" id="save-files">
     <h2 id="save-files-title" tabindex="-1">Choose a save file</h2>
@@ -4164,10 +4204,52 @@ async function prepareNewSave(save){
 let landingDestination = null;
 let landingStartPromise = null;
 let landingStartMode = 'youth';
-function startBasePayForLanding(mode){
+let landingStartBusy = false;
+async function startBasePayForLanding(mode){
+ if(landingStartBusy) return false;
+ landingStartBusy = true;
+ const button = mode === 'adult' ? document.querySelector('.landing-adult-start') : document.getElementById('bp-start');
+ const status = document.getElementById('bp-start-status');
+ const controls = Array.from(document.querySelectorAll('.landing-start button'));
+ if(button){
+  if(!button.dataset.basepayIdleLabel) button.dataset.basepayIdleLabel = button.textContent.trim();
+  button.textContent = 'Starting…';
+ }
+ controls.forEach(control => { control.disabled = true; control.setAttribute('aria-busy','true'); });
+ if(status) status.textContent = 'Starting the simulator…';
  landingStartMode = mode === 'adult' ? 'adult' : 'youth';
  window.basepayRequestedMode = landingStartMode;
- window.startBasePay();
+ const params = new URLSearchParams(location.search);
+ landingDestination = params.get('tool') === 'budget' ? 'tools' : null;
+ let opened = false;
+ try {
+  if(typeof window.startBasePay !== 'function') throw new Error('The simulator has not finished loading. Reload the page and try again.');
+  const accepted = window.startBasePay();
+  if(accepted === false) throw new Error('BasePay is still finishing setup. Please try again in a moment.');
+  const pending = landingStartPromise;
+  if(pending){
+   const started = await pending;
+   if(started === false) throw new Error('The starting simulation could not be created. Please try again.');
+  }
+  const app = document.getElementById('app');
+  const modeSelection = document.getElementById('mode-selection');
+  const saveFiles = document.getElementById('save-files');
+  const appVisible = !!app && !app.classList.contains('hide');
+  const recoveryVisible = (!!modeSelection && !modeSelection.classList.contains('hide')) || (!!saveFiles && !saveFiles.classList.contains('hide'));
+  opened = !!state || appVisible || recoveryVisible;
+  if(!opened) throw new Error('The simulator did not open. Please try again.');
+  if(status) status.textContent = recoveryVisible && !appVisible ? 'Your saved progress needs attention. Follow the recovery options below.' : '';
+  return true;
+ } catch(error) {
+  landingDestination = null;
+  if(status) status.textContent = (error?.message || 'Something went wrong while starting BasePay.') + ' Select Try again to retry.';
+  if(button) button.textContent = 'Try again →';
+  return false;
+ } finally {
+  controls.forEach(control => { control.disabled = false; control.removeAttribute('aria-busy'); });
+  if(!opened && button && button.textContent === 'Starting…') button.textContent = button.dataset.basepayIdleLabel || 'Get started →';
+  landingStartBusy = false;
+ }
 }
 function finishLandingDestination(){
  const destination = landingDestination;
@@ -4189,7 +4271,10 @@ async function startGame(mode){
  buildTabBar();
  switchTab('home');
  renderAll();
- document.querySelector('#tab-home .tab-tutorial-start')?.focus({preventScroll:true});
+ const firstActivity = document.querySelector('#tab-home .tab-tutorial-start')
+  || document.querySelector('#tab-home button:not([disabled])')
+  || document.getElementById('app-main');
+ firstActivity?.focus({preventScroll:true});
 }
 function resumeGame(saved){
  trackAnalytics('simulator_resumed');
@@ -4285,8 +4370,16 @@ function basepayLoadGuestSave({save, issue, damaged}){
  if(!issue){
   const preferredMode = landingStartMode;
   landingStartMode = 'youth';
-  landingStartPromise = startGame(preferredMode);
-  landingStartPromise.then(()=>{ landingStartPromise = null; finishLandingDestination(); });
+  const startup = startGame(preferredMode);
+  landingStartPromise = startup;
+  startup.then(()=>{
+   if(landingStartPromise === startup) landingStartPromise = null;
+   finishLandingDestination();
+  }).catch(error=>{
+   if(landingStartPromise === startup) landingStartPromise = null;
+   const message = document.getElementById('mode-error');
+   if(message) message.textContent = error?.message || 'The simulator could not start. Please try again.';
+  });
   return;
  }
  document.getElementById('mode-selection').classList.remove('hide');
