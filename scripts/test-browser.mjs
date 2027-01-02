@@ -151,6 +151,22 @@ try{
    await context.close();
   }finally{await browser.close();}
  }
+ // A failed startup dependency must produce a visible retry rather than a silent no-op.
+ {
+  const browser=await chromium.launch({headless:true});
+  try{
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+   const page=await context.newPage();
+   await page.route('**/basepay-auth.js',route=>route.abort());
+   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   await page.waitForSelector('#bp-start');
+   await page.locator('#bp-start').click();
+   await page.waitForFunction(()=>document.getElementById('bp-start-status')?.getAttribute('role')==='alert',{timeout:8000});
+   assert.match(await page.locator('#bp-start-status').innerText(),/could not start/i);
+   assert.equal(await page.locator('#bp-start').innerText(),'Try again →');
+   await context.close();
+  }finally{await browser.close();}
+ }
  // The static Markdown fallback must also be served by the built site.
  {
   const browser=await chromium.launch({headless:true});
