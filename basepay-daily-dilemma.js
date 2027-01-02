@@ -245,6 +245,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   // dilemma attached across guest startup, tab switches and later Home re-renders.
   let homeLoadInFlight=false;
   function ensureHomeDilemma(){
+    if(new URLSearchParams(location.search).has('dilemma'))return;
     const home=document.getElementById('tab-home');
     if(!home)return;
     let host=home.querySelector('#bp-daily-dilemma');
