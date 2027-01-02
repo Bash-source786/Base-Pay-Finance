@@ -74,11 +74,16 @@ try{
   try{
    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:name==='WebKit',hasTouch:name==='WebKit',serviceWorkers:'block'});
    const page=await context.newPage();
+   await page.addInitScript(()=>{
+    window.__basepayCLS=0;
+    try{new PerformanceObserver(list=>list.getEntries().forEach(entry=>{if(!entry.hadRecentInput)window.__basepayCLS+=entry.value;})).observe({type:'layout-shift',buffered:true});}catch(_){}
+   });
    await blockUnneededThirdParties(page);
    const pageErrors=[];
    page.on('pageerror',error=>pageErrors.push(error.message));
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
    await page.waitForLoadState('load');
+   await page.waitForTimeout(300);
    await verifyLocalLinks(page,name+' homepage');
    const performanceMetrics=await page.evaluate(()=>{
     const nav=performance.getEntriesByType('navigation')[0];
@@ -87,12 +92,14 @@ try{
      domContentLoadedMs:nav?.domContentLoadedEventEnd||0,
      loadMs:nav?.loadEventEnd||0,
      localTransferBytes:local.reduce((sum,entry)=>sum+(entry.transferSize||0),0),
-     localResourceCount:local.length
+     localResourceCount:local.length,
+     cumulativeLayoutShift:window.__basepayCLS||0
     };
    });
    assert.ok(performanceMetrics.domContentLoadedMs>0&&performanceMetrics.domContentLoadedMs<5000,name+' homepage DOM content load exceeded the 5s smoke-test budget.');
    assert.ok(performanceMetrics.loadMs>0&&performanceMetrics.loadMs<10000,name+' homepage load exceeded the 10s smoke-test budget.');
    assert.ok(performanceMetrics.localTransferBytes<5000000,name+' local homepage assets exceeded the 5MB transfer budget.');
+   assert.ok(performanceMetrics.cumulativeLayoutShift<0.1,name+' homepage cumulative layout shift exceeded 0.1.');
    console.log(name+' homepage performance: '+JSON.stringify(performanceMetrics));
    await page.waitForSelector('#bp-start');
    await page.waitForTimeout(300);
