@@ -43,6 +43,14 @@ try{
    const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
    for(const v of result.violations) violations.push({route,width,id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.slice(0,4).map(n=>({target:n.target,summary:n.failureSummary?.slice(0,500)}))});
   }
+  if(route==='/'){
+   await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
+   for(const width of [390,1440]){
+    await page.setViewportSize({width,height:900});
+    const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    for(const v of result.violations) violations.push({route:route+' [dark]',width,id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.slice(0,4).map(n=>({target:n.target,summary:n.failureSummary?.slice(0,500)}))});
+   }
+  }
  }
  assert.equal((await page.goto('http://127.0.0.1:4173/basepay.md',{waitUntil:'domcontentloaded'}))?.status(),200,'BasePay markdown route should load');
  await browserContext.close();
@@ -101,6 +109,8 @@ try{
  const success=await browser.newPage();
  await success.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await success.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await success.emulateMedia({reducedMotion:'reduce'});
+ assert.equal(await success.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true,'Reduced-motion preference must be respected by the browser environment');
  await success.waitForFunction(()=>typeof window.startBasePay==='function'&&typeof window.BasePayCloud?.activateGuest==='function',{timeout:10000});
  await success.locator('#bp-start').focus();
  await success.keyboard.press('Enter');
