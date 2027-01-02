@@ -30,7 +30,10 @@ async function noHorizontalOverflow(page,label){
 async function axeScan(page,label){
  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
  const blocking=result.violations.filter(item=>['serious','critical'].includes(item.impact));
- if(result.violations.length)console.log(label+' axe findings: '+result.violations.map(v=>v.id+' ('+v.impact+')').join(', '));
+ if(result.violations.length){
+  console.log(label+' axe findings: '+result.violations.map(v=>v.id+' ('+v.impact+')').join(', '));
+  for(const violation of result.violations)for(const node of violation.nodes)console.log(JSON.stringify({id:violation.id,target:node.target,summary:node.failureSummary}));
+ }
  assert.equal(blocking.length,0,label+' has serious/critical accessibility violations: '+blocking.map(v=>v.id).join(', '));
 }
 try{
