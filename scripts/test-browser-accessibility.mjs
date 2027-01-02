@@ -54,6 +54,50 @@ try{
  assert.ok(await noJs.locator('noscript').count(),'No-JS visitor must receive a useful fallback');
  await noJs.close();
 
+ const noJsCalculator=await browser.newPage();
+ await noJsCalculator.setJavaScriptEnabled(false);
+ await noJsCalculator.goto('http://127.0.0.1:4173/plan5-estimator.html',{waitUntil:'domcontentloaded'});
+ assert.ok((await noJsCalculator.locator('noscript').innerText()).includes('£25,000'),'Plan 5 must provide a useful static no-JavaScript explanation');
+ await noJsCalculator.close();
+
+ const calculatorFailure=await browser.newPage();
+ await calculatorFailure.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await calculatorFailure.route('**/basepay-calculators.js',route=>route.abort());
+ await calculatorFailure.goto('http://127.0.0.1:4173/plan5-estimator.html',{waitUntil:'domcontentloaded'});
+ await calculatorFailure.locator('#calculator-startup-error').waitFor({state:'visible',timeout:5000});
+ await calculatorFailure.close();
+
+ const payslip=await browser.newPage();
+ await payslip.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await payslip.goto('http://127.0.0.1:4173/payslip-checker.html',{waitUntil:'domcontentloaded'});
+ await payslip.locator('#gross').fill('-1');
+ assert.equal(await payslip.locator('#gross').getAttribute('aria-invalid'),'true','Payslip errors must be associated with the invalid field');
+ assert.equal(await payslip.locator('#net').innerText(),'—','Invalid payslip inputs must clear stale results');
+ await payslip.locator('#reset').click();
+ assert.equal(await payslip.locator('#gross').inputValue(),'','Payslip reset must clear entered values');
+ await payslip.close();
+
+ const plan5=await browser.newPage();
+ await plan5.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await plan5.goto('http://127.0.0.1:4173/plan5-estimator.html',{waitUntil:'domcontentloaded'});
+ await plan5.locator('#salary').fill('-1');
+ assert.equal(await plan5.locator('#salary').getAttribute('aria-invalid'),'true','Plan 5 errors must be associated with the salary field');
+ assert.equal(await plan5.locator('#monthly').innerText(),'—','Invalid Plan 5 inputs must clear stale results');
+ await plan5.locator('#clear-salary').click();
+ assert.equal(await plan5.locator('#salary').inputValue(),'','Plan 5 clear action must clear entered values');
+ await plan5.close();
+
+ const minimum=await browser.newPage();
+ await minimum.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+ await minimum.goto('http://127.0.0.1:4173/minimum-wage-checker.html',{waitUntil:'domcontentloaded'});
+ await minimum.locator('#rate').fill('-1');
+ assert.equal(await minimum.locator('#rate').getAttribute('aria-invalid'),'true','Minimum wage errors must be associated with the hourly pay field');
+ assert.equal(await minimum.locator('#minimum').innerText(),'—','Invalid minimum wage inputs must clear stale results');
+ await minimum.locator('#clear-rate').click();
+ assert.equal(await minimum.locator('#rate').inputValue(),'','Minimum wage clear action must clear entered values');
+ assert.equal(await minimum.locator('#rate-error').isVisible(),false,'Clearing hourly pay must clear its error');
+ await minimum.close();
+
  const success=await browser.newPage();
  await success.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
  await success.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
