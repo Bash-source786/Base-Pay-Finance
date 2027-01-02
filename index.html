@@ -4240,6 +4240,7 @@ let landingStartMode = 'youth';
 let landingStartBusy = false;
 async function startBasePayForLanding(mode){
  window.basepayStartupAttempted = true;
+ window.basepayStarted = false;
  if(landingStartBusy) return false;
  landingStartBusy = true;
  const button = mode === 'adult' ? document.querySelector('.landing-adult-start') : document.getElementById('bp-start');
