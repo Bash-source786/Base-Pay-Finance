@@ -4406,6 +4406,7 @@ async function basepayImportOldSave(){
  toast('Your previous progress was saved to save file 1.');
 }
 function basepayClearForSignOut(){
+ window.basepaySimulatorActive = false;
  window.BasePayTutorial?.exit(false);
  window.BasePayBudget?.resetSession();
  document.getElementById('tab-tools').replaceChildren();
