@@ -197,6 +197,17 @@ try{
    assert.equal(invalidField.invalid.flag,'true',name+' must flag a negative simulator value.');
    assert.ok(invalidField.invalid.message&&invalidField.invalid.visible,name+' must show an inline error beside the invalid simulator field.');
    assert.equal(invalidField.cleared,true,name+' must clear the error when the value is corrected.');
+   const standalonePage=await context.newPage();
+   await blockUnneededThirdParties(standalonePage);
+   const standaloneErrors=[];
+   standalonePage.on('pageerror',error=>standaloneErrors.push(error.message));
+   await standalonePage.goto(origin+'/?dilemma=today',{waitUntil:'domcontentloaded'});
+   await standalonePage.waitForSelector('#bp-dilemma-standalone');
+   await standalonePage.waitForSelector('#bp-daily-dilemma .bp-dilemma',{state:'visible',timeout:8000});
+   assert.ok((await standalonePage.locator('#bp-daily-dilemma').innerText()).includes('The Daily Dilemma'),name+' standalone Daily Dilemma must render without waiting for Supabase.');
+   assert.deepEqual(standaloneErrors,[],name+' standalone Daily Dilemma must not throw JavaScript errors.');
+   await verifyLocalLinks(standalonePage,name+' standalone Daily Dilemma');
+   await standalonePage.close();
    await page.setViewportSize({width:640,height:900});
    await page.evaluate(()=>{document.documentElement.style.zoom='2';});
    await noHorizontalOverflow(page,name+' homepage at 200% zoom');
