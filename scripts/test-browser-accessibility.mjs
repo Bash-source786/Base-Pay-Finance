@@ -122,6 +122,10 @@ try{
  assert.ok(await success.locator('#app footer a[href="/accessibility.html"]').count(),'Simulator footer must expose Accessibility.');
  const appAxe=await new AxeBuilder({page:success}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
  assert.equal(appAxe.violations.length,0,'Simulator first screen must pass axe-core: '+JSON.stringify(appAxe.violations.map(v=>({id:v.id,nodes:v.nodes.slice(0,4).map(n=>({target:n.target,summary:n.failureSummary?.slice(0,300)}))}))));
+ await success.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
+ const darkAppAxe=await new AxeBuilder({page:success}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+ assert.equal(darkAppAxe.violations.length,0,'Simulator dark theme must pass axe-core: '+JSON.stringify(darkAppAxe.violations.map(v=>({id:v.id,nodes:v.nodes.slice(0,4).map(n=>({target:n.target,summary:n.failureSummary?.slice(0,300)}))}))));
+
 
  await successContext.close();
 
