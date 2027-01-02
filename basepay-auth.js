@@ -207,7 +207,7 @@
         <footer class="footer-note">
           <p>BasePay is an educational simulation. It is not financial advice.</p>
           <nav aria-label="Privacy">
-            <a href="privacy.html">Privacy</a>
+            <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="accessibility.html">Accessibility</a>
           </nav>
         </footer>
       </section>`;
