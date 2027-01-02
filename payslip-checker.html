@@ -42,6 +42,8 @@
   const values=Object.fromEntries(ids.map(id=>[id,document.getElementById(id).value]));
   const result=window.BasePayCalculators.calculatePayslip(values);
   if(!result.valid){
+   document.getElementById('net').textContent='—';
+   document.getElementById('comparison').textContent='Correct the highlighted field to see the updated result.';
    if(result.field){
     const input=document.getElementById(result.field),fieldError=document.getElementById(result.field+'-error');
     input.setAttribute('aria-invalid','true');fieldError.textContent=result.error;fieldError.hidden=false;
