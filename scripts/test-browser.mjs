@@ -137,13 +137,13 @@ try{
    await axeScan(page,name+' homepage light theme');
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:12000});
+   await page.waitForSelector('#bp-daily-dilemma',{state:'visible',timeout:8000});
+   await page.waitForFunction(()=>document.activeElement?.closest('#bp-daily-dilemma')||document.activeElement?.id==='bp-dilemma-title',{timeout:8000});
    const focus=await page.evaluate(()=>{
     const active=document.activeElement;
-    return {id:active?.id,insideHome:!!active?.closest('#tab-home'),insideApp:!!active?.closest('#app')};
+    return {id:active?.id,insideDilemma:!!active?.closest('#bp-daily-dilemma')};
    });
-   assert.ok(focus.insideHome||focus.id==='app-main',name+' startup must move focus into the first app activity.');
-   await page.waitForSelector('#bp-daily-dilemma',{state:'visible',timeout:8000});
-   assert.ok(await page.locator('#bp-daily-dilemma').isVisible(),name+' must show the Daily Dilemma as an obvious first activity.');
+   assert.ok(focus.insideDilemma||focus.id==='bp-dilemma-title',name+' startup must focus the first Daily Dilemma activity.');
    for(const width of widths){
     await page.setViewportSize({width,height:900});
     await noHorizontalOverflow(page,name+' simulator at '+width+'px');
