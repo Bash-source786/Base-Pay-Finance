@@ -38,6 +38,14 @@ try{
    const overflow=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,offenders:[...document.querySelectorAll('body *')].map(el=>{const r=el.getBoundingClientRect();return{tag:el.tagName,id:el.id,className:typeof el.className==='string'?el.className:'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width)};}).filter(el=>el.right>innerWidth+1||el.left< -1).slice(0,8)}));
    assert.ok(overflow.scroll<=overflow.client+1,'Horizontal overflow at '+width+'px on '+route+': '+JSON.stringify(overflow));
   }
+  if(route==='/'){
+   await page.waitForLoadState('load');
+   const perf=await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return{domContentLoadedMs:Math.round(n?.domContentLoadedEventEnd||0),loadMs:Math.round(n?.loadEventEnd||0),transferBytes:performance.getEntriesByType('resource').reduce((sum,e)=>sum+(e.transferSize||0),0)};});
+   assert.ok(perf.domContentLoadedMs>0&&perf.domContentLoadedMs<5000,'Homepage DOM must become ready within 5 seconds: '+JSON.stringify(perf));
+   assert.ok(perf.loadMs>0&&perf.loadMs<10000,'Homepage must finish loading within 10 seconds: '+JSON.stringify(perf));
+   assert.ok(perf.transferBytes<5000000,'Homepage resource transfer should remain below 5 MB: '+JSON.stringify(perf));
+   console.log('Homepage performance smoke:',JSON.stringify(perf));
+  }
   for(const width of [390,1440]){
    await page.setViewportSize({width,height:900});
    const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
