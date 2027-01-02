@@ -25,7 +25,7 @@ for(const value of [
 ])assert.ok(headers.includes(value),'Missing security header: '+value);
 assert.ok(headerCsp.includes("img-src 'self' data: blob:"),'Images must be restricted to local/data/blob sources.');
 assert.ok(headerCsp.includes('https://vemddzmdagamlvbiorvq.supabase.co'),'CSP must allow only the configured Supabase project.');
-assert.ok(!headerCsp.includes('*.supabase.co')&&!headerCsp.includes('img-src')===false,'CSP must not use wildcard Supabase origins.');
+assert.ok(!headerCsp.includes('*.supabase.co'),'CSP must not use wildcard Supabase origins.');
 assert.ok(!headerCsp.includes('img-src') || !headerCsp.includes('https:;'),'CSP must not allow arbitrary HTTPS images.');
 
 for(const setting of [
@@ -52,5 +52,14 @@ for(const page of ['payslip-checker.html','plan5-estimator.html','minimum-wage-c
 }
 assert.ok(privacy.includes('does not send PostHog your email, password or financial inputs'),'Privacy page must accurately disclose the analytics boundary.');
 assert.ok(teachers.includes('/qrcode-generator.js')&&!teachers.includes('api.qrserver.com'),'Teacher QR generation must remain local.');
+const index=read('index.html'),auth=read('basepay-auth.js'),parents=read('parents.html'),contact=read('contact.html'),challenge=read('basepay-challenges.js');
+for(const page of ['about.html','privacy.html','terms.html','accessibility.html','parents.html','teachers.html','payslip-checker.html','plan5-estimator.html','minimum-wage-checker.html','isa-guide.html','changelog.html','contact.html']){
+ assert.ok(read(page).includes('basepay-global-footer'),'Missing global legal footer on '+page+'.');
+}
+for(const href of ['/privacy.html','/terms.html','/accessibility.html'])assert.ok(index.includes(href),'Homepage must keep legal links visible: '+href);
+assert.ok(auth.includes('I confirm that I am at least 13 years old.')&&auth.includes('href="privacy.html"')&&auth.includes('href="terms.html"')&&auth.includes('href="accessibility.html"'),'Account flow must confirm age and expose legal links.');
+assert.ok(parents.includes('BasePay is intended for people aged 13 and over')&&contact.includes('BasePay is intended for people aged 13 and over'),'Parents and contact pages must show the 13+ age message.');
+assert.ok(dilemma.includes('For ages 13 and over')&&challenge.includes('For ages 13 and over'),'Standalone activities must show the 13+ age message.');
+
 console.warn('Review note: the approved Privacy wording still says the teacher QR uses an external image service, but the current teacher kit generates it locally. Legal wording was deliberately left unchanged pending approval.');
 console.log('Privacy data-flow boundaries, opt-in analytics and hardened CSP checks passed.');
