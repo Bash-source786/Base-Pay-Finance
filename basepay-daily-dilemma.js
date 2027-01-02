@@ -12,6 +12,8 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   const deepLink = () => location.origin + location.pathname + '?dilemma=' + today + (voteState?.choice!==undefined?'&picked='+voteState.choice:'');
   let client = null;
   let voteState = null;
+  let voteInProgress=false;
+  let retryInProgress=false;
   let viewTracked=false;
   function getClient(){
     if(client) return client;
@@ -33,7 +35,7 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   function resultsMarkup(){
     const counts=voteState?.counts;
     const total=counts?counts[0]+counts[1]:0;
-    if(voteState?.resultsUnavailable) return `<p class="faint">${voteState?.choice===0||voteState?.choice===1?'Your choice is saved on this browser. ':''}The shared results haven't loaded yet. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry">Retry results</button>`;
+    if(voteState?.resultsUnavailable) return `<p class="faint">${voteState?.choice===0||voteState?.choice===1?'Your choice is saved on this browser. ':''}The shared results haven't loaded yet. Try again shortly.</p><button class="btn ghost" type="button" id="bp-dilemma-retry" ${voteState?.submitting||voteState?.retrying?'disabled':''}>Retry results</button>`;
     if(total<30) return !isCurrentDilemma
       ? `<p class="faint">Fewer than 30 votes were recorded, so percentages are hidden rather than overstate a small sample.</p>`
       : `<p class="faint">Early votes are coming in — you're one of the first. Challenge a friend to grow the split.</p>`;
@@ -76,13 +78,14 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
   async function loadVote(){
     try{
       const saved=JSON.parse(localStorage.getItem('basepay-dilemma-'+today)||'null');
-      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,reset:saved?.reset===true,voterId:saved?.voterId,counts:null,resultsUnavailable:false};
-    }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:false};}
+      voteState={choice:saved&&[0,1].includes(saved.choice)?saved.choice:undefined,synced:saved?.synced===true,reset:saved?.reset===true,voterId:saved?.voterId,counts:null,resultsUnavailable:true};
+    }catch(_){voteState={choice:undefined,counts:null,resultsUnavailable:true};}
     if(isCurrentDilemma&&voteState.choice===undefined&&!voteState.reset){
       const db=getClient();
       if(db){
         try{
           const {data:sessionData}=await db.auth.getSession();
+          if(voteInProgress)return;
           const session=sessionData?.session;
           const id=session?.user?.is_anonymous?session.user.id:null;
           if(id){
@@ -129,19 +132,27 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice:requestedChoice,synced:true,voterId:id}));}catch(_){}
   }
   async function vote(choice){
-    if(!isCurrentDilemma||voteState?.reset||![0,1].includes(choice)||voteState?.choice!==undefined)return;
-    voteState={choice,synced:false,reset:false,counts:null,resultsUnavailable:false};
+    if(voteInProgress||retryInProgress||!isCurrentDilemma||voteState?.reset||![0,1].includes(choice)||voteState?.choice!==undefined)return;
+    voteInProgress=true;
+    voteState={choice,synced:false,reset:false,counts:null,resultsUnavailable:true,submitting:true};
     try{localStorage.setItem('basepay-dilemma-'+today,JSON.stringify({choice,synced:false}));}catch(_){}
     window.basepayTrack?.('dilemma_vote',{dilemma_date:today,choice:choice===0?'first':'second'});
-    try{await submitVote();}catch(_){voteState.resultsUnavailable=true;}
     render();
+    try{await submitVote();}catch(_){voteState.resultsUnavailable=true;}
+    finally{voteInProgress=false;voteState.submitting=false;render();}
   }
   async function retryResults(){
+    if(retryInProgress||voteInProgress)return;
+    retryInProgress=true;
+    voteState=voteState||{choice:undefined,counts:null,resultsUnavailable:true};
+    voteState.retrying=true;
+    voteState.resultsUnavailable=true;
+    render();
     try{
       if(isCurrentDilemma&&voteState?.choice!==undefined&&!voteState?.reset) await submitVote();
       else await loadResults();
-    }catch(_){voteState=voteState||{choice:undefined,counts:null};voteState.resultsUnavailable=true;}
-    render();
+    }catch(_){voteState.resultsUnavailable=true;}
+    finally{retryInProgress=false;voteState.retrying=false;render();}
   }
   async function resetTodayVote(){
     const resetDate=getActiveBasePayDilemmaDate();
@@ -214,8 +225,17 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     const root=document.getElementById('bp-daily-dilemma');
     if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}
     if(!root)return;
+    const active=document.activeElement;
+    const hadFocus=!!active&&root.contains(active);
+    const activeId=active?.id||'';
+    const activeChoice=active?.getAttribute?.('data-choice');
     root.innerHTML=cardMarkup();
     bind();
+    if(window.basepayPendingFirstActivityFocus)window.basepayFocusFirstActivity?.();
+    else if(hadFocus){
+      const target=activeChoice!==null?root.querySelector('[data-choice="'+activeChoice+'"]'):activeId?root.querySelector('#'+activeId):null;
+      (target||root.querySelector('#bp-dilemma-title'))?.focus({preventScroll:true});
+    }
   }
   const style=document.createElement('style');
   style.textContent='.bp-dilemma-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bp-dilemma-choices .btn{white-space:normal;min-height:46px}.bp-dilemma-result{padding:12px;border:1px solid var(--border-soft);border-radius:12px;background:var(--bg-elevated)}.bp-split-row{display:flex;justify-content:space-between;font-size:11px;margin-top:8px}.bp-split{height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden}.bp-split i{display:block;height:100%;background:var(--green);border-radius:99px}@media(max-width:380px){.bp-dilemma-choices{grid-template-columns:1fr}}';
@@ -238,13 +258,13 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     if(host.dataset.loaded==='true'||homeLoadInFlight)return;
     host.dataset.loaded='true';
     homeLoadInFlight=true;
-    loadVote().then(()=>{
-      if(!host.isConnected)return;
-      if(!viewTracked){viewTracked=true;window.basepayTrack?.('dilemma_view',{dilemma_date:today});}
-      host.innerHTML=cardMarkup();
-      bind();
-      window.basepayFocusFirstActivity?.();
-    }).finally(()=>{homeLoadInFlight=false;ensureHomeDilemma();});
+    const loading=loadVote();
+    render();
+    loading.then(()=>{
+      if(host.isConnected)render();
+    }).catch(()=>{
+      if(host.isConnected){voteState=voteState||{choice:undefined,counts:null};voteState.resultsUnavailable=true;render();}
+    }).finally(()=>{homeLoadInFlight=false;});
   }
   const homeObserver=new MutationObserver(ensureHomeDilemma);
   homeObserver.observe(document.documentElement,{childList:true,subtree:true});
@@ -262,7 +282,9 @@ import { getActiveBasePayDilemmaDate, normalizeBasePayDilemmaDate, getBasePayDil
     document.title='Daily Money Dilemma | BasePay';
     const description=document.querySelector('meta[name="description"]');if(description)description.content='Vote on a real-life money decision with BasePay. Free financial learning for ages 13 and over, using simulated money.';
     window.basepayTrack?.('dilemma_link_open',{dilemma_date:today});
-    loadVote().then(()=>{const host=document.getElementById('bp-daily-dilemma');if(host){host.outerHTML=cardMarkup();bind();}});
+    const loading=loadVote();
+    render();
+    loading.then(()=>render()).catch(()=>{voteState=voteState||{choice:undefined,counts:null};voteState.resultsUnavailable=true;render();});
   }
   window.addEventListener('DOMContentLoaded',openStandaloneDilemma);
 })();
