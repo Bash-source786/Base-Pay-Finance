@@ -117,6 +117,11 @@ try{
  await success.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:10000});
  assert.equal(await success.evaluate(()=>document.activeElement?.classList.contains('tab-tutorial-start')),true,'Successful startup must focus the first activity');
  assert.ok(await success.locator('.simulator-safety-note').innerText().then(t=>t.includes('ages 13 and over')&&t.includes('No real money')),'Simulator must display age and simulated-money guidance.');
+ assert.ok(await success.locator('#app footer a[href="/terms.html"]').count(),'Simulator footer must expose Terms.');
+ assert.ok(await success.locator('#app footer a[href="/accessibility.html"]').count(),'Simulator footer must expose Accessibility.');
+ const appAxe=await new AxeBuilder({page:success}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+ assert.equal(appAxe.violations.length,0,'Simulator first screen must pass axe-core: '+JSON.stringify(appAxe.violations.map(v=>({id:v.id,nodes:v.nodes.slice(0,4).map(n=>({target:n.target,summary:n.failureSummary?.slice(0,300)}))}))));
+
  await success.close();
 
  const failure=await browser.newPage();
