@@ -241,7 +241,7 @@
   let mode = 'signin';
   function continueAsGuest(requestedMode = 'youth') {
     if (submitting || user || entering || mode === 'new-password') return;
-    if (guest) { allowAccess(); return; }
+    if (guest) { allowAccess(); return true; }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
@@ -253,11 +253,13 @@
     return true;
   }
   window.startBasePay = () => {
-    if (restoringSession || entering || user) return;
+    if (restoringSession || entering || user) return false;
     trackAuth('landing_start_clicked');
     const requestedMode = window.basepayRequestedMode === 'adult' ? 'adult' : 'youth';
     window.basepayRequestedMode = null;
-    if (continueAsGuest(requestedMode)) trackAuth('guest_entered');
+    const started = continueAsGuest(requestedMode);
+    if (started) trackAuth('guest_entered');
+    return !!started;
   };
   function setPasswordVisible(visible) {
     const input = $('bp-auth-password'), toggle = $('bp-password-toggle');
