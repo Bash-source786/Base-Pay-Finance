@@ -12,6 +12,7 @@ for (const marker of ['christmas-2026','new-year-2027','exam-season-2027','summe
   assert.ok(fixes.includes(marker), 'Seasonal prompt is missing: ' + marker);
 }
 assert.ok(fixes.includes("timeZone:'Europe/London'"), 'Seasonal dates must use UK time.');
+assert.ok(seasonal.includes('today>=item.start&&today<=item.end')&&seasonal.includes("end:'2026-12-31'")&&seasonal.includes("end:'2027-01-31'"),'Expired seasonal campaigns must stop appearing and the next campaign must rotate in.');
 assert.ok(!seasonal.includes('position:absolute') && !seasonal.includes('position:fixed'), 'Seasonal prompt must stay in normal document flow.');
 
 // Home priority: the Daily Dilemma must be before the minimum-wage card.
