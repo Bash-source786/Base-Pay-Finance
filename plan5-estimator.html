@@ -18,13 +18,13 @@
 <section class="panel" aria-labelledby="calculator-title">
 <h2 id="calculator-title">Your estimate</h2>
 <form id="calculator-form" novalidate>
-<div class="field"><label for="salary">Annual gross salary (£)</label><input id="salary" name="salary" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" placeholder="e.g. 30000" required aria-describedby="salary-help salary-error"><span id="salary-help" class="muted">Use digits and an optional decimal point, up to two decimal places. Do not include commas or a £ sign.</span><p id="salary-error" class="error" role="alert" hidden></p></div>
+<div class="field"><label for="salary">Annual gross salary (£)</label><input id="salary" name="salary" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" value="30000" required aria-describedby="salary-help salary-error"><span id="salary-help" class="muted">Use digits and an optional decimal point, up to two decimal places. Do not include commas or a £ sign.</span><p id="salary-error" class="error" role="alert" hidden></p></div>
 <div class="btn-row"><button class="button" type="submit">Calculate repayment</button><button class="button" id="reset-salary" type="button">Clear salary</button></div>
 </form>
 <div id="results" aria-live="polite" aria-atomic="true">
-<p class="muted">Estimated monthly payroll deduction</p><output class="result" id="monthly">—</output>
-<p id="annual" class="muted">Enter an annual gross salary to see the estimate.</p>
-<p id="basis" class="muted"></p>
+<p class="muted">Estimated monthly payroll deduction</p><output class="result" id="monthly">£37</output>
+<p id="annual" class="muted">Annual amount before payroll rounding: £450.00.</p>
+<p id="basis" class="muted">Based on £30,000 annual gross salary.</p>
 </div>
 <p class="notice"><strong>Educational estimate only, not financial advice.</strong> Your actual deduction can differ because payroll applies the rules to each pay period and rounds deductions. Check your payslip and Student Loans Company account.</p>
 <p class="muted" id="next-year-threshold" role="note">From 6 April 2027, the Plan 5 annual repayment threshold is £26,025. The current 2026/27 threshold of £25,000 applies until 5 April 2027.</p>
@@ -60,7 +60,7 @@
  }
  let attempted=false;
  form.addEventListener('submit',event=>{event.preventDefault();attempted=true;calculate();});
- salary.addEventListener('input',()=>{if(attempted)calculate();});
+ salary.addEventListener('input',()=>{attempted=true;calculate();});
  document.getElementById('reset-salary').addEventListener('click',()=>{
   salary.value='';attempted=false;error.textContent='';error.hidden=true;salary.removeAttribute('aria-invalid');
   document.getElementById('monthly').textContent='—';
