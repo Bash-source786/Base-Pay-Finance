@@ -33,8 +33,9 @@ assert.deepEqual({...api.defaultsForId('gc-years')},{min:1,max:100,step:1});
 assert.deepEqual({...api.defaultsForId('pc-apr')},{min:0,max:1000,step:0.01});
 assert.deepEqual({...api.defaultsForId('mc-deposit')},{min:0,max:100,step:0.01});
 assert.deepEqual({...api.defaultsForId('sav-amt')},{min:0,max:10000000,step:0.01});
-assert.deepEqual(api.extractReferencedIds("deposit(document.getElementById('sav-amt').value, document.getElementById(\"sav-term\").value)"),['sav-amt','sav-term']);
+assert.deepEqual([...api.extractReferencedIds("deposit(document.getElementById('sav-amt').value, document.getElementById(\"sav-term\").value)")],['sav-amt','sav-term']);
 
 assert.ok(source.includes("aria-invalid")&&source.includes("aria-describedby")&&source.includes("role','alert"),'Inline errors must be associated and announced.');
+assert.ok(readFileSync('index.html','utf8').includes('/basepay-input-validation.js')&&readFileSync('scripts/build.mjs','utf8').includes("'basepay-input-validation.js'")&&readFileSync('service-worker.js','utf8').includes("'/basepay-input-validation.js'"),'The validator must be loaded, built and cached offline.');
 assert.ok(source.includes("stopImmediatePropagation")&&source.includes("MutationObserver"),'Invalid values must not reach simulator actions, including dynamically rendered controls.');
 console.log('Simulator numeric input validation tests passed.');
