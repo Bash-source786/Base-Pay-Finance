@@ -61,18 +61,30 @@ try{
    assert.ok(box&&box.height>=44,name+' primary CTA must have a 44px touch target.');
    await page.keyboard.press('Tab');
    assert.ok(await page.evaluate(()=>document.activeElement?.classList.contains('skip-link')),name+' keyboard navigation must reach the skip link first.');
+   let focusedId='';
+   for(let i=0;i<20&&focusedId!=='bp-start';i++){
+    await page.keyboard.press('Tab');
+    focusedId=await page.evaluate(()=>document.activeElement?.id||'');
+   }
+   assert.equal(focusedId,'bp-start',name+' keyboard navigation must reach the primary CTA.');
+   const focusOutline=await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle);
+   assert.notEqual(focusOutline,'none',name+' primary CTA must show a visible keyboard focus indicator.');
    await page.evaluate(()=>{document.documentElement.dataset.theme='dark';});
    await axeScan(page,name+' homepage dark theme');
    await page.evaluate(()=>{document.documentElement.dataset.theme='light';});
    await axeScan(page,name+' homepage light theme');
-   await cta.click();
+   await page.keyboard.press('Enter');
    await page.waitForFunction(()=>!document.getElementById('app')?.classList.contains('hide'),{timeout:12000});
    const focus=await page.evaluate(()=>{
     const active=document.activeElement;
     return {id:active?.id,insideHome:!!active?.closest('#tab-home'),insideApp:!!active?.closest('#app')};
    });
    assert.ok(focus.insideHome||focus.id==='app-main',name+' startup must move focus into the first app activity.');
-   await noHorizontalOverflow(page,name+' simulator at 390px');
+   for(const width of widths){
+    await page.setViewportSize({width,height:900});
+    await noHorizontalOverflow(page,name+' simulator at '+width+'px');
+   }
+   await page.setViewportSize({width:390,height:844});
    await axeScan(page,name+' simulator');
    await page.setViewportSize({width:640,height:900});
    await page.evaluate(()=>{document.documentElement.style.zoom='2';});
