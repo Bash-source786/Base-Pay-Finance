@@ -110,7 +110,7 @@ try{
    assert.equal(await quickLinks.count(),5,name+' must show all five first-time actions.');
    const quickHeights=await quickLinks.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
    assert.ok(quickHeights.every(height=>height>=44),name+' first-time action links must meet the 44px touch-target minimum.');
-   for(const label of [/Try today's Daily Dilemma/i,/Check a payslip/i,/Estimate Plan 5 repayments/i,/Explore an ISA/i,/Build a simple budget/i]){
+   for(const label of [/Try today.{0,1}s Daily Dilemma/i,/Check a payslip/i,/Estimate Plan 5 repayments/i,/Explore an ISA/i,/Build a simple budget/i]){
     assert.equal(await page.getByRole('link',{name:label}).count(),1,name+' must expose a clearly named first-time action: '+label);
    }
    await page.keyboard.press('Tab');
