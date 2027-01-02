@@ -156,7 +156,7 @@
       <section class="bp-auth-panel" role="dialog" aria-modal="true" aria-labelledby="bp-auth-title" aria-describedby="bp-auth-description">
         <button type="button" class="bp-auth-close" id="bp-auth-close" aria-label="Close">✕</button>
         <div class="bp-auth-brand"><img src="/assets/basepay-icon-bw.svg" alt="" width="54" height="54"><span>BasePay</span></div>
-        <p class="bp-auth-caption">Build confidence with money, one decision at a time.</p>
+        <p class="bp-auth-caption">For people aged 13 and over. Build confidence with money, one decision at a time.</p>
         <h2 id="bp-auth-title" tabindex="-1">Sign in</h2>
         <p id="bp-auth-description" class="bp-auth-caption">Sign in with your email address.</p>
         <p id="bp-signup-email-note" class="bp-auth-caption hide" role="note">We’ll send you an email to verify your account. Please check your inbox, including your junk or spam folder, for the verification link.</p>
