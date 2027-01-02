@@ -77,7 +77,7 @@
   input.inputMode='decimal';
   const optional=/^(?:loan-extra|dt-stop-|dt-target-)/.test(input.id)||input.hasAttribute('data-bp-optional');
   if(optional)input.dataset.bpOptional='true';
-  else input.required=true;
+  else input.dataset.bpRequired='true';
   errorFor(input);
   input.dataset.bpValidationBound='true';
   input.addEventListener('blur',()=>validateInput(input,true));
@@ -87,7 +87,7 @@
  function validateInput(input,showError){
   if(input.disabled)return {valid:true,value:null,error:''};
   const result=validateValue(input.value,{
-   required:input.required&&!input.dataset.bpOptional,
+   required:(input.required||input.dataset.bpRequired==='true')&&!input.dataset.bpOptional,
    optional:!!input.dataset.bpOptional,
    badInput:!!(input.validity&&input.validity.badInput),
    min:input.min===''?undefined:input.min,
@@ -111,8 +111,12 @@
 
  function setup(rootNode){
   if(!rootNode)return;
-  if(rootNode.matches&&rootNode.matches('#app input[type="number"]'))bindInput(rootNode);
-  if(rootNode.querySelectorAll)rootNode.querySelectorAll('#app input[type="number"]').forEach(bindInput);
+  if(rootNode.matches&&rootNode.matches('input[type="number"]'))bindInput(rootNode);
+  if(rootNode.querySelectorAll){
+   rootNode.querySelectorAll('input[type="number"]').forEach(bindInput);
+   rootNode.querySelectorAll('form').forEach(form=>{form.noValidate=true;});
+  }
+  if(rootNode.matches&&rootNode.matches('form'))rootNode.noValidate=true;
  }
 
  function init(){
@@ -138,7 +142,7 @@
    if(!button)return;
    const label=(button.textContent||'').trim();
    const scope=button.closest('.card,.panel,.calculator-card')||button.parentElement||app;
-   if(button.type==='reset'||/^(reset|clear|clear all|start over)$/i.test(label)){
+   if(button.type==='reset'||/\b(reset|clear|start over)\b/i.test(label)){
     window.setTimeout(()=>clearScope(scope),0);
     return;
    }
