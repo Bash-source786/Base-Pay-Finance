@@ -56,6 +56,21 @@ try{
    const pageErrors=[];
    page.on('pageerror',error=>pageErrors.push(error.message));
    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+   await page.waitForLoadState('load');
+   const performanceMetrics=await page.evaluate(()=>{
+    const nav=performance.getEntriesByType('navigation')[0];
+    const local=performance.getEntriesByType('resource').filter(entry=>new URL(entry.name).origin===location.origin);
+    return {
+     domContentLoadedMs:nav?.domContentLoadedEventEnd||0,
+     loadMs:nav?.loadEventEnd||0,
+     localTransferBytes:local.reduce((sum,entry)=>sum+(entry.transferSize||0),0),
+     localResourceCount:local.length
+    };
+   });
+   assert.ok(performanceMetrics.domContentLoadedMs>0&&performanceMetrics.domContentLoadedMs<5000,name+' homepage DOM content load exceeded the 5s smoke-test budget.');
+   assert.ok(performanceMetrics.loadMs>0&&performanceMetrics.loadMs<10000,name+' homepage load exceeded the 10s smoke-test budget.');
+   assert.ok(performanceMetrics.localTransferBytes<5000000,name+' local homepage assets exceeded the 5MB transfer budget.');
+   console.log(name+' homepage performance: '+JSON.stringify(performanceMetrics));
    await page.waitForSelector('#bp-start');
    await page.waitForTimeout(300);
    const widths=[320,375,390,414,768,820,1024,1440];
