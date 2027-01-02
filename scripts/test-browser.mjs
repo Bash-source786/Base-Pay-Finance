@@ -106,6 +106,10 @@ try{
    assert.equal(await cta.count(),1,name+' must expose one accessible primary CTA.');
    const box=await cta.boundingBox();
    assert.ok(box&&box.height>=44,name+' primary CTA must have a 44px touch target.');
+   const quickLinks=page.locator('.landing-quick-link');
+   assert.equal(await quickLinks.count(),5,name+' must show all five first-time actions.');
+   const quickHeights=await quickLinks.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+   assert.ok(quickHeights.every(height=>height>=44),name+' first-time action links must meet the 44px touch-target minimum.');
    await page.keyboard.press('Tab');
    assert.ok(await page.evaluate(()=>document.activeElement?.classList.contains('skip-link')),name+' keyboard navigation must reach the skip link first.');
    let focusedId='';
