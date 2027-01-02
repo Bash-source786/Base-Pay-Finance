@@ -74,7 +74,7 @@ assert.equal(retried,true,'A subsequent retry can succeed.');
 assert.equal(context.state.mode,'adult','Retry preserves the selected simulator mode.');
 
 assert.ok(auth.includes('guest && window.basepaySimulatorActive'), 'A failed guest start must not be mistaken for an already active simulator.');
-const continueGuest=extract(auth,"function continueAsGuest(requestedMode = 'youth') {","\\n  window.startBasePay");
+const continueGuest=extract(auth,"function continueAsGuest(requestedMode = 'youth') {","\n  window.startBasePay");
 let guestLoadCount=0, accessCount=0;
 const authContext={
  submitting:false,user:null,entering:false,mode:'signin',guest:true,generation:0,
