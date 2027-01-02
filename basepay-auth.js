@@ -244,14 +244,14 @@
   let mode = 'signin';
   function continueAsGuest(requestedMode = 'youth') {
     if (submitting || user || entering || mode === 'new-password') return false;
-    if (guest) { allowAccess(); return true; }
+    if (guest && window.basepaySimulatorActive) { allowAccess(); return true; }
     generation++;
     guest = true;
     try { window.basepayAnalyticsUser?.(null); } catch (_) {}
+    // If a previous start attempt failed, guest remains selected. Re-run the
+    // guest-load path on retry instead of treating that stale flag as success.
     const result = window.BasePayCloud.activateGuest(requestedMode);
     const startup = window.basepayLoadGuestSave(result);
-    // The landing CTA awaits this promise; other guest-entry surfaces still receive
-    // an explicit in-page error rather than an unhandled rejection.
     if (startup && typeof startup.catch === 'function') startup.catch(() => {});
     updateButtons();
     allowAccess();
