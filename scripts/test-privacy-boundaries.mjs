@@ -57,7 +57,7 @@ for(const page of ['about.html','privacy.html','terms.html','accessibility.html'
  assert.ok(read(page).includes('basepay-global-footer'),'Missing global legal footer on '+page+'.');
 }
 for(const href of ['/privacy.html','/terms.html','/accessibility.html'])assert.ok(index.includes(href),'Homepage must keep legal links visible: '+href);
-assert.ok(auth.includes('I confirm that I am at least 13 years old.')&&auth.includes('href="privacy.html"')&&auth.includes('href="terms.html"')&&auth.includes('href="accessibility.html"'),'Account flow must confirm age and expose legal links.');
+assert.ok(auth.includes('For people aged 13 and over.')&&auth.includes('I confirm that I am at least 13 years old.')&&auth.includes('href="privacy.html"')&&auth.includes('href="terms.html"')&&auth.includes('href="accessibility.html"'),'Account flow must show age eligibility, confirm age and expose legal links.');
 assert.ok(parents.includes('BasePay is intended for people aged 13 and over')&&contact.includes('BasePay is intended for people aged 13 and over'),'Parents and contact pages must show the 13+ age message.');
 assert.ok(dilemma.includes('For ages 13 and over')&&challenge.includes('For ages 13 and over'),'Standalone activities must show the 13+ age message.');
 assert.ok(index.includes('For ages 13 and over ·')&&read('basepay.md').includes('choose **Get started**'),'The simulator and static guide must use consistent age and startup wording.');
