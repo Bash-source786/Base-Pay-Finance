@@ -42,6 +42,7 @@ assert.ok(analytics.includes("consent !== 'yes'")&&analytics.includes("localStor
 
 assert.ok(budget.includes("localStorage.setItem(storageKey, JSON.stringify(budgets))"),'Personal budgets must remain local to the browser.');
 assert.ok(!/\b(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(budget),'Personal budget values must not be transmitted by the budget module.');
+assert.ok(!/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|console\.)/.test(inputValidation),'Simulator input validation must not transmit, store or log user-entered values.');
 assert.ok(!/\b(console\.(?:log|error|warn))\s*\(/.test(cloud),'Cloud save code must not log save payloads.');
 assert.ok(cloud.includes("from('basepay_saves')")&&cloud.includes('localStorage.setItem(guestKeyFor(save.mode)'),'Account saves must use Supabase and guest saves browser storage.');
 assert.ok(dilemma.includes('signInAnonymously')&&dilemma.includes("from('basepay_dilemma_votes')"),'Daily Dilemma must use anonymous voting, not account profile data.');
