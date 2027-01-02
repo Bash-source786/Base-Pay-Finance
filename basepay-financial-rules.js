@@ -13,7 +13,10 @@
       minimumWage: 'https://www.gov.uk/national-minimum-wage-rates',
       incomeTax: 'https://www.gov.uk/income-tax-rates',
       scottishIncomeTax: 'https://www.gov.uk/scottish-income-tax/how-it-works',
-      nationalInsurance: 'https://www.gov.uk/national-insurance-rates-letters'
+      nationalInsurance: 'https://www.gov.uk/national-insurance-rates-letters',
+      isaGuidance: 'https://www.gov.uk/individual-savings-accounts',
+      lifetimeIsa: 'https://www.gov.uk/lifetime-isa',
+      firstTimeBuyerIsa: 'https://www.gov.uk/government/publications/first-time-buyer-isa-consultation/first-time-buyer-isa-consultation-government-response'
     }),
     limits: Object.freeze({
       maximumAnnualSalary: 10000000,
@@ -35,6 +38,13 @@
       nextAnnualThreshold: 26025
     }),
     isaAllowances: Object.freeze({ adult: 20000, junior: 9000, lifetime: 4000 }),
+    firstTimeBuyerIsa2029: Object.freeze({
+      launch: 'April 2029',
+      annualContribution: 4000,
+      bonusPercent: 25,
+      maximumBonus: 20000,
+      propertyCap: 450000
+    }),
     incomeTax: Object.freeze({
       standardPersonalAllowance: 12570,
       basicRateUpperThreshold: 50270,
