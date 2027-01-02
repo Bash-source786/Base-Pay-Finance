@@ -32,7 +32,7 @@
     .penny-tip-art{width:104px;min-height:112px;display:flex;align-items:center;justify-content:center;overflow:visible}
     .penny-tip-art img{width:100%;height:auto;max-height:none}
     .penny-tip-copy{min-width:0;color:var(--text-dim);font-size:12px;line-height:1.6}
-    .penny-tip-kicker{display:block;margin-bottom:4px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+    .penny-tip-kicker{display:block;margin-bottom:4px;color:var(--text-dim);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
     .penny-tip-copy strong{display:block;color:var(--text);font-size:13px;line-height:1.4;margin-bottom:4px}
     .penny-tip-copy p{margin:0}
     .penny-lesson-guide{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;margin:14px 0;border:1px solid var(--border-soft);border-radius:12px;background:var(--surface);overflow:visible}
