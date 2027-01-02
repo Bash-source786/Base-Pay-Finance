@@ -54,7 +54,7 @@ for(const page of ['payslip-checker.html','plan5-estimator.html','minimum-wage-c
 }
 assert.ok(privacy.includes('does not send PostHog your email, password or financial inputs'),'Privacy page must accurately disclose the analytics boundary.');
 assert.ok(teachers.includes('/qrcode-generator.js')&&!teachers.includes('api.qrserver.com'),'Teacher QR generation must remain local.');
-const index=read('index.html'),auth=read('basepay-auth.js'),parents=read('parents.html'),contact=read('contact.html'),challenge=read('basepay-challenges.js');
+const index=read('index.html'),auth=read('basepay-auth.js'),parents=read('parents.html'),contact=read('contact.html'),challenge=read('basepay-challenges.js'),inputValidation=read('basepay-input-validation.js');
 for(const page of ['about.html','privacy.html','terms.html','accessibility.html','parents.html','teachers.html','payslip-checker.html','plan5-estimator.html','minimum-wage-checker.html','isa-guide.html','changelog.html','contact.html','about-calculations.html']){
  assert.ok(read(page).includes('basepay-global-footer'),'Missing global legal footer on '+page+'.');
 }
