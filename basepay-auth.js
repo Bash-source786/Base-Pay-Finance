@@ -86,7 +86,7 @@
       rememberRetry(activeRetryKey,Number(wait[1]));
       message('An email was requested recently. You can request another in ' + wait[1] + ' seconds. Check your inbox and junk folder for the first email.','error');
     } else if (limit) {
-      message('Email requests are temporarily limited. Please try again later. You can still sign in with a verified account or continue as a guest.','error');
+      message('Email requests are temporarily limited. Please try again later. You can still sign in with a verified account or continue with guest play.','error');
     } else if (error.code === 'email_not_confirmed') {
       message('Please verify your email first. Check your inbox and junk folder, or use “Resend verification email” below.','error');
       $('bp-auth-verify').classList.remove('hide');
@@ -439,7 +439,7 @@
       if (generation === expectedGeneration) {
         document.body.classList.remove('bp-auth-locked');
         setMode('signin');
-        message('Could not load your account progress. Refresh to try again, or sign out to continue as a guest.', 'error');
+        message('Could not load your account progress. Refresh to try again, or sign out to continue with guest play.', 'error');
       }
     }).finally(()=>{ entering = null; });
   }
@@ -447,7 +447,7 @@
     if (window.BasePayCloud.takeGuestRestart()) continueAsGuest();
     updateButtons();
     if (!configured() || !window.supabase?.createClient) {
-      message('Account sign-in is temporarily unavailable. You can still use Guest Mode.', 'error');
+      message('Account sign-in is temporarily unavailable. You can still continue with guest play.', 'error');
       return;
     }
     try {
@@ -489,7 +489,7 @@
       restoringSession = false;
       $('bp-start').disabled = false;
       console.warn('BasePay: Could not initialize authentication',error);
-      message('Could not start account sign-in. Check your connection and try again, or continue as a guest.', 'error');
+      message('Could not start account sign-in. Check your connection and try again, or continue with guest play.', 'error');
     }
   }
   document.addEventListener('keydown',event=>{
